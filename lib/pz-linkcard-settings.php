@@ -662,6 +662,7 @@
 		$changelog = file_get_contents($changelog_file);
 	}
 	if (false !== $changelog && $changelog !== '') {
+		$changelog	=	str_replace(array("\r\n", "\r" ), "\n", $changelog );	// 改行コードを統一
 		$changelog_pattern	=	'/^== Changelog ==\s*(?<entries>(?:^= [^=\r\n]+ =\s*(?:(?!^= [^=\r\n]+ =|^== ).*\R?)*){1,'.$changelog_limit.'})/m';
 		preg_match($changelog_pattern, $changelog, $m );
 		$changelog	=	$m['entries'] ?? '';

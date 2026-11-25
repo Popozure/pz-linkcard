@@ -311,8 +311,8 @@ trait Pz_LinkCard_Cache {
 			$data['regist_time']	=	$this->now;
 		}
 		// 日本語項目のエンティティ文字を出コード
-		$data['title']				=	html_entity_decode($data['title'] );										// リンク先：タイトル
-		$data['excerpt']			=	html_entity_decode($data['excerpt'] );										// リンク先：抜粋文
+		$data['title']				=	isset($data['title']) ? html_entity_decode($data['title'] ) : null;										// リンク先：タイトル
+		$data['excerpt']			=	isset($data['excerpt']) ? html_entity_decode($data['excerpt'] ) : null;										// リンク先：抜粋文
 		if (isset($data['regist_title'] ) ) {
 			$data['regist_title']	=	html_entity_decode($data['regist_title'] );									// 登録時：タイトル
 		}

@@ -11,6 +11,19 @@
         edit: "Edit",
         refreshContent: "Refresh post content",
         refreshThumbnail: "Refresh thumbnail image",
+        properties: "Properties",
+        propertiesTitle: "Link card properties",
+        cardId: "Card ID",
+        title: "Title",
+        url: "URL",
+        siteName: "Site name",
+        domain: "Domain",
+        registered: "Registration date",
+        updated: "Update date",
+        postId: "Current post ID",
+        close: "Close",
+        loading: "Loading...",
+        propertiesFailed: "Failed to load card properties.",
         cacheManager: "Pz-LinkCard Manager",
         cardSettings: "Pz-LinkCard Settings",
         reload: "Reload page",
@@ -28,6 +41,22 @@
         const style = document.createElement("style");
         style.id = "pz-lkc-quickmenu-style";
         style.textContent = `
+            #pz-lkc-properties { position: fixed; inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; z-index: 99999; width: min(560px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px); box-sizing: border-box; padding: 0; overflow: hidden; border: 1px solid #9ca3af; border-radius: 8px; background: #fff; color: #1d2327; box-shadow: 0 8px 24px rgba(0,0,0,.22); font: 18px/1.6 sans-serif; }
+            #pz-lkc-properties[open] { display: flex; flex-direction: column; }
+            #pz-lkc-properties .pz-properties-handle { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; background: #f0f0f1; border-bottom: 1px solid #ccd0d4; cursor: move; touch-action: none; user-select: none; }
+            #pz-lkc-properties h2 { margin: 0; font-size: 18px; line-height: 1.5; }
+            #pz-lkc-properties .pz-properties-content { padding: 20px; overflow: auto; min-height: 0; }
+            #pz-lkc-properties dl { display: grid; grid-template-columns: 110px minmax(0,1fr); gap: 8px 16px; margin: 0; }
+            #pz-lkc-properties dt { font-weight: bold; }
+            #pz-lkc-properties .pz-properties-separator { grid-column: 1 / -1; height: 0; margin: 4px 0; border: 0; border-top: 1px solid #dcdcde; }
+            #pz-lkc-properties dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+            #pz-lkc-properties button { padding: 6px 20px; cursor: pointer; font: inherit; }
+            #pz-lkc-properties a { color: #2271b1; text-decoration: underline; }
+            #pz-lkc-properties .pz-monospace, #pz-lkc-properties .pz-monospace a { font-family: Consolas, 'Yu Gothic', 'Osaka-Mono', 'Noto Sans JP', Menlo, 'Courier New', monospace; }
+            #pz-lkc-properties .pz-properties-url { white-space: normal; word-break: break-all; overflow-wrap: anywhere; }
+            #pz-lkc-properties .pz-properties-footer button { border-radius: 6px; }
+            #pz-lkc-properties .pz-properties-x { padding: 0; width: 28px; height: 28px; border: 0; background: transparent; color: inherit; font: 24px/1 sans-serif; }
+            #pz-lkc-properties .pz-properties-footer { display: flex; flex: 0 0 auto; justify-content: flex-end; padding: 0 20px 16px; }
             .pz-lkc-quickmenu {
                 position: fixed;
                 z-index: 100000;
@@ -326,6 +355,131 @@
 		window.location.assign(editUrl.toString());
     }
 
+    async function showProperties() {
+        const card = activeCard;
+        const cardId = card?.dataset.lkcId;
+        const postId = card?.dataset.postId || '0';
+        const focusTarget = card?.querySelector('.pz-lkc-quickmenu-indicator') || card?.querySelector('a[href]');
+        closeMenu();
+        if (!cardId) return;
+        document.getElementById('pz-lkc-properties')?.close();
+        document.getElementById('pz-lkc-properties')?.remove();
+        const dialog = document.createElement('dialog');
+        dialog.id = 'pz-lkc-properties';
+        dialog.setAttribute('aria-labelledby', 'pz-lkc-properties-heading');
+        const heading = document.createElement('h2');
+        heading.id = 'pz-lkc-properties-heading';
+        heading.textContent = labels.propertiesTitle;
+        const handle = document.createElement('div');
+        handle.className = 'pz-properties-handle';
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'pz-properties-x';
+        x.textContent = '\u00d7';
+        x.setAttribute('aria-label', labels.close);
+        x.addEventListener('click', () => dialog.close());
+        handle.append(heading, x);
+        const content = document.createElement('div');
+        content.className = 'pz-properties-content';
+        content.setAttribute('aria-live', 'polite');
+        content.textContent = labels.loading;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.textContent = labels.close;
+        close.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('close', () => { dialog.remove(); focusTarget?.focus(); });
+        const footer = document.createElement('div');
+        footer.className = 'pz-properties-footer';
+        footer.append(close);
+        dialog.append(handle, content, footer);
+        document.body.append(dialog);
+        let drag = null;
+        handle.addEventListener('pointerdown', event => {
+            if (event.button !== 0 || event.target.closest('button')) return;
+            const rect = dialog.getBoundingClientRect();
+            drag = {id: event.pointerId, x: event.clientX - rect.left, y: event.clientY - rect.top};
+            dialog.style.transform = 'none';
+            dialog.style.left = rect.left + 'px';
+            dialog.style.top = rect.top + 'px';
+            handle.setPointerCapture(event.pointerId);
+            event.preventDefault();
+        });
+        handle.addEventListener('pointermove', event => {
+            if (!drag || drag.id !== event.pointerId) return;
+            const rect = dialog.getBoundingClientRect();
+            const left = Math.max(0, Math.min(event.clientX - drag.x, window.innerWidth - rect.width));
+            const top = Math.max(0, Math.min(event.clientY - drag.y, window.innerHeight - handle.offsetHeight));
+            dialog.style.left = left + 'px';
+            dialog.style.top = top + 'px';
+        });
+        for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+            handle.addEventListener(type, () => { drag = null; });
+        }
+        dialog.addEventListener('keydown', event => {
+            if (event.key === 'Escape') { event.stopPropagation(); dialog.close(); }
+        });
+        dialog.show();
+        close.focus();
+        try {
+            const response = await fetch(config.ajax_url, {
+                method: 'POST', credentials: 'same-origin',
+                body: new URLSearchParams({action: 'pz_lkc_card_properties', nonce: config.nonce, card_id: cardId}),
+            });
+            const result = await response.json();
+            if (!response.ok || !result?.success) throw new Error('Properties request failed');
+            if (!dialog.isConnected) return;
+            const values = {...result.data, postId};
+            const list = document.createElement('dl');
+            for (const key of ['cardId', 'title', 'url', 'siteName', 'domain', 'registered', 'updated', 'postId']) {
+                const term = document.createElement('dt');
+                const value = document.createElement('dd');
+                if (key === 'url' || key === 'domain') value.classList.add('pz-monospace');
+                term.textContent = labels[key] + ':';
+                const text = String(values[key] ?? '');
+                if (key === 'url' || ((key === 'cardId' || key === 'postId') && Number(text) > 0 && config.edit_url)) {
+                    const link = document.createElement('a');
+                    if (key === 'url') value.classList.add('pz-properties-url');
+                    if (key === 'url') {
+                        const url = new URL(text, window.location.href);
+                        if (url.protocol === 'http:' || url.protocol === 'https:') link.href = url.href;
+                    } else {
+                        const url = new URL(config.edit_url, window.location.href);
+                        url.searchParams.delete('action');
+                        url.searchParams.delete('cache_id');
+                        url.searchParams.delete('refine');
+                        url.searchParams.delete('domain');
+                        url.searchParams.delete('paged');
+                        url.searchParams.set('filter', 'all');
+                        url.searchParams.set('s', (key === 'cardId' ? 'id:' : 'post:') + text);
+                        link.href = url.toString();
+                    }
+                    link.textContent = text;
+                    value.append(link);
+                } else {
+                    value.textContent = text;
+                }
+                list.append(term, value);
+                if (['cardId', 'url', 'domain', 'updated'].includes(key)) {
+                    const separator = document.createElement('div');
+                    separator.className = 'pz-properties-separator';
+                    separator.setAttribute('role', 'separator');
+                    list.append(separator);
+                }
+            }
+            const initialHeight = dialog.getBoundingClientRect().height;
+            content.replaceChildren(list);
+            const finalHeight = dialog.getBoundingClientRect().height;
+            if (typeof dialog.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                dialog.animate(
+                    [{height: initialHeight + 'px'}, {height: finalHeight + 'px'}],
+                    {duration: 280, easing: 'ease-out'}
+                );
+            }
+        } catch (error) {
+            if (dialog.isConnected) content.textContent = labels.propertiesFailed;
+        }
+    }
+
     function openCacheManager() {
         const cardId = activeCard?.dataset.lkcId;
         closeMenu();
@@ -379,6 +533,8 @@
         }
         menu.appendChild(makeSeparator());
         menu.appendChild(makeButton(labels.reload, reloadPage, "dashicons-update"));
+        menu.appendChild(makeSeparator());
+        menu.appendChild(makeButton(labels.properties, showProperties, "dashicons-info-outline"));
         menu.appendChild(makeLogo());
 
         document.body.appendChild(menu);

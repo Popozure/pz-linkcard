@@ -6282,7 +6282,7 @@ section[aria-labelledby="pz-position-thumbnail-heading"] > .pz-position-fields {
 	margin-top: 2px;
 }
 .pz-settings > .pz-settings-screen-tabs {
-	top: 2px;
+	top: var(--pz-infobar-height, 40px);
 }
 
 /* Keep space between settings labels and their controls. */

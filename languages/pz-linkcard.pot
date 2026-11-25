@@ -4186,3 +4186,30 @@ msgstr ""
 #: lib/pz-linkcard-settings-advanced.php
 msgid "Compatibility Settings"
 msgstr ""
+
+msgid "Properties"
+msgstr ""
+
+msgid "Site name"
+msgstr ""
+
+msgid "Registration date"
+msgstr ""
+
+msgid "Update date"
+msgstr ""
+
+msgid "Current post ID"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Loading..."
+msgstr ""
+
+msgid "Failed to load card properties."
+msgstr ""
+
+msgid "Link card properties"
+msgstr ""

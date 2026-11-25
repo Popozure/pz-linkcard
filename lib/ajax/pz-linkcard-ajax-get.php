@@ -41,6 +41,9 @@ $html = $this->pz_GetHTML(array(
 	'url'			=> $data['url'],
 	'pz-card-data'	=> $data,
 ), $url_info );
+if ($html === '') {
+	wp_send_json_success(array('ready' => true, 'hidden' => true));
+}
 if (!$html) {
 	wp_send_json_error(array('message' => 'Card not found.'), 404);
 }

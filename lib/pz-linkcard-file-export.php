@@ -4,7 +4,7 @@
 
 	global	$wpdb;
 
-	$column_omit	=	array('id', 'scheme', 'domain' );
+	$column_omit	=	array('id', 'url_key', 'scheme', 'domain', 'use_post_id1', 'use_post_id2', 'use_post_id3', 'use_post_id4', 'use_post_id5', 'use_post_id6', 'sns_pocket' );
 	$result	=	$wpdb->get_results($wpdb->prepare('SELECT * FROM %i LIMIT 1', $this->db_card), ARRAY_A );
 	if	(!$result ) {
 		wp_die(esc_html__('No export data was found.', 'pz-linkcard' ) );
@@ -12,7 +12,7 @@
 
 	$column_all	=	array_keys($result[0] );
 	$column_output	=	array_values(array_diff($column_all, $column_omit ) );
-	$data_all	=	$wpdb->get_results($wpdb->prepare('SELECT * FROM %i ORDER BY domain, url', $this->db_card), ARRAY_A );
+	$data_all	=	$wpdb->get_results($wpdb->prepare('SELECT * FROM %i', $this->db_card), ARRAY_A );
 
 	$filename	=	'pz_linkcard_export_utf8_'.gmdate('Ymd_His').'.csv';
 	$wp_filesystem	=	$this->pz_GetFilesystem();

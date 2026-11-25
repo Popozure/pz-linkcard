@@ -4679,3 +4679,27 @@ msgstr "カード/設定"
 #~ "チェックボックスでカードを選択して一括操作を実行できます。見出しをクリック"
 #~ "すると並び順を変更できます。「表示オプション」では1ページの表示件数（1～"
 #~ "200件）を変更できます。"
+
+msgid "Properties"
+msgstr "プロパティ"
+
+msgid "Site name"
+msgstr "サイト名称"
+
+msgid "Registration date"
+msgstr "登録日"
+
+msgid "Update date"
+msgstr "更新日"
+
+msgid "Current post ID"
+msgstr "記事ID"
+
+msgid "Loading..."
+msgstr "読み込み中…"
+
+msgid "Failed to load card properties."
+msgstr "プロパティを取得できませんでした。"
+
+msgid "Link card properties"
+msgstr "リンクカードのプロパティ"

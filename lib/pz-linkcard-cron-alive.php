@@ -7,7 +7,19 @@
 	// 次回生存確認日時を越えているものを古い順に必要件数だけ抽出
 	$max_count	=	max(1, intval($this->options['alive-period-num'] ) );
 	$candidate_count	=	$max_count * 3;
-	$proc_datas	=	$wpdb->get_results($wpdb->prepare("SELECT id,url,domain,alive_nexttime FROM %i WHERE alive_nexttime < %d ORDER BY alive_nexttime ASC, id ASC LIMIT %d", $this->db_card, $this->now, $candidate_count) );
+	$proc_datas = array();
+	$candidate_offset = 0;
+	do {
+		$candidates = $wpdb->get_results($wpdb->prepare("SELECT id,url,domain,alive_nexttime FROM %i WHERE alive_nexttime < %d ORDER BY alive_nexttime ASC, id ASC LIMIT %d OFFSET %d", $this->db_card, $this->now, $candidate_count, $candidate_offset));
+		if (!is_array($candidates)) break;
+		foreach ($candidates as $candidate) {
+			$url_info = $this->pz_GetURLInfo($candidate->url);
+			if (!empty($url_info['is_internal'])) continue;
+			$proc_datas[] = $candidate;
+			if (count($proc_datas) >= $candidate_count) break;
+		}
+		$candidate_offset += count($candidates);
+	} while (count($candidates) === $candidate_count && count($proc_datas) < $candidate_count);
 	if	(is_array($proc_datas ) && count($proc_datas ) > 1 ) {
 		usort($proc_datas, function($a, $b ) {
 			$domain_order	=	strcmp((string) $a->domain, (string) $b->domain );
@@ -50,20 +62,9 @@
 				// リンク先を取得
 				if (isset($data ) && isset($data->id ) ) {
 					$before	=	$this->pz_GetCache(array('id' => intval($data->id ) ) );
-					$url_info = $this->pz_GetURLInfo($before['url']);
-					if (!empty($url_info['is_internal'])) {
-						$recorded_post_id = intval($before['post_id'] ?? 0);
-						$recorded_post = $recorded_post_id > 0 ? get_post($recorded_post_id) : null;
-						if ($recorded_post_id > 0 && (!$recorded_post || $recorded_post->post_status === 'trash')) {
-							$after = array('alive_result' => 404);
-						} else {
-							$after = $this->pz_GetPost($before);
-						}
-					} else {
-						$after = $this->pz_GetRemote($before, true);
-					}
+					$after = $this->pz_GetRemote($before, true);
 					$after_result	=	isset($after['alive_result'] ) ? intval($after['alive_result'] ) : 0;
-					$before['alive_nexttime'] = (!empty($url_info['is_internal']) ? null : ($after['alive_nexttime'] ?? null)) ?? $this->pz_GetNextAliveTime($after_result, $this->now);
+					$before['alive_nexttime'] = $after['alive_nexttime'] ?? $this->pz_GetNextAliveTime($after_result, $this->now);
 					$before['alive_result']		=	$after['alive_result'];
 					$before['update_result']		=	$before['alive_result'];
 					$before['alive_time']		=	$this->now;

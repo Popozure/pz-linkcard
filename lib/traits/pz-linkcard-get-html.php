@@ -73,6 +73,9 @@ trait Pz_LinkCard_Get_HTML {
 
 		// Apply the same visibility rule to prepared data and editor previews.
 		$internal_error = $is_internal ? $this->pz_GetInternalCardErrorStatus($url, $data) : 0;
+		if ($internal_error === 403) {
+			return '';
+		}
 		if ($internal_error) {
 			$error_title = __('The requested page could not be found.', 'pz-linkcard');
 			// Never reuse cached article details or shortcode content for restricted posts.

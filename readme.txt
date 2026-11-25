@@ -2,9 +2,9 @@
 Contributors: Poporon
 Tags: LinkCard, BlogCard, Internal Link, External Link
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.1.5
 Requires PHP: 8.2
-Stable tag: 2.6.5.1
+Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://www.amazon.co.jp/gp/registry/wishlist/2KIBQLC1VLA9X
@@ -152,7 +152,16 @@ Ver.2.1.2から200px四方に変更、Ver.2.4.1から自由に指定出来るよ
 
 == Changelog ==
 
-= 2.6.6.TEST =
+= 2.6.7.TEST =
+* [Fixed] 管理画面の一括操作のボタンが「検索」となっていたのを「実行」へ修正しました。
+* [Added] クイックメニューに「プロパティ」を追加しました。
+* [Modified] エクスポート時、URLでソートしていたのをやめました。
+* [Modified] 投稿が非表示の場合、リンクカードは非表示にしました。
+* [Modified] 投稿がパスワード付で、正しいパスワードが入力されていない場合、リンクカードは非表示にしました。
+* [Modified] 「取得中…」のまま約2分経つと取得出来ても記事内容を表示しなくなっていたのを修正しました。
+* [Modified] 設定画面のプレビューがウィンドウ状態のとき、タイトルバー以外は画面外にはみ出せるように修正しました。
+
+= 2.6.6 =
 * [Tested] WordPress 7.1.5 での動作確認を行いました。
 * [Tested] WordPress 7.1.6 での動作確認を行いました。
 * [Fixed] 管理画面の画像を非同期で読み込むようにし、画像取得によって一覧の表示が遅れるのを改善しました。

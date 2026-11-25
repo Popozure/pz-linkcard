@@ -269,7 +269,7 @@
 	$image_width	=	@imagesx($image );
 	$image_height	=	@imagesy($image );
 	if	($image_width === false || $image_height === false || $image_width <= 0 || $image_height <= 0 ) {
-		imagedestroy($image );
+		unset($image );
 		$create_null_file();
 		return	null;
 	}
@@ -297,7 +297,7 @@
 	$new_width	=	intval($image_width * $scale );
 	$new_height	=	intval($image_height * $scale );
 	if	($new_width <= 1 || $new_height <= 1 ) {
-		imagedestroy($image );
+		unset($image );
 		$create_null_file();
 		return	null;
 	}
@@ -310,7 +310,7 @@
 
 	$image_pallet	=	imagecreatetruecolor($new_width, $new_height );
 	if	(!$image_pallet ) {
-		imagedestroy($image );
+		unset($image );
 		$create_null_file();
 		return	null;
 	}
@@ -326,13 +326,13 @@
 		?	imagewebp($image_pallet, $file_path )
 		:	imagejpeg($image_pallet, $file_path, 85 );
 	if	(!$save_result ) {
-		imagedestroy($image_pallet );
-		imagedestroy($image );
+		unset($image_pallet );
+		unset($image );
 		$create_null_file();
 		return	null;
 	}
-	imagedestroy($image_pallet );
-	imagedestroy($image );
+	unset($image_pallet );
+	unset($image );
 	if	(!file_exists($file_path ) || filesize($file_path ) < 12 ) {
 		$create_null_file();
 		return	null;

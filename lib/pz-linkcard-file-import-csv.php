@@ -34,7 +34,7 @@
 		'sns_twitter'		=>	array('sns_twitter', 'twitter_count', 'tweet_count' ),
 		'sns_facebook'		=>	array('sns_facebook', 'facebook_count', 'fb_count' ),
 		'sns_hatena'		=>	array('sns_hatena', 'hatena_count', 'hatebu_count' ),
-		'sns_qiita_likes'		=>	array('sns_qiita_likes', 'sns_qiita', 'qiita_count', 'qiita_likes_count' ),
+		'sns_qiita_likes'	=>	array('sns_qiita_likes', 'sns_qiita', 'qiita_count', 'qiita_likes_count' ),
 		'sns_qiita_stock'	=>	array('sns_qiita_stock', 'qiita_stock_count', 'qiita_stocks_count' ),
 		'sns_time'			=>	array('sns_time', 'sns_date' ),
 		'sns_nexttime'		=>	array('sns_nexttime', 'sns_next_time', 'sns_next_at', 'sns_next_date' ),

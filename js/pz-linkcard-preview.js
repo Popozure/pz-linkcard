@@ -311,7 +311,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const minLeft = Math.max(margin, getDockLeft() + margin);
             const minTop = Math.max(margin, getAdminBarBottom());
             const maxLeft = Math.max(minLeft, window.innerWidth - rect.width - margin);
-            const maxTop = Math.max(minTop, window.innerHeight - rect.height - margin);
+            const maxTop = Math.max(minTop, window.innerHeight - handle.getBoundingClientRect().height - margin);
             return {
                 left: Math.min(maxLeft, Math.max(minLeft, left)),
                 top: Math.min(maxTop, Math.max(minTop, top)),
@@ -814,10 +814,10 @@ document.addEventListener("DOMContentLoaded", () => {
             const dockThreshold = 64;
             const pushedLeft = getDockLeft() - (upEvent.clientX - offsetX);
             const pushedRight = upEvent.clientX - offsetX + rect.width - window.innerWidth;
-            const pushedBottom = upEvent.clientY - offsetY + rect.height - window.innerHeight;
+            const pushedBottom = upEvent.clientY - offsetY + handle.getBoundingClientRect().height - window.innerHeight;
             const dockLeft = pushedLeft >= dockThreshold && pushedLeft >= pushedRight && pushedLeft >= pushedBottom;
             const dockRight = pushedRight >= dockThreshold && pushedRight >= pushedBottom && pushedRight >= pushedLeft;
-            const dockBottom = pushedBottom >= dockThreshold && pushedBottom > pushedRight && pushedBottom > pushedLeft;
+            const dockBottom = pushedBottom >= 8 && pushedBottom > pushedRight && pushedBottom > pushedLeft;
             if (!dockLeft && !dockRight && !dockBottom) return false;
 
             const stored = readStoredState() || {};

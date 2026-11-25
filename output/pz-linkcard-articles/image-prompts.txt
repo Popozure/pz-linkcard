@@ -1,0 +1,12 @@
+Generator: built-in image_gen; ten separate generation calls.
+Shared prompt: Create one polished landscape 1536x1024 editorial featured image for a Japanese blog article about Pz-LinkCard WordPress link-card plugin. Cohesive premium soft 3D paper illustration, generous negative space, clear focal point, soft shadows, tasteful contemporary tech magazine cover. Link cards have a small landscape thumbnail and abstract gray title lines. Conceptual illustration, not actual software screenshot. No text, no letters, no logos, no watermark.
+01 Introduction: floating link preview cards emerging from a laptop, blue and teal
+02 Getting started: tidy blogger desk with laptop and three stepping stones, mint and navy
+03 Internal links: interconnected article cards forming a path in a small paper city, teal
+04 External sources: link cards orbiting a stylized globe, cobalt and orange
+05 Design: artist color swatches beside elegant preview cards, coral and purple
+06 Thumbnails: landscape photographs arranged inside link cards, forest green
+07 Card manager: neatly organized card catalog drawers and digital cards, navy and gold
+08 Cached data: stacked cards in a tidy archive beside a subtle clock, turquoise
+09 Writing workflow: notebook pencil and laptop with article cards, warm cream and blue
+10 Practical checklist: editorial cards and checkmarks on a clean desk, violet and mint

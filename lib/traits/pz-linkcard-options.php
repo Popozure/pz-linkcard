@@ -73,6 +73,7 @@ trait Pz_LinkCard_Options {
 
 	// 設定を更新する
 	private	function	pz_SaveOptions($increment_css_count = true ) {
+		$return_status	=	false;
 		$this->options	=	self::pz_RemoveThisLinkFallback($this->options );
 
 		// 変更前

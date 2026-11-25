@@ -224,7 +224,7 @@ $list = new class($this->db_card, $this->domain, function ($timestamp) {
 		foreach (array('' => __('Bulk Actions', 'pz-linkcard'), 'renew' => __('Renew Cache', 'pz-linkcard'), 'renew_thumbnail' => __('Renew Thumbnail Image', 'pz-linkcard'), 'renew_sns' => __('Renew SNS Count', 'pz-linkcard'), 'renew_postid' => __('Renew Post ID', 'pz-linkcard'), 'alive' => __('Check Status', 'pz-linkcard'), 'delete' => __('Delete from Cache', 'pz-linkcard')) as $value => $label) {
 			echo '<option value="'.esc_attr($value).'">'.esc_html($label).'</option>';
 		}
-		echo '</select><button type="submit" form="pz-linkcard-actions" class="button action">'.esc_html__('Search', 'pz-linkcard').'</button></div>';
+		echo '</select><button type="submit" form="pz-linkcard-actions" class="button action">'.esc_html__('Run', 'pz-linkcard').'</button></div>';
 	}
 
 	protected function extra_tablenav($which) {

@@ -1,17 +1,17 @@
 <?php defined( 'ABSPATH' ) || exit;
 /*
-Plugin Name:	Pz-LinkCard
-Plugin URI:		http://popozure.info/pz-linkcard
-Description:	リンクをカード形式で表示します。テキストだけのリンクにさようなら！
-Version:		2.6.5.1
-Requires at least:	6.2
-Requires PHP:	8.2
-Author:			Poporon
-Author URI:		https://popozure.info/about
-Text Domain:	pz-linkcard
-Domain Path:	/languages
-License:		GPLv2 or later
-License URI:	https://www.gnu.org/licenses/gpl-2.0.html
+Plugin Name: Pz-LinkCard
+Plugin URI: http://popozure.info/pz-linkcard
+Description: リンクをカード形式で表示します。テキストだけのリンクにさようなら！
+Version: 2.6.6
+Requires at least: 6.2
+Requires PHP: 8.2
+Author: Poporon
+Author URI: https://popozure.info/about
+Text Domain: pz-linkcard
+Domain Path: /languages
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
 
 require_once __DIR__.'/lib/traits/pz-linkcard-widget.php';
@@ -785,6 +785,7 @@ class class_pz_linkcard {
 		}
 
 		// 投稿表示側でも使用するAjaxアクション
+		add_action('wp_ajax_pz_lkc_card_properties', [$this, 'action_ajax_pz_lkc_card_properties']);
 		add_action		('wp_ajax_pz_lkc_refresh_card',			[$this, 'action_ajax_pz_lkc_refresh_card'] );
 		add_action		('wp_ajax_pz_lkc_refresh_thumbnail',	[$this, 'action_ajax_pz_lkc_refresh_thumbnail'] );
 		add_action		('wp_ajax_pz_lkc_click_count', 			[$this, 'action_ajax_pz_lkc_click_count'] );	// ログインユーザー用Ajaxアクション
@@ -1090,6 +1091,13 @@ $url_info = $this->Pz_GetURLInfo($url );
 		$force = isset($atts['force'] ) && $atts['force'] == true && current_user_can('manage_options');
 
 		if (!empty($url_info['is_internal'] ) ) {
+			$linked_post_id = $this->pz_ResolveInternalPostID($url) ?: intval($data['post_id'] ?? 0);
+			$linked_post = $linked_post_id ? get_post($linked_post_id) : null;
+			if ($linked_post && !empty($linked_post->post_password)) {
+				// Read unlocked content for this visitor without saving it in the shared card cache.
+				$atts['pz-card-data'] = $this->pz_GetPost($data);
+				return $this->pz_GetHTML($atts, $url_info);
+			}
 			if ($this->options['in-get-from'] == 2 ) {
 				if (!$data_id || $force ) {
 					$data = $this->pz_GetPost($data );
@@ -1554,7 +1562,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 	}
 
 	private	function	pz_IsPostPubliclyViewable($post ) {
-		if	(!empty($post->post_password ) ) {
+		if	(!empty($post->post_password ) && post_password_required($post) ) {
 			return	false;
 		}
 		if	(function_exists('is_post_publicly_viewable' ) ) {
@@ -2500,7 +2508,6 @@ $url_info = $this->Pz_GetURLInfo($url );
 			'ajaxUrl' => admin_url('admin-ajax.php' ),
 			'nonce' => wp_create_nonce('pz_lkc_ajax_get' ),
 			'interval' => 3000,
-			'maxTries' => 40,
 		) );
 	}
 
@@ -2600,6 +2607,19 @@ $url_info = $this->Pz_GetURLInfo($url );
 					'edit'				=>	__('Edit', 'pz-linkcard' ),
 					'refreshContent'	=>	__('Refresh post content', 'pz-linkcard' ),
 					'refreshThumbnail'	=>	__('Refresh thumbnail image', 'pz-linkcard' ),
+					'properties'		=>	__('Properties', 'pz-linkcard' ),
+					'propertiesTitle' => __('Link card properties', 'pz-linkcard'),
+					'cardId' => __('Card ID', 'pz-linkcard'),
+					'title' => __('Title', 'pz-linkcard'),
+					'url' => __('URL', 'pz-linkcard'),
+					'siteName' => __('Site name', 'pz-linkcard'),
+					'domain' => __('Domain', 'pz-linkcard'),
+					'registered' => __('Registration date', 'pz-linkcard'),
+					'updated' => __('Update date', 'pz-linkcard'),
+					'postId' => __('Current post ID', 'pz-linkcard'),
+					'close' => __('Close', 'pz-linkcard'),
+					'loading' => __('Loading...', 'pz-linkcard'),
+					'propertiesFailed' => __('Failed to load card properties.', 'pz-linkcard'),
 					'cacheManager'		=>	__('Pz-LinkCard Manager', 'pz-linkcard' ),
 					'cardSettings'		=>	__('Pz-LinkCard Settings', 'pz-linkcard' ),
 					'reload'			=>	__('Reload page', 'pz-linkcard' ),
@@ -2803,6 +2823,10 @@ $url_info = $this->Pz_GetURLInfo($url );
 
 	public	function	action_ajax_pz_lkc_refresh_card() {
 		return	require(__DIR__.'/lib/ajax/pz-linkcard-ajax-refresh-card.php' );
+	}
+
+	public function action_ajax_pz_lkc_card_properties() {
+		require __DIR__.'/lib/ajax/pz-linkcard-ajax-card-properties.php';
 	}
 
 	public	function	action_ajax_pz_lkc_refresh_thumbnail() {
