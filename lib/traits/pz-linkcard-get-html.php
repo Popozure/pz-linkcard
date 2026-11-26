@@ -373,12 +373,13 @@ trait Pz_LinkCard_Get_HTML {
 			$html_card_click_data .= ' data-pz-lkc-expires="'.esc_attr($expires).'" data-pz-lkc-token="'.esc_attr($ajax_token).'"';
 		}
 		if	(!$no_failure && $this->options['flg-unlink'] && in_array(intval($alive_result ), array(403, 404, 410 ), true ) ) {
-			// Disable navigation for missing pages when configured.
-			$html_wrap_op	=	'<div class="'.$wrap_class.' lkc-unlink">';
-			$html_a_op_all	=	null;
-			$html_a_cl_all	=	null;
-			$html_a_op		=	null;
-			$html_a_cl		=	null;
+			// Keep the HTTP error styling while allowing navigation to the original URL.
+			$html_wrap_op	=	'<div class="'.$wrap_class.' lkc-unlink lkc-http-error">';
+			$error_link_op = '<a class="lkc-link no_icon" href="'.esc_url($link_url ).'"'.$html_click_data.$target.$rel.'>';
+			$html_a_op_all	=	$this->options['flg-linkall'] ? $error_link_op : null;
+			$html_a_cl_all	=	$this->options['flg-linkall'] ? '</a>' : null;
+			$html_a_op		=	$this->options['flg-linkall'] ? null : $error_link_op;
+			$html_a_cl		=	$this->options['flg-linkall'] ? null : '</a>';
 			$html_st_op		=	'<strike>';
 			$html_st_cl		=	'</strike>';
 		} elseif	($this->options['flg-linkall'] ) {

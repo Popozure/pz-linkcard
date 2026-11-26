@@ -343,20 +343,33 @@
         form.remove();
     }
 
+    function getCardReturnUrl(card = activeCard) {
+        const cardId = card?.dataset.lkcId;
+        const returnUrl = new URL(window.location.href);
+        if (card) {
+            const occurrences = Array.from(document.querySelectorAll(`.linkcard[data-lkc-id="${cardId}"]`));
+            const index = occurrences.indexOf(card);
+            returnUrl.hash = index > 0 ? `pz-lkc-${cardId}-instance-${index + 1}` : `pz-lkc-${cardId}`;
+        }
+        return returnUrl.toString();
+    }
+
     function editCard() {
         const cardId = activeCard?.dataset.lkcId;
+        const returnUrl = getCardReturnUrl();
         closeMenu();
         if (!cardId) return;
 
 		const editUrl = new URL(config.edit_url, window.location.href);
 		editUrl.searchParams.set("action", "edit");
 		editUrl.searchParams.set("cache_id", cardId);
-		editUrl.searchParams.set("return_url", window.location.href);
+		editUrl.searchParams.set("return_url", returnUrl);
 		window.location.assign(editUrl.toString());
     }
 
     async function showProperties() {
         const card = activeCard;
+        const returnUrl = getCardReturnUrl(card);
         const cardId = card?.dataset.lkcId;
         const postId = card?.dataset.postId || '0';
         const focusTarget = card?.querySelector('.pz-lkc-quickmenu-indicator') || card?.querySelector('a[href]');
@@ -442,6 +455,12 @@
                     if (key === 'url') {
                         const url = new URL(text, window.location.href);
                         if (url.protocol === 'http:' || url.protocol === 'https:') link.href = url.href;
+                        link.addEventListener('click', event => {
+                            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                            if (!link.hasAttribute('href')) return;
+                            window.history.replaceState(window.history.state, '', returnUrl);
+                            dialog.close();
+                        });
                     } else {
                         const url = new URL(config.edit_url, window.location.href);
                         url.searchParams.delete('action');
@@ -451,6 +470,7 @@
                         url.searchParams.delete('paged');
                         url.searchParams.set('filter', 'all');
                         url.searchParams.set('s', (key === 'cardId' ? 'id:' : 'post:') + text);
+                        url.searchParams.set('return_url', returnUrl);
                         link.href = url.toString();
                     }
                     link.textContent = text;
@@ -472,7 +492,7 @@
             if (typeof dialog.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 dialog.animate(
                     [{height: initialHeight + 'px'}, {height: finalHeight + 'px'}],
-                    {duration: 280, easing: 'ease-out'}
+                    {duration: 180, easing: 'linear'}
                 );
             }
         } catch (error) {
@@ -482,16 +502,16 @@
 
     function openCacheManager() {
         const cardId = activeCard?.dataset.lkcId;
+        const returnUrl = getCardReturnUrl();
         closeMenu();
         if (!cardId) return;
 
-        submitToManager({
-            action: "search",
-            keyword: cardId,
-            page_now: "1",
-            filter: "all",
-            return_url: window.location.href,
-        });
+        const managerUrl = new URL(config.edit_url, window.location.href);
+        managerUrl.searchParams.delete('action');
+        managerUrl.searchParams.delete('cache_id');
+        managerUrl.searchParams.set('s', `id:${cardId}`);
+        managerUrl.searchParams.set('return_url', returnUrl);
+        window.location.assign(managerUrl.toString());
     }
 
     function reloadPage() {
@@ -527,7 +547,7 @@
             }
             if (config.settings_url) {
 				const settingsUrl = new URL(config.settings_url, window.location.href);
-				settingsUrl.searchParams.set("return_url", window.location.href);
+				settingsUrl.searchParams.set("return_url", getCardReturnUrl());
 				menu.appendChild(makeLink(labels.cardSettings, settingsUrl.toString(), "dashicons-admin-generic"));
             }
         }
@@ -557,6 +577,23 @@
         const rect = indicator.getBoundingClientRect();
         showMenu(card, rect.right + 4, rect.top);
     }
+
+    const restoreCardPosition = () => {
+        const occurrences = new Map();
+        document.querySelectorAll('.linkcard[data-lkc-id]').forEach(card => {
+            const cardId = card.dataset.lkcId;
+            const count = (occurrences.get(cardId) || 0) + 1;
+            occurrences.set(cardId, count);
+            if (!card.id) card.id = count > 1 ? `pz-lkc-${cardId}-instance-${count}` : `pz-lkc-${cardId}`;
+        });
+        if (!/^#pz-lkc-\d+(?:-instance-\d+)?$/.test(window.location.hash)) return;
+        document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'start' });
+    };
+    if (document.readyState === 'complete') restoreCardPosition();
+    else window.addEventListener('load', restoreCardPosition, { once: true });
+    window.addEventListener('pageshow', event => {
+        if (event.persisted) requestAnimationFrame(restoreCardPosition);
+    });
 
     ensureStyle();
     document.addEventListener("click", openIndicatorMenu);

@@ -484,7 +484,8 @@ class class_pz_linkcard {
 			'flg-special-qiita'					=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	1,							],
 			'flg-special-yahoo-auc'				=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	1,							],
 			'flg-special-fanatec' => ['type' => 'flag', 'null' => true, 'default' => null],
-			'flg-special-microsoft'				=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	1,							],
+			'flg-special-elecom' => ['type' => 'flag', 'null' => true, 'default' => null],
+			'flg-special-microsoft'				=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	null,							],
 			'sns-period'						=>	['type'	=>	'schedule',				'null'	=>	false,	'default'	=>	'daily',					],
 			'sns-period-num'					=>	['type'	=>	'numeric',				'null'	=>	false,	'default'	=>	5,							],
 			'alive-period'						=>	['type'	=>	'schedule',				'null'	=>	false,	'default'	=>	'daily',					],
@@ -2343,6 +2344,14 @@ $url_info = $this->Pz_GetURLInfo($url );
 			return;
 		}
 
+		if ($hook === 'settings_page_'.self::SETTINGS_PAGE || $hook === 'tools_page_pz-linkcard-cacheman') {
+			wp_enqueue_script('pz-linkcard-screen-switch', $this->plugin_dir_url.'js/admin-screen-switch.js', array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.'js/admin-screen-switch.js'), true);
+		}
+		if ($hook === 'settings_page_'.self::SETTINGS_PAGE || ($hook === 'tools_page_pz-linkcard-cacheman' && !$this->is_cacheman_detail_request())) {
+			wp_enqueue_style('pz-linkcard-screen-panels', $this->plugin_dir_url.'css/admin-screen-panels.css', array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.'css/admin-screen-panels.css'));
+			wp_enqueue_script('pz-linkcard-screen-panels', $this->plugin_dir_url.'js/admin-screen-panels.js', array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.'js/admin-screen-panels.js'), false);
+			wp_localize_script('pz-linkcard-screen-panels', 'pzLinkCardScreenPanels', array('close' => __('Close', 'pz-linkcard'), 'options' => __('Screen Options', 'pz-linkcard'), 'help' => __('Help', 'pz-linkcard')));
+		}
 		if ($hook === 'tools_page_pz-linkcard-cacheman' && !$this->is_cacheman_detail_request()) {
 			wp_enqueue_style('pz-linkcard-cacheman-css', $this->plugin_dir_url.'css/cacheman.css', array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.'css/cacheman.css'));
 			wp_enqueue_script('pz-linkcard-cacheman-scroll', $this->plugin_dir_url.'js/cacheman-scroll.js', array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.'js/cacheman-scroll.js'), false);
@@ -2564,6 +2573,11 @@ $url_info = $this->Pz_GetURLInfo($url );
 		wp_add_inline_style('pz-linkcard-css', '.linkcard[id^="pz-lkc-"]{scroll-margin-top:96px}.linkcard[id^="pz-lkc-"]:target{animation:pz-lkc-target-highlight 5s steps(1,end)}.lkc-error:target+.lkc-internal-wrap{animation:pz-lkc-error-highlight 5s steps(1,end)}body:has(.lkc-error:target) .lkc-error+.lkc-internal-wrap{animation:pz-lkc-error-highlight 5s steps(1,end)}.linkcard.pz-lkc-pending{opacity:0.7}.pz-lkc-pending .lkc-external-wrap{position:relative}.pz-lkc-pending-loader{position:absolute;z-index:10;top:50%;left:50%;display:flex;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:4px;background:rgba(0,0,0,.45);align-items:center;justify-content:center;pointer-events:none}.pz-lkc-pending-loader::after{content:"";width:50px;aspect-ratio:1;border-radius:50%;background:radial-gradient(farthest-side,#fff 94%,#0000) top/8px 8px no-repeat,conic-gradient(#0000 30%,#fff);mask:radial-gradient(farthest-side,#0000 calc(100% - 8px),#000 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 8px),#000 0);animation:pz-lkc-pending-loader-spin 1s infinite linear}@keyframes pz-lkc-target-highlight{0%,20%,40%,60%,80%{outline:4px solid rgba(0,140,255,.95);outline-offset:4px}10%,30%,50%,70%,90%,100%{outline:4px solid rgba(0,140,255,0);outline-offset:8px}}@keyframes pz-lkc-error-highlight{0%,20%,40%,60%,80%{outline:4px solid rgba(214,54,56,.9);outline-offset:4px}10%,30%,50%,70%,90%,100%{outline:4px solid rgba(214,54,56,0);outline-offset:8px}}@keyframes pz-lkc-pending-loader-spin{100%{transform:rotate(1turn)}}' );
 		if	($this->options['css-add-url'] ) {
 			wp_enqueue_style	('pz-linkcard-css-add',		$this->options['css-add-url'],			array(),	$css_version );
+		}
+		if (!empty($this->options['flg-unlink'])) {
+			wp_add_inline_style('pz-linkcard-css', '.linkcard .lkc-http-error,.linkcard .lkc-http-error a.lkc-link{cursor:not-allowed!important}');
+			$error_link_script = 'js/pz-linkcard-error-link.js';
+			wp_enqueue_script('pz-lkc-error-link', $this->plugin_dir_url.$error_link_script, array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.$error_link_script), true);
 		}
 		$this->enqueue_excerpt_fit_script();
 		wp_add_inline_style('pz-linkcard-css', '.lkc-date.lkc-date-right{box-sizing:border-box;max-width:100%;min-width:0;text-align:right}.lkc-info>.lkc-date-right{flex:0 0 auto;margin-right:0}.lkc-info:has(>.lkc-date-right)>:not(.lkc-date-right){min-width:0;flex-shrink:1}');

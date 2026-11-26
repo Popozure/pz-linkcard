@@ -6,6 +6,14 @@
 	global	$wpdb;
 
 	$card_id		=	intval($data['id'] ?? 0 );
+	$manager_return_url = $this->cacheman_url;
+	if ($return_url) {
+		$return_query = array();
+		wp_parse_str((string) wp_parse_url($return_url, PHP_URL_QUERY), $return_query);
+		if (($return_query['page'] ?? '') === 'pz-linkcard-cacheman' && empty($return_query['action'])) {
+			$manager_return_url = $return_url;
+		}
+	}
 	$card_url_key	= $card_id ? (string) $wpdb->get_var($wpdb->prepare("SELECT url_key FROM %i WHERE id = %d", $this->db_card, $card_id)) : '';
 	$post_filter_id	= isset($_REQUEST['click-post-id']) ? absint(wp_unslash($_REQUEST['click-post-id'])) : 0;
 	$post_filter = $post_filter_id ? get_post($post_filter_id) : null;
@@ -253,7 +261,7 @@
 		<?php endif; ?>
 	</p>
 	<p>
-		<button type="submit" name="action" value="list" class="button" data-no-overlay="1"><?php esc_html_e('Return to Cache Manager', 'pz-linkcard' ); ?></button>
+		<a href="<?php echo esc_url($manager_return_url); ?>" class="button" data-no-overlay="1"><?php esc_html_e('Return to Cache Manager', 'pz-linkcard' ); ?></a>
 		<?php if	($this->pz_IsDashboardWidgetReturnUrl($return_url ) ) : ?>
 			<a href="<?php echo esc_url($return_url ); ?>" class="button"><?php esc_html_e('Return to Dashboard', 'pz-linkcard' ); ?></a>
 		<?php endif; ?>
@@ -333,7 +341,7 @@
 		</nav>
 	</div>
 	<p>
-		<button type="submit" name="action" value="list" class="button"><?php esc_html_e('Return to Cache Manager', 'pz-linkcard' ); ?></button>
+		<a href="<?php echo esc_url($manager_return_url); ?>" class="button"><?php esc_html_e('Return to Cache Manager', 'pz-linkcard' ); ?></a>
 		<?php if	($this->pz_IsDashboardWidgetReturnUrl($return_url ) ) : ?>
 			<a href="<?php echo esc_url($return_url ); ?>" class="button"><?php esc_html_e('Return to Dashboard', 'pz-linkcard' ); ?></a>
 		<?php endif; ?>

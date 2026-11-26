@@ -777,6 +777,9 @@ msgid "Next Status Check Date"
 msgstr "次回状態チェック日"
 
 #: ../lib/pz-linkcard-cacheman-help.php:19
+msgid "Between m and n, inclusive"
+msgstr "m以上n以下"
+
 msgid "Comparison operators"
 msgstr "比較演算子"
 
@@ -1716,13 +1719,19 @@ msgstr ""
 
 #: ../lib/pz-linkcard-old-advanced.php:221
 #: ../lib/pz-linkcard-settings-advanced.php:242
+msgid "ELECOM"
+msgstr "ELECOM"
+
+msgid "Adjust parameters for ELECOM."
+msgstr "ELECOM向けのパラメーターを調整する。"
+
 msgid "Microsoft"
 msgstr "Microsoft"
 
 #: ../lib/pz-linkcard-old-advanced.php:227
 #: ../lib/pz-linkcard-settings-advanced.php:248
-msgid "Use a dedicated User-Agent for Microsoft."
-msgstr "Microsoft向けの専用ユーザーエージェントを使用する。"
+msgid "Adjust parameters for Microsoft."
+msgstr "Microsoft向けのパラメーターを調整する。"
 
 #: ../lib/pz-linkcard-old-advanced.php:244
 #: ../lib/pz-linkcard-settings-advanced.php:267

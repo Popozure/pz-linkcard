@@ -69,6 +69,11 @@
 		return	preg_match('/(^|\.)microsoft\.com$/i', $check_host ) === 1;
 	};
     $get_request_args	=	function($check_url, $request_args ) use ($browser_user_agent, $is_amazon_url, $is_twitter_url, $is_jmty_url, $is_yahoo_auction_url, $is_microsoft_url ) {
+		$check_host = strtolower((string) wp_parse_url($check_url, PHP_URL_HOST));
+		if (!empty($this->options['flg-special-elecom']) && preg_match('/(^|\.)elecom\.co\.jp$/i', $check_host) === 1) {
+			$request_args['user-agent'] = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1';
+			return $request_args;
+		}
 		if	(!empty($this->options['flg-special-microsoft'] ) && $is_microsoft_url($check_url ) ) {
 			$request_args['user-agent']	=	'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko)';
 			return	$request_args;

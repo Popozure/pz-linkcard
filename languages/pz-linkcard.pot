@@ -506,6 +506,9 @@ msgid "Pz Card"
 msgstr ""
 
 #: ../lib/pz-linkcard-oldman-list.php:322
+msgid "Between m and n, inclusive"
+msgstr ""
+
 msgid "Comparison operators"
 msgstr ""
 
@@ -1251,6 +1254,12 @@ msgid "Retrieve Title and Start Date."
 msgstr ""
 
 #: ../lib/pz-linkcard-settings-advanced.php:167
+msgid "ELECOM"
+msgstr ""
+
+msgid "Adjust parameters for ELECOM."
+msgstr ""
+
 msgid "Microsoft"
 msgstr ""
 
@@ -4071,7 +4080,7 @@ msgid "The requested page could not be found."
 msgstr ""
 
 #: ../lib/pz-linkcard-settings-advanced.php
-msgid "Use a dedicated User-Agent for Microsoft."
+msgid "Adjust parameters for Microsoft."
 msgstr ""
 
 #: ../lib/pz-linkcard-oldman.php

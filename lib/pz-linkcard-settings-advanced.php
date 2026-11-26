@@ -239,13 +239,21 @@
 			</label></td>
 		</tr>
 		<tr>
+			<th scope="row"><?php esc_html_e('ELECOM', 'pz-linkcard'); ?></th>
+			<td><label>
+				<input type="hidden" name="properties[flg-special-elecom]" value="" />
+				<input type="checkbox" name="properties[flg-special-elecom]" value="1" <?php checked($this->options['flg-special-elecom']); ?> />
+				<?php esc_html_e('Adjust parameters for ELECOM.', 'pz-linkcard'); ?>
+			</label></td>
+		</tr>
+		<tr>
 			<th scope="row"><?php esc_html_e('Microsoft', 'pz-linkcard' ); ?></th>
 			<td>
 				<p>
 					<label>
 						<input type="hidden"   name="properties[flg-special-microsoft]" value="" />
 						<input type="checkbox" name="properties[flg-special-microsoft]" value="1" <?php checked($this->options['flg-special-microsoft'] ); ?> />
-						<?php esc_html_e('Use a dedicated User-Agent for Microsoft.', 'pz-linkcard'); ?>
+						<?php esc_html_e('Adjust parameters for Microsoft.', 'pz-linkcard'); ?>
 					</label>
 				</p>
 			</td>

@@ -92,7 +92,6 @@
 	</table>
 	</section>
 
-	<div class="pz-submit-float"><?php submit_button(); ?></div>
 	<section class="pz-settings-detail-section">
 	<h2><?php echo wp_kses_post(__('Site List', 'pz-linkcard' ).$help_open.'multisite'.$help_close); ?></h2>
 	<div class="pz-multi-notice"><?php echo wp_kses_post(__('*** Cannot be changed ***', 'pz-linkcard' )); ?></div>
@@ -121,5 +120,6 @@
 			<?php } ?>
 		</tbody>
 	</table></div>
+	<?php submit_button(); ?>
 	</section>
 </div>

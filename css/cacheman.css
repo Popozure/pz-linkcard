@@ -192,6 +192,23 @@
 .pz-card-list .pz-header h1 {
 	margin-bottom: 8px;
 }
+.pz-card-list .pz-header-dashboard-back {
+	display: inline-flex;
+	margin-right: 8px;
+	color: #50575e;
+	text-decoration: none;
+	vertical-align: middle;
+}
+.pz-card-list .pz-header-dashboard-back .dashicons {
+	width: 28px;
+	height: 28px;
+	font-size: 28px;
+	line-height: 28px;
+}
+.pz-card-list .pz-header-dashboard-back:hover,
+.pz-card-list .pz-header-dashboard-back:focus {
+	color: var(--wp-admin-theme-color, #2271b1);
+}
 .pz-card-list .pz-header-title-link,
 .pz-card-list .pz-header-title-link:focus,
 .pz-card-list .pz-header-title-link:hover {

@@ -24,6 +24,7 @@
 							<span><code>:&gt;</code> <?php echo esc_html__('Greater than', 'pz-linkcard' ); ?></span>
 							<span><code>:&gt;=</code> <?php echo esc_html__('Greater than or equal to', 'pz-linkcard' ); ?></span>
 							<span><code>:&lt;&gt;</code> <?php echo esc_html__('Not equal to', 'pz-linkcard' ); ?></span>
+							<span><code>:m..n</code> <?php echo esc_html__('Between m and n, inclusive', 'pz-linkcard'); ?></span>
 							<small><?php echo esc_html__('The colon before a comparison operator can be omitted.', 'pz-linkcard' ); ?></small>
 						</dd>
 					</div>

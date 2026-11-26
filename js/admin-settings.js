@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
 	const processingOverlayDelay = 500;
 	initInfobarPosition();
 	initTargetHighlightLinks();
-	initAdminScreenSwitchAnimation();
     initCachemanScrollMemory();
     initCachemanDebugToggle();
     initClickCleanupTime();
@@ -303,96 +302,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	function initTargetHighlight() {
 		activateTargetHighlight(window.location.hash);
-	}
-
-	function initAdminScreenSwitchAnimation() {
-		const isSettings = dashboard.classList.contains("pz-settings");
-		const isCacheman = dashboard.classList.contains("pz-cacheman");
-		if (!isSettings && !isCacheman) return;
-		const switchLink = dashboard.querySelector('.pz-infobar-switch[href]');
-		if (!switchLink) return;
-
-		let navigating = false;
-		const navigate = targetUrl => {
-			if (navigating) {
-				return;
-			}
-			if (!targetUrl) return;
-			navigating = true;
-
-			if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-				window.location.assign(targetUrl);
-				window.setTimeout(() => { navigating = false; }, 1000);
-				return;
-			}
-
-			const startRect = switchLink.getBoundingClientRect();
-			const bodyStyle = window.getComputedStyle(document.body);
-			const overlayTop = parseFloat(bodyStyle.getPropertyValue("--pz-overlay-top")) || 0;
-			const overlayLeft = parseFloat(bodyStyle.getPropertyValue("--pz-overlay-left")) || 0;
-			const endRect = {
-				top: Math.max(0, overlayTop),
-				left: Math.max(0, overlayLeft),
-				right: window.innerWidth,
-				bottom: window.innerHeight,
-			};
-			endRect.width = Math.max(0, endRect.right - endRect.left);
-			endRect.height = Math.max(0, endRect.bottom - endRect.top);
-			const frame = document.createElement("div");
-			frame.className = "pz-manager-switch-frame";
-			frame.setAttribute("aria-hidden", "true");
-			Object.assign(frame.style, {
-				top: `${startRect.top}px`,
-				left: `${startRect.left}px`,
-				width: `${startRect.width}px`,
-				height: `${startRect.height}px`,
-			});
-			document.body.appendChild(frame);
-
-			frame.animate([
-				{
-					top: `${startRect.top}px`,
-					left: `${startRect.left}px`,
-					width: `${startRect.width}px`,
-					height: `${startRect.height}px`,
-					borderRadius: "6px",
-				},
-				{
-					top: `${endRect.top}px`,
-					left: `${endRect.left}px`,
-					width: `${endRect.width}px`,
-					height: `${endRect.height}px`,
-					borderRadius: "0",
-				},
-			], {
-				duration: 300,
-				easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-				fill: "forwards",
-			});
-
-			window.setTimeout(() => {
-				frame.remove();
-				window.location.assign(targetUrl);
-				window.setTimeout(() => { navigating = false; }, 1000);
-			}, 340);
-		};
-
-		switchLink.addEventListener("click", event => {
-			if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-			event.preventDefault();
-			navigate(switchLink.href);
-		});
-
-		document.addEventListener("keydown", event => {
-			if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing || event.key !== "F4") return;
-			const targetUrl = isSettings
-				? window.pzLinkCardAdmin?.cachemanUrl
-				: window.pzLinkCardAdmin?.settingsUrl;
-			if (!targetUrl) return;
-
-			event.preventDefault();
-			navigate(targetUrl);
-		});
 	}
 
 	function initTargetHighlightLinks() {
@@ -2831,6 +2740,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             document.addEventListener("click", e => {
+                if (scrollOnOpen) return;
                 if (open && !root.contains(e.target)) setOpen(false);
             });
 
@@ -2871,10 +2781,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		helpToggle?.addEventListener("click", () => {
 			if (open) setOpen(false);
-		});
-
-		document.addEventListener("click", event => {
-			if (open && !root.contains(event.target)) setOpen(false);
 		});
 
 		document.addEventListener("keydown", event => {

@@ -3,6 +3,16 @@
     $(function () {
         const root = document.querySelector(".pz-card-list");
         if (!root) return;
+        const restoreCardRow = () => {
+            if (!/^#pz-card-row-\d+$/.test(window.location.hash)) return;
+            const row = document.getElementById(window.location.hash.slice(1));
+            if (row && root.contains(row)) row.scrollIntoView({ block: "center" });
+        };
+        if (document.readyState === "complete") requestAnimationFrame(restoreCardRow);
+        else window.addEventListener("load", () => requestAnimationFrame(restoreCardRow), { once: true });
+        window.addEventListener("pageshow", event => {
+            if (event.persisted) requestAnimationFrame(restoreCardRow);
+        });
         const updateUrlTooltip = link => {
             if (link.scrollWidth > link.clientWidth) link.title = link.textContent;
             else link.removeAttribute("title");
@@ -272,8 +282,7 @@
             const button = document.getElementById("show-settings-link");
             if (!panel || !button) return;
             const parent = panel.offsetParent || panel.parentElement;
-            const parentRect = parent.getBoundingClientRect();
-            const right = parentRect.left + parent.clientLeft + parent.clientWidth - button.getBoundingClientRect().right;
+            const right = parent.getBoundingClientRect().left + parent.clientLeft + parent.clientWidth - button.getBoundingClientRect().right;
             panel.style.setProperty("--pz-options-panel-right", `${right}px`);
         };
         $(document).on("screen:options:open", alignOptionsPanel);
@@ -333,9 +342,6 @@
         const closePanel = () => {
             document.querySelectorAll("#screen-meta-links .show-settings[aria-expanded='true']").forEach(button => button.click());
         };
-        document.addEventListener("click", event => {
-            if (event.target instanceof Element && !event.target.closest("#screen-meta, #screen-meta-links")) closePanel();
-        });
         const search = document.getElementById("pz-linkcard-search-search-input");
         const focusSearch = () => { search?.focus(); search?.select(); };
         const pageFocusKey = "pz-card-list-page-focus:" + location.pathname;
@@ -422,8 +428,7 @@
                 if (event.key === "F3" && search?.value.trim()) search.form.requestSubmit();
                 else focusSearch();
             } else if (event.key === "F4") {
-                event.preventDefault();
-                window.location.href = pzCardList.settingsUrl;
+                // Navigation and the expanding frame are shared with Settings.
             } else if (modifier && event.key === ";" && target === search) {
                 event.preventDefault();
                 search.setRangeText(pzCardList.today, search.selectionStart, search.selectionEnd, "end");
