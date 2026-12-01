@@ -80,9 +80,9 @@ trait Pz_LinkCard_Widget {
 				"SELECT COUNT(*) AS count_all,
 					COUNT(CASE WHEN domain = %s THEN 1 END) AS count_internal,
 					COUNT(CASE WHEN domain <> %s THEN 1 END) AS count_external,
-					COUNT(CASE WHEN alive_result <> update_result THEN 1 END) AS count_modify,
-					COUNT(CASE WHEN alive_result IS NOT NULL AND alive_result <> 0 AND (alive_result < 100 OR alive_result >= 400) THEN 1 END) AS count_unlink,
-					COUNT(CASE WHEN regist_time IS NULL OR regist_time = 0 THEN 1 END) AS count_unregistered
+					COUNT(CASE WHEN regist_result <> update_result THEN 1 END) AS count_modify,
+					COUNT(CASE WHEN update_result IS NOT NULL AND update_result <> 0 AND (update_result < 200 OR update_result >= 400) THEN 1 END) AS count_unlink,
+					COUNT(CASE WHEN regist_result IS NULL OR regist_result = 0 THEN 1 END) AS count_unregistered
 				FROM %i",
 				$this->domain,
 				$this->domain,
@@ -98,7 +98,7 @@ trait Pz_LinkCard_Widget {
 			}
 			$recent_registrations	= $wpdb->get_results($wpdb->prepare("SELECT id AS card_id, regist_time, title, url
 				FROM %i
-				WHERE regist_time > 0
+				WHERE regist_result > 0
 				ORDER BY regist_time DESC, id DESC
 				LIMIT 5", $this->db_card));
 

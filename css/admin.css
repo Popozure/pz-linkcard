@@ -1692,6 +1692,33 @@ input.pz-admin-only[type="submit"],
 	min-width: 900px;
 }
 
+.pz-click-log-table-scroll th,
+.pz-click-log-table-scroll td:first-child {
+	white-space: nowrap;
+}
+
+.pz-click-log-table-scroll td:nth-child(3) {
+	white-space: nowrap;
+}
+
+.pz-click-log-table-scroll .pz-click-log-user-agent {
+	width: 100%;
+	max-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.pz-click-log-table-scroll th button {
+	display: inline-flex;
+	align-items: center;
+	white-space: nowrap;
+}
+
+.pz-click-log-table-scroll th button .pz-man-head-orderby {
+	flex-shrink: 0;
+}
+
 .pz-click-log-bottom-navigation {
 	display: flex;
 	justify-content: flex-end;

@@ -3,7 +3,7 @@
 Plugin Name: Pz-LinkCard
 Plugin URI: http://popozure.info/pz-linkcard
 Description: リンクをカード形式で表示します。テキストだけのリンクにさようなら！
-Version: 2.6.6
+Version: 2.6.7
 Requires at least: 6.2
 Requires PHP: 8.2
 Author: Poporon
@@ -483,8 +483,8 @@ class class_pz_linkcard {
 			'flg-special-note'					=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	1,							],
 			'flg-special-qiita'					=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	1,							],
 			'flg-special-yahoo-auc'				=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	1,							],
-			'flg-special-fanatec' => ['type' => 'flag', 'null' => true, 'default' => null],
-			'flg-special-elecom' => ['type' => 'flag', 'null' => true, 'default' => null],
+			'flg-special-fanatec'				=>	['type' =>	'flag',					'null'	=>	true,	'default'	=>	null],
+			'flg-special-elecom'				=>	['type' =>	'flag',					'null'	=>	true,	'default'	=>	null],
 			'flg-special-microsoft'				=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	null,							],
 			'sns-period'						=>	['type'	=>	'schedule',				'null'	=>	false,	'default'	=>	'daily',					],
 			'sns-period-num'					=>	['type'	=>	'numeric',				'null'	=>	false,	'default'	=>	5,							],
@@ -806,7 +806,7 @@ class class_pz_linkcard {
 				$content	=	preg_replace('/(^|<br ?\/?>)(<p.*>)?<a\s.*href\s*=\s*[\'"]?((https?):\/\/[^\s<>\'"]+)[\'"]?[^<]*<\/a>(<\/p>)?$/im', '[pz-linkcard-auto-replace url="$3"]', $content );
 			}
 			if	($this->options['auto-url'] ) {
-				$content	=	preg_replace('/(^|<br ?\/?>)(<p.*>)?((https?):\/\/[^\s<>]+)(<\/p>|<br ?\/?>)?$/im', '[pz-linkcard-auto-replace url="$3"]', $content );
+				$content	=	preg_replace('/(^|<br ?\/?>)(<(?:p|div)(?:\s[^<>]*)?>)?((https?):\/\/[^\s<>]+)(<\/(?:p|div)>|<br ?\/?>)?[\t ]*\r?$/im', '[pz-linkcard-auto-replace url="$3"]', $content );
 			}
 			if	($render_shortcodes && $this->options['flg-do-shortcode'] && ($this->options['auto-atag'] || $this->options['auto-url'] ) ) {
 				$content	=	do_shortcode($content );
@@ -856,7 +856,7 @@ class class_pz_linkcard {
 
 			// URLのみ置き換え
 			if	($this->options['auto-url'] ) {
-				preg_match_all('/(^|<br ?\/?>)(<p.*>)?((https?):\/\/[^\s<>]+)(<\/p>|<br ?\/?>)?$/im', $content, $m );
+				preg_match_all('/(^|<br ?\/?>)(<(?:p|div)(?:\s[^<>]*)?>)?((https?):\/\/[^\s<>]+)(<\/(?:p|div)>|<br ?\/?>)?[\t ]*\r?$/im', $content, $m );
 				for ($i	= 0 ; $i < count($m[0]) ; $i++ ) {
 					$url	=	$m[3][$i];
 					$is_exclude		=	false;
@@ -1077,7 +1077,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 			$data = array_merge($data, $restricted_fields);
 			$data['post_id'] = $this->pz_ResolveInternalPostID($url) ?: intval($data['post_id'] ?? 0);
 			if ($needs_save) {
-				$data['regist_time'] = $data['regist_time'] ?? $this->now;
+				$data['regist_time'] = !empty($data['regist_time']) ? $data['regist_time'] : current_time('timestamp', false);
 				$data['update_time'] = $this->now;
 				$data['alive_time'] = $this->now;
 				$saved = $this->pz_SetCache($data);
@@ -1118,7 +1118,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 			}
 		} elseif (!empty($url_info['is_external'] ) ) {
 			$fetch_on_display = ($this->options['get-timing'] ?? 'background') === 'display';
-			$unregistered = !$data_id || (array_key_exists('regist_time', $data) && empty($data['regist_time']));
+			$unregistered = !$data_id || $this->pz_IsCardRetrievalPending($data);
 			if (!$data_id && !$force && !$fetch_on_display ) {
 				$data = $this->pz_SetCache(array(
 					'url'				=>	$url,
@@ -1137,7 +1137,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 			if ($force || ($fetch_on_display && $unregistered) || ($this->options['debug-mode'] == true && $this->options['debug-nocache'] == true ) ) {
 				$refreshed = $this->pz_RefreshExternalCard($data);
 				if (is_array($refreshed)) $data = $refreshed;
-			} elseif (array_key_exists('regist_time', $data ) && (is_null($data['regist_time'] ) || intval($data['regist_time'] ) === 0 ) ) {
+			} elseif ($this->pz_IsCardRetrievalPending($data) ) {
 				$atts['title'] = __('Retrieving...', 'pz-linkcard' );
 				$atts['pz-pending'] = true;
 				if (!wp_next_scheduled(self::CRON_GET ) ) {
@@ -1399,7 +1399,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 	}
 
 	// ソーシャルカウント取得
-	private	function	pz_RenewSNSCount($data ) {
+	private	function	pz_RenewSNSCount($data, $force = false ) {
 
 		if	(!isset($data ) || !is_array($data ) ) {
 			return	null;
@@ -1411,7 +1411,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 		}
 
 		// ソーシャルカウント
-		$sns_renew	= false;
+		$sns_renew	= $force;
 		$update_cnt	= false;
 		$sns_counts_before = array();
 		foreach (array('sns_twitter', 'sns_facebook', 'sns_hatena', 'sns_qiita_likes', 'sns_qiita_stock') as $sns_key) {
@@ -1424,7 +1424,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 		$opt	=	array('timeout' => 30 );
 
 		// 保存期間満了でソーシャルカウントをリセット
-		$update_succeeded	= isset($data['update_result'] ) && (intval($data['update_result'] ) === 0 || (intval($data['update_result'] ) >= 100 && intval($data['update_result'] ) < 400 ) );
+		$update_succeeded	= isset($data['update_result'] ) && (intval($data['update_result'] ) === 0 || (intval($data['update_result'] ) >= 200 && intval($data['update_result'] ) < 400 ) );
 		if	($this->now > $data['sns_nexttime'] && $update_succeeded ) {
 			$sns_renew		=	true;
 		}
@@ -1471,6 +1471,8 @@ $url_info = $this->Pz_GetURLInfo($url );
 				$result	=	wp_safe_remote_get('http://api.b.st-hatena.com/entry.count?url=' .$url_raw, $opt );
 				if	(isset($result ) && !is_wp_error($result ) && $result['response']['code'] == 200 ) {
 					$count_body = trim((string) $result['body']);
+					// Hatena returns an empty body for URLs with no bookmarks.
+					if ($count_body === '') $count_body = '0';
 					if (ctype_digit($count_body)) {
 						$count = intval($count_body);
 						$hatena_response_count = $count;
@@ -1534,19 +1536,33 @@ $url_info = $this->Pz_GetURLInfo($url );
 		global	$wpdb;
 
 		// DB更新
-		$result	=	$wpdb->update(
+		$sns_fields = array(
+			'sns_hatena' => $data['sns_hatena'],
+			'sns_qiita_likes' => $data['sns_qiita_likes'],
+			'sns_qiita_stock' => $data['sns_qiita_stock'] ?? null,
+			'sns_time' => $data['sns_time'],
+			'sns_nexttime' => $data['sns_nexttime'],
+		);
+		$sns_data_changed = false;
+		foreach ($sns_counts_before as $sns_key => $count_before) {
+			$count_after = $data[$sns_key] ?? null;
+			if (($count_before === null) !== ($count_after === null)
+				|| ($count_before !== null && $count_after !== null && intval($count_before) !== intval($count_after))) {
+				$sns_data_changed = true;
+				break;
+			}
+		}
+		if ($sns_data_changed) {
+			$data['update_time'] = current_time('timestamp', false);
+			$sns_fields['update_result'] = $data['update_result'];
+			$sns_fields['update_time'] = $data['update_time'];
+		}
+		$result = $wpdb->update(
 			$this->db_card,
-			array(
-				'sns_hatena'		=>	$data['sns_hatena'],
-				'sns_qiita_likes'			=>	$data['sns_qiita_likes'],
-				'sns_qiita_stock'	=>	$data['sns_qiita_stock'] ?? null,
-				'sns_time'			=>	$data['sns_time'],
-				'sns_nexttime'		=>	$data['sns_nexttime'],
-				'update_time'		=>	$data['update_time'],
-			),
-			array('id' => intval($data['id'] ) ),
-			array('%d', '%d', '%d', '%d', '%d', '%d' ),
-			array('%d' )
+			$sns_fields,
+			array('id' => intval($data['id'])),
+			array_fill(0, count($sns_fields), '%d'),
+			array('%d')
 		);
 		$this->request_cache			=	array();
 		$data['sns_qiita_response']		=	$qiita_response_count;
@@ -1664,7 +1680,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 	private function pz_RefreshExternalCard($data) {
 		$result = $this->pz_GetRemote($data);
 		if (!is_array($result) || empty($result['url'])) return null;
-		if (!empty($data['regist_time'])) {
+		if (!$this->pz_IsCardRetrievalPending($data)) {
 			foreach ($data as $key => $value) {
 				if (strpos($key, 'regist_') === 0) $result[$key] = $value;
 			}
@@ -1748,8 +1764,9 @@ $url_info = $this->Pz_GetURLInfo($url );
 	}
 
 	// 設定が有効なときだけローカルアドレスを判定
-	private	function	pz_ShouldBlockLocalAddress($url ) {
-		return	!empty($this->options['flg-local-check'] ) && $this->pz_IsLocalAddress($url );
+	private	function	pz_ShouldBlockLocalAddress($url, &$reason = null ) {
+		$reason = null;
+		return	!empty($this->options['flg-local-check'] ) && $this->pz_IsLocalAddress($url, $reason );
 	}
 
 	private	function	pz_GetUserAgentSelection($value = null, $legacy_flg_agent = null ) {
@@ -1961,7 +1978,8 @@ $url_info = $this->Pz_GetURLInfo($url );
 	}
 
 	// ローカルアドレスかどうかの判定
-	private	function	pz_IsLocalAddress($url ) {
+	private	function	pz_IsLocalAddress($url, &$reason = null ) {
+		$reason = 'local_address';
 
 		$parts	=	wp_parse_url($url );
 		if	(!is_array($parts ) || empty($parts['host'] ) ) {
@@ -1996,7 +2014,14 @@ $url_info = $this->Pz_GetURLInfo($url );
 			if (is_string($packed_ip ) && strlen($packed_ip ) === 16 && substr($packed_ip, 0, 12 ) === str_repeat("\x00", 10 )."\xff\xff" ) {
 				$ip = inet_ntop(substr($packed_ip, 12 ) );
 			}
-			return	filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) !== false;
+			if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+				return false;
+			}
+			// PHP's global-range flag still accepts multicast addresses.
+			$packed_ip = @inet_pton($ip);
+			return is_string($packed_ip) && (strlen($packed_ip) === 4
+				? ord($packed_ip[0]) < 224
+				: ord($packed_ip[0]) !== 255);
 		};
 
 		if	(filter_var($host, FILTER_VALIDATE_IP ) !== false ) {
@@ -2026,6 +2051,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 
 		$ips	=	array_values(array_unique(array_filter($ips ) ) );
 		if	(empty($ips ) ) {
+			$reason = 'dns_resolution_failed';
 			return	true;
 		}
 
@@ -2035,6 +2061,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 			}
 		}
 
+		$reason = null;
 		return	false;
 	}
 
@@ -2078,6 +2105,11 @@ $url_info = $this->Pz_GetURLInfo($url );
 	}
 
 	// サムネイル取得（外部リンクOGP画像取得）
+	// Decode downloaded image bytes, including BMP/PNG payloads and ICO containers.
+	private function pz_GetImageCanvas($body) {
+		return require __DIR__.'/lib/pz-linkcard-get-image-canvas.php';
+	}
+
 	private	function	pz_GetImage($thumbnail_url, $force = false, $stamp = false, $cache_only = false ) {
 		return require('lib/pz-linkcard-get-image.php' );
 	}
@@ -2217,7 +2249,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 		$flg_alive_count	=	$this->pz_GetRequestOption('flg-alive-count', $this->options['flg-alive-count'] );
 		if	($sns_period && $flg_alive_count ) {
 			global	$wpdb;
-			$result		=	$wpdb->get_row($wpdb->prepare("SELECT COUNT(*) AS count FROM %i WHERE alive_result IS NOT NULL AND alive_result <> 0 AND (alive_result < 100 OR alive_result >= 400)", $this->db_card));
+			$result		=	$wpdb->get_row($wpdb->prepare("SELECT COUNT(*) AS count FROM %i WHERE update_result IS NOT NULL AND update_result <> 0 AND (update_result < 200 OR update_result >= 400)", $this->db_card));
 			if	(isset($result ) && isset($result->count ) ) {
 				$menu_manager	.=	'&nbsp;<span class="update-plugins"><span class="update-count lkc-menu-count">'.$result->count.'</span></span>';
 			}
@@ -2748,11 +2780,25 @@ $url_info = $this->Pz_GetURLInfo($url );
 		}
 
 		global $wp_admin_bar;
-		echo '<style>#wpadminbar #wp-admin-bar-pz .ab-icon, #wpadminbar #wp-admin-bar-pz .ab-icon:before { color: inherit; }</style>';
+		echo '<style>#wpadminbar #wp-admin-bar-pz .ab-icon, #wpadminbar #wp-admin-bar-pz .ab-icon:before { color: inherit; } #wpadminbar #wp-admin-bar-pz-lkc:hover > .ab-empty-item, #wpadminbar #wp-admin-bar-pz-lkc.hover > .ab-empty-item, #wpadminbar #wp-admin-bar-pz-lkc > .ab-empty-item:focus { color: #72aee6; }</style>';
 		$wp_admin_bar->add_menu(array('id' => 'pz',										'title' => '<span class="ab-icon dashicons dashicons-open-folder" aria-hidden="true"></span>'.esc_html__('Pz', 'pz-linkcard' ),				'href' => '#' ) );
-		$wp_admin_bar->add_menu(array('id' => 'pz-lkc-settings',	'parent' => 'pz',	'title' => '<span class="ab-icon dashicons dashicons-archive" aria-hidden="true" style="font-size: 16px; margin-right: 4px; color: inherit;"></span>'.esc_html__('Card/Manager', 'pz-linkcard'),		'href' => $this->cacheman_url,	'meta' => array('target' => '_parent' ) ) );
-		$wp_admin_bar->add_menu(array('id' => 'pz-lkc-logman',		'parent' => 'pz',	'title' => '<span class="ab-icon dashicons dashicons-chart-bar" aria-hidden="true" style="font-size: 16px; margin-right: 4px; color: inherit;"></span>'.esc_html__('Card/Log', 'pz-linkcard'),			'href' => add_query_arg('action', 'click-log', $this->cacheman_url),	'meta' => array('target' => '_parent' ) ) );
-		$wp_admin_bar->add_menu(array('id' => 'pz-lkc-cacheman',	'parent' => 'pz',	'title' => '<span class="ab-icon dashicons dashicons-admin-generic" aria-hidden="true" style="font-size: 16px; margin-right: 4px; color: inherit;"></span>'.esc_html__('Card/Settings', 'pz-linkcard'),	'href' => $this->settings_url,	'meta' => array('target' => '_parent' ) ) );
+		$wp_admin_bar->add_menu(array(
+			'id' => 'pz-lkc', 'parent' => 'pz',
+			'title' => $this->pz_GetAdminBarIconSvg().esc_html__('[Pz] LinkCard', 'pz-linkcard'),
+		));
+		$adminbar_links = array(
+			'pz-lkc-settings' => array('archive', __('Card Manager', 'pz-linkcard'), $this->cacheman_url),
+			'pz-lkc-logman' => array('chart-bar', __('Click Manager', 'pz-linkcard'), add_query_arg('action', 'click-log', $this->cacheman_url)),
+			'pz-lkc-cacheman' => array('admin-generic', __('Card Settings', 'pz-linkcard'), $this->settings_url),
+		);
+		foreach ($adminbar_links as $id => $link) {
+			$wp_admin_bar->add_menu(array(
+				'id' => $id, 'parent' => 'pz-lkc',
+				'title' => '<span class="ab-icon dashicons dashicons-'.esc_attr($link[0]).'" aria-hidden="true" style="font-size: 16px; margin-right: 4px; color: inherit;"></span>'.esc_html($link[1]),
+				'href' => $link[2],
+				'meta' => array('target' => '_parent'),
+			));
+		}
 	}
 
 	// 現在のリクエストで送信された設定値を優先して返す
@@ -2814,7 +2860,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 		return $wpdb->get_row($wpdb->prepare(
 			"SELECT (SELECT COUNT(*) FROM %i WHERE sns_nexttime <= %d) AS sns,
 			(SELECT COUNT(*) FROM %i WHERE alive_nexttime <= %d) AS alive,
-			(SELECT COUNT(*) FROM %i WHERE regist_time IS NULL OR regist_time = 0) AS unregistered",
+			(SELECT COUNT(*) FROM %i WHERE regist_result IS NULL OR regist_result = 0) AS unregistered",
 			$this->db_card, $now, $this->db_card, $now, $this->db_card
 		));
 	}

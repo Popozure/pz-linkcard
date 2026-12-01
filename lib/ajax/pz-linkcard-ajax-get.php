@@ -33,7 +33,7 @@ if (!is_array($data ) || empty($data['url'] ) ) {
 $url_info = $this->Pz_GetURLInfo($data['url'] );
 $restricted_internal = !empty($url_info['is_internal']) && !$this->pz_IsInternalCardPubliclyViewable($data['url'], $data);
 
-if (!$restricted_internal && (!array_key_exists('regist_time', $data ) || is_null($data['regist_time'] ) || intval($data['regist_time'] ) === 0)) {
+if (!$restricted_internal && $this->pz_IsCardRetrievalPending($data)) {
 	wp_send_json_success(array('ready' => false ) );
 }
 

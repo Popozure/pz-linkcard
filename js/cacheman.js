@@ -111,7 +111,7 @@
             if (!response.ok || !result?.success) throw new Error(pzCardList.queueFailed);
             return result.data;
         };
-        const schedulePending = () => {
+        const schedulePending = (delay = 2000) => {
             if (!pendingRows.size || pendingTimer !== null) return;
             pendingTimer = setTimeout(async () => {
                 try {
@@ -149,7 +149,7 @@
                 } catch (error) { /* Keep the reservation and retry status checks. */ }
                 pendingTimer = null;
                 schedulePending();
-            }, 2000);
+            }, delay);
         };
         const queueRefresh = async button => {
             const id = Number(button.value);
@@ -172,7 +172,7 @@
                 const result = await pendingRequest({ queue_card_id: String(id) });
                 if (Number(result.queued_id) !== id) throw new Error(pzCardList.queueFailed);
                 pendingRows.set(id, row);
-                schedulePending();
+                schedulePending(0);
             } catch (error) {
                 setRowActionsPending(row, false);
                 delete row.dataset.pzPendingId;
@@ -237,7 +237,7 @@
         });
         document.addEventListener("submit", event => { if (!event.defaultPrevented) saveScroll(); });
         const loader = document.getElementById("pz-overlay-proc");
-        const showLoader = (delay = 30000) => {
+        const showLoader = (delay = 500) => {
             root.setAttribute("aria-busy", "true");
             if (!loader) return;
             const menu = document.getElementById("adminmenuwrap");
@@ -409,7 +409,15 @@
             const target = event.target;
             const editing = target instanceof Element && (target.matches("input, textarea, select") || target.isContentEditable);
             const modifier = event.ctrlKey || event.metaKey;
-            if (event.key === "Escape") {
+            if (!event.isComposing && event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && event.key.toLowerCase() === "g") {
+                const pageInput = [...root.querySelectorAll('.tablenav .current-page')]
+                    .find(input => !input.disabled && input.getClientRects().length);
+                if (!pageInput) return;
+                event.preventDefault();
+                pageInput.scrollIntoView({ block: 'center', inline: 'nearest' });
+                pageInput.focus({ preventScroll: true });
+                pageInput.select();
+            } else if (event.key === "Escape") {
                 closePanel();
             } else if (event.key === "F1" || event.key === "F2") {
                 event.preventDefault();

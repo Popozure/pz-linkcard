@@ -420,6 +420,25 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         };
 
+        document.querySelectorAll('.pz-letter-setting-link').forEach(link => {
+            link.addEventListener('click', event => {
+                event.preventDefault();
+                const pageId = link.getAttribute('href').slice(1);
+                const tab = document.querySelector('.pz-tab[name="' + pageId + '"]');
+                const control = link.dataset.setting
+                    ? document.querySelector('[name="properties[' + link.dataset.setting + ']"]')
+                    : document.getElementById(link.dataset.heading || '');
+                if (!tab || !control) return;
+                tab.click();
+                requestAnimationFrame(() => {
+                    if (link.dataset.heading) control.setAttribute('tabindex', '-1');
+                    control.focus({ preventScroll: true });
+                    const row = link.dataset.heading ? control : (control.closest('tr') || control);
+                    window.scrollTo({ top: Math.max(0, window.scrollY + row.getBoundingClientRect().top - fixedTop()), behavior: 'smooth' });
+                });
+            });
+        });
+
         const activeHeadings = () => {
             const page = Array.from(pages).find(item => item.classList.contains("pz-page-active"));
             return page ? Array.from(page.querySelectorAll("h2, h3")) : [];
@@ -1574,8 +1593,23 @@ document.addEventListener("DOMContentLoaded", () => {
         const clickLog = cacheman?.querySelector(".pz-man-click-log");
         if (!cacheman || !form || !scrollNow) return;
 
-        if (!clickLog) {
-            const savedScroll = parseInt(scrollNow.value, 10) || 0;
+        {
+            const scrollKey = "pz-click-log-scroll:" + location.pathname;
+            let savedScroll = parseInt(scrollNow.value, 10) || 0;
+            if (clickLog) {
+                try {
+                    const saved = sessionStorage.getItem(scrollKey);
+                    sessionStorage.removeItem(scrollKey);
+                    if (saved !== null && Number.isFinite(Number(saved))) savedScroll = Math.max(0, Number(saved));
+                } catch (_) { /* Continue using the posted position if storage is unavailable. */ }
+                clickLog.addEventListener("click", event => {
+                    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+                    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || (link.target && link.target !== "_self")) return;
+                    const destination = new URL(link.href, location.href);
+                    if (destination.origin !== location.origin || destination.pathname !== location.pathname || destination.searchParams.get("action") !== "click-log") return;
+                    try { sessionStorage.setItem(scrollKey, String(Math.max(0, Math.round(window.scrollY)))); } catch (_) { /* Storage may be unavailable. */ }
+                }, true);
+            }
             if (savedScroll > 0) {
                 // Restore before images finish loading, without a smooth-scroll delay.
                 window.requestAnimationFrame(() => {

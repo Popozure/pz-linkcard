@@ -27,7 +27,7 @@
 		: (isset($_GET['return_url']) && is_string($_GET['return_url']) ? esc_url_raw(wp_unslash($_GET['return_url'])) : '');
 	$return_url = wp_validate_redirect($return_url, '');
 	$cache_id = absint($_POST['cache_id'] ?? ($_GET['cache_id'] ?? 0));
-	if (isset($_POST['click-period']) || isset($_POST['click-page']) || isset($_POST['click-range-select'])) {
+	if (isset($_POST['click-period']) || isset($_POST['click-page']) || isset($_POST['click-range-select']) || isset($_POST['click-sort'])) {
 		$action = 'click-log';
 	}
 
@@ -87,7 +87,7 @@
 	}
 
 	// 画面描画
-	if	($scroll_now > 0 && $action !== 'click-log' ) {
+	if	($scroll_now > 0 ) {
 		echo	'<style>html.pz-cacheman-restoring .pz-cacheman{visibility:hidden}</style>';
 		echo	'<script>document.documentElement.classList.add("pz-cacheman-restoring");</script>';
 	}

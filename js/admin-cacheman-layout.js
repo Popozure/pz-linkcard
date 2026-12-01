@@ -8,7 +8,7 @@
         const updateStatusIcon = () => {
             if (!statusIcon || !resultInput) return;
             const status = Number(resultInput.value);
-            const error = resultInput.value.trim() !== "" && Number.isFinite(status) && status !== 0 && (status < 100 || status >= 400);
+            const error = resultInput.value.trim() !== "" && Number.isFinite(status) && status !== 0 && (status < 200 || status >= 400);
             const ignored = !!ignoreError?.checked;
             statusIcon.hidden = !error;
             statusIcon.className = ignored ? "pz-man-body-url-error-ignore dashicons dashicons-warning" : "pz-man-body-url-error dashicons dashicons-dismiss";

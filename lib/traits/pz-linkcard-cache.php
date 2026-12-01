@@ -3,19 +3,26 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 trait Pz_LinkCard_Cache {
 	private function pz_IsCardRetrievalPending($data) {
-		return empty($data['regist_time']) || (!empty($data['id']) && get_option('pz_lkc_refresh_'.intval($data['id']), false) !== false);
+		return empty($data['regist_result']);
 	}
 
 	private function pz_QueueCardRefresh($card_id) {
+		global $wpdb;
 		$card_id = intval($card_id);
 		if ($card_id <= 0) return false;
-		$key = 'pz_lkc_refresh_'.$card_id;
-		if (!add_option($key, '1', '', false) && get_option($key, false) === false) return false;
-		if (!wp_next_scheduled(self::CRON_GET) && !wp_schedule_single_event(time() + 3, self::CRON_GET)) {
-			delete_option($key);
-			return false;
+		$data = $this->pz_GetCache(array('id' => $card_id));
+		if (!is_array($data) || empty($data['url'])) return false;
+		$url_info = $this->pz_GetURLInfo($data['url']);
+		if (!empty($url_info['is_internal'])) {
+			// Internal cards are refreshed in this request, without a cron reservation.
+			$data['regist_result'] = null;
+			$result = $this->pz_GetPost($data);
+			return is_array($result) && is_array($this->pz_SetCache($result));
 		}
-		return true;
+		if (!wp_next_scheduled(self::CRON_GET) && !wp_schedule_single_event(time() + 3, self::CRON_GET)) return false;
+		$result = $wpdb->update($this->db_card, array('regist_result' => null), array('id' => $card_id), null, array('%d'));
+		$this->request_cache = array();
+		return $result !== false;
 	}
 
 	private function pz_GetNextAliveTime($status, $checked_at, $retry_after = '') {
@@ -162,7 +169,7 @@ trait Pz_LinkCard_Cache {
 		if ((string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', $lock_name)) !== '1') return time() + 1;
 		$lock = $lock_name;
 		$now = current_time('timestamp', false);
-		$last = $wpdb->get_var($wpdb->prepare("SELECT update_time FROM %i WHERE domain = %s AND regist_time > 0 ORDER BY update_time DESC LIMIT 1", $this->db_card, $site));
+		$last = $wpdb->get_var($wpdb->prepare("SELECT update_time FROM %i WHERE domain = %s AND regist_result > 0 ORDER BY update_time DESC LIMIT 1", $this->db_card, $site));
 		if ($wpdb->last_error) {
 			$this->pz_ReleaseCronSiteAccess($lock);
 			return time() + $interval;
@@ -248,7 +255,9 @@ trait Pz_LinkCard_Cache {
 			$error	=	__('The URL is empty.', 'pz-linkcard' );
 			return	null;
 		}
-		$is_pending	=	array_key_exists('regist_time', $data ) && (is_null($data['regist_time'] ) || intval($data['regist_time'] ) === 0 )
+		$initial_http_result = $data['_initial_http_result'] ?? null;
+		unset($data['_initial_http_result']);
+		$is_pending	=	empty($data['regist_result'])
 			&& array_key_exists('charset', $data ) && is_null($data['charset'] );
 
 		// リンク先URL
@@ -290,7 +299,7 @@ trait Pz_LinkCard_Cache {
 		$has_charset				=	array_key_exists('charset', $data ) && !is_null($data['charset'] );
 		$data['charset']			=	$this->pz_NormalizeCharsetName(isset($data['charset'] ) ? $data['charset'] : 'Unknown' );	// リンク先：文字コード
 		foreach	(array('regist_result', 'update_result', 'alive_result' ) as $result_key ) {
-			if	(!array_key_exists($result_key, $data ) || $data[$result_key] === '' || is_null($data[$result_key] ) || intval($data[$result_key] ) < 0 ) {
+			if	(!array_key_exists($result_key, $data ) || $data[$result_key] === '' || is_null($data[$result_key] ) || intval($data[$result_key] ) < -1 ) {
 				$data[$result_key]	= null;
 			} else {
 				$data[$result_key]	= intval($data[$result_key] );
@@ -299,16 +308,18 @@ trait Pz_LinkCard_Cache {
 		$data['no_failure']			=	isset($data['no_failure'] )		? $data['no_failure']		: 0 ;			// 結果コードがエラーでも成功と見なす
 
 		// 登録時情報
-		if ((!isset($data['regist_time'] ) || intval($data['regist_time'] ) === 0 ) && $has_charset ) {
+		if (empty($data['regist_result']) && $has_charset ) {
 			// Initial imports may supply only the registration result.
-			if ($data['update_result'] === null && $data['regist_result'] !== null) {
+			if ($initial_http_result === null && $data['update_result'] === null && $data['regist_result'] !== null) {
 				$data['update_result'] = $data['regist_result'];
 			}
 			$data['regist_title']	=	$data['title'];
 			$data['regist_excerpt']	=	$data['excerpt'];
 			$data['regist_charset']	=	$data['charset'];
-			$data['regist_result']	=	$data['update_result'];
-			$data['regist_time']	=	$this->now;
+			$data['regist_result']	=	$initial_http_result ?? $data['update_result'];
+		}
+		if (empty($data['regist_time']) && $has_charset) {
+			$data['regist_time'] = current_time('timestamp', false);
 		}
 		// 日本語項目のエンティティ文字を出コード
 		$data['title']				=	isset($data['title']) ? html_entity_decode($data['title'] ) : null;										// リンク先：タイトル
@@ -465,16 +476,13 @@ trait Pz_LinkCard_Cache {
 			$card_id	=	intval($data['id'] );
 			$result		=	$wpdb->delete($this->db_card, array('id' => $card_id ), array('%d' ) );
 			if	($result ) {
-				delete_option('pz_lkc_refresh_'.$card_id);
 				return	true;
 			}
 		}
 		if	(isset($data['url'] ) ) {
 			$url		=	$this->pz_EncodeURL($data['url'], true );
-			$card_id	=	intval($wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE url = %s LIMIT 1", $this->db_card, $url) ) );
 			$result		=	$wpdb->delete($this->db_card, array('url' => $url ), array('%s' ) );
 			if	($result ) {
-				delete_option('pz_lkc_refresh_'.$card_id);
 				return	true;
 			}
 		}

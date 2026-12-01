@@ -23,6 +23,8 @@ final class pz_LinkCard_Search_Query_Parser {
 		'domain'			=>	array('column' => 'domain',			'type' => 'text' ),
 		'site'				=>	array('column' => 'domain',			'type' => 'text' ),
 		'sitename'			=>	array('column' => 'site_name',		'type' => 'text' ),
+		'siteicon' => array('column' => 'favicon', 'type' => 'text'),
+		'thumbnail' => array('column' => 'thumbnail', 'type' => 'text'),
 		'click'				=>	array('column' => 'click_count',	'type' => 'number' ),
 		'post'				=>	array('column' => array('use_post_id1', 'use_post_id2', 'use_post_id3', 'use_post_id4', 'use_post_id5', 'use_post_id6' ), 'type' => 'number' ),
 	);
@@ -325,7 +327,16 @@ final class pz_LinkCard_Search_Query_Parser {
 			$params	=	array($value );
 		} else {
 			$sql	=	$column.($negative ? ' NOT LIKE %s' : ' LIKE %s');
-			$params	=	array('%'.$this->wpdb->esc_like($value ).'%' );
+			if (in_array($column, array('favicon', 'thumbnail'), true) && strpbrk($value, '*?') !== false) {
+				$parts = preg_split('/([*?])/', $value, -1, PREG_SPLIT_DELIM_CAPTURE);
+				$pattern = '';
+				foreach ($parts as $part) {
+					$pattern .= $part === '*' ? '%' : ($part === '?' ? '_' : $this->wpdb->esc_like($part));
+				}
+				$params = array($pattern);
+			} else {
+				$params = array('%'.$this->wpdb->esc_like($value).'%' );
+			}
 		}
 
 		return	array('kind' => 'keyed', 'negative' => $negative, 'sql' => $sql, 'params' => $params );

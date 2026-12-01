@@ -43,6 +43,7 @@
 			$data['post_modified']	=	0;
 			$data['update_result']	=	$error_status;
 			$data['alive_result']	=	$error_status;
+			$data['alive_time']		=	current_time('timestamp', false);
 			return	$data;
 		}
 		// 記事IDが取得できた場合
@@ -191,6 +192,7 @@
 	$data['charset']			=	'UTF-8';
 	$data['update_result']		=	$update_result ?? null;
 	$data['alive_result']		=	$update_result ?? null;
+	$data['alive_time']			=	current_time('timestamp', false);
 	$post_id_t	=	intval(get_the_ID() );
 	if	(!isset($data['use_post_id1'] ) && $post_id_t > 0 ) {
 		$data['use_post_id1']	=	$post_id_t;

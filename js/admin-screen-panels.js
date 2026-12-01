@@ -37,6 +37,24 @@
         if (bar && typeof MutationObserver !== "undefined") new MutationObserver(alignPanels).observe(bar, { attributes: true, attributeFilter: ["style"] });
     };
     const initPanelWindows = () => {
+        if (document.body.classList.contains('settings_page_pz-linkcard-settings')) {
+            const raiseWindow = event => {
+                if (!(event.target instanceof Element)) return;
+                const preview = document.querySelector('.pz-settings-preview-window');
+                const tabs = document.querySelector('.pz-settings-screen-tabs');
+                if (!preview || !tabs) return;
+                if (event.target.closest('.pz-settings-preview-window')) {
+                    preview.style.zIndex = '10020';
+                    tabs.style.zIndex = '10010';
+                } else if (event.target.closest('.pz-settings-screen-tabs')) {
+                    tabs.style.zIndex = '10020';
+                    preview.style.zIndex = '10010';
+                }
+            };
+            window.addEventListener('pointerdown', raiseWindow, true);
+            window.addEventListener('click', raiseWindow, true);
+            document.addEventListener('focusin', raiseWindow);
+        }
         const labels = window.pzLinkCardScreenPanels || { close: "Close", options: "Screen Options", help: "Help" };
         const toggleSelector = '#show-settings-link, #contextual-help-link, #pz-settings-screen-options-toggle, .pz-settings-screen-tabs .pz-page-help-toggle';
         const openToggle = () => Array.from(document.querySelectorAll(toggleSelector)).find(toggle => toggle.getAttribute('aria-expanded') === 'true');
@@ -52,9 +70,7 @@
             const toggle = event.target instanceof Element ? event.target.closest(toggleSelector) : null;
             if (!toggle) return;
             const active = openToggle();
-            if (active && active !== toggle) {
-                active.click();
-            }
+            if (active && active !== toggle) active.click();
             if (!active || active !== toggle) resetPosition(panelFor(toggle));
             const title = panelFor(toggle)?.querySelector('.pz-screen-panel-caption');
             if (title) title.textContent = toggle.id === 'show-settings-link' || toggle.id === 'pz-settings-screen-options-toggle' ? labels.options : labels.help;
@@ -85,20 +101,29 @@
                 if (event.button !== 0 || event.target.closest('button')) return;
                 const rect = panel.getBoundingClientRect();
                 drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: panel.offsetLeft, top: panel.offsetTop, rect };
+                panel.classList.add('pz-screen-panel-dragging');
                 handle.setPointerCapture(event.pointerId);
                 event.preventDefault();
             });
             handle.addEventListener('pointermove', event => {
                 if (!drag || drag.id !== event.pointerId) return;
-                const left = Math.max(0, Math.min(document.documentElement.clientWidth - drag.rect.width, drag.rect.left + event.clientX - drag.x));
-                const top = Math.max(0, Math.min(window.innerHeight - handle.offsetHeight, drag.rect.top + event.clientY - drag.y));
+                const infobar = document.getElementById('pz-infobar');
+                const menu = document.getElementById('adminmenuwrap');
+                const menuStyle = menu ? window.getComputedStyle(menu) : null;
+                const minLeft = menu && menuStyle.display !== 'none' && menuStyle.visibility !== 'hidden' ? Math.max(0, menu.getBoundingClientRect().right) : 0;
+                const minTop = Math.max(0, infobar?.getBoundingClientRect().bottom || 0);
+                const maxLeft = Math.max(minLeft, document.documentElement.clientWidth - drag.rect.width);
+                const maxTop = Math.max(minTop, window.innerHeight - handle.offsetHeight);
+                const left = Math.max(minLeft, Math.min(maxLeft, drag.rect.left + event.clientX - drag.x));
+                const top = Math.max(minTop, Math.min(maxTop, drag.rect.top + event.clientY - drag.y));
                 panel.style.right = 'auto';
                 panel.style.left = `${drag.left + left - drag.rect.left}px`;
                 panel.style.top = `${drag.top + top - drag.rect.top}px`;
             });
-            for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-                handle.addEventListener(type, () => { drag = null; });
-            }
+            for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) handle.addEventListener(type, () => {
+                drag = null;
+                panel.classList.remove('pz-screen-panel-dragging');
+            });
         }
     };
     if (document.readyState === "loading") {

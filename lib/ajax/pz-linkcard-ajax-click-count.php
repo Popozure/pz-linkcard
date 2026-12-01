@@ -36,6 +36,34 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 	$user_agent	=	function_exists('mb_substr' ) ? mb_substr($user_agent, 0, 1024 ) : substr($user_agent, 0, 1024 );
 	$click_log_enabled	=	!empty($this->options['flg-click-count'] ) && !empty($this->options['flg-click-log'] );
 
+	// Keep duplicate protection when detailed logging is disabled, without storing a click log.
+	if (!$click_log_enabled) {
+		$duplicate_key = 'pz_lkc_click_'.hash('sha256', $this->db_card.'|'.$lkc_id.'|'.$post_id.'|'.$ip_hash);
+		$lock_name = 'pz_lkc_click_'.md5($wpdb->dbname.'|'.$duplicate_key);
+		if ((string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', $lock_name)) !== '1') {
+			wp_send_json_error('Click recording is busy', 429);
+			return;
+		}
+		try {
+			$last_click = get_transient($duplicate_key);
+			if ($last_click !== false && intval($last_click) > time() - 30) {
+				$click_result = 'Click already counted';
+			} else {
+				$updated = $wpdb->query($wpdb->prepare('UPDATE %i SET click_count = click_count + 1 WHERE id = %d', $this->db_card, $lkc_id));
+				$click_result = $updated ? 'Click counted' : '';
+				if ($updated) set_transient($duplicate_key, time(), 30);
+			}
+		} finally {
+			$wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock_name));
+		}
+		if ($click_result !== '') {
+			wp_send_json_success($click_result);
+		} else {
+			wp_send_json_error('DB update failed');
+		}
+		return;
+	}
+
 	// 同じカード・記事・IPハッシュの30秒以内のクリックは重複とする
 	if	($click_log_enabled ) {
 		$wpdb->query('START TRANSACTION' );

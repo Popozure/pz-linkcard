@@ -119,17 +119,17 @@ $wpdb->query($wpdb->prepare('RENAME TABLE %i TO %i', $future_card_table, $this->
 			sns_hatena = CASE WHEN sns_hatena < 0 THEN NULL ELSE sns_hatena END,
 			sns_qiita_likes = CASE WHEN sns_qiita_likes < 0 THEN NULL ELSE sns_qiita_likes END,
 			sns_qiita_stock = CASE WHEN sns_qiita_stock < 0 THEN NULL ELSE sns_qiita_stock END,
-			alive_result = CASE WHEN alive_result < 0 THEN NULL ELSE alive_result END,
-			regist_result = CASE WHEN regist_result < 0 THEN NULL ELSE regist_result END,
-			update_result = CASE WHEN update_result < 0 THEN NULL ELSE update_result END
+			alive_result = CASE WHEN alive_result < -1 THEN NULL ELSE alive_result END,
+			regist_result = CASE WHEN regist_result < -1 THEN NULL ELSE regist_result END,
+			update_result = CASE WHEN update_result < -1 THEN NULL ELSE update_result END
 		WHERE sns_twitter < 0
 			OR sns_facebook < 0
 			OR sns_hatena < 0
 			OR sns_qiita_likes < 0
 			OR sns_qiita_stock < 0
-			OR alive_result < 0
-			OR regist_result < 0
-			OR update_result < 0", $this->db_card));
+			OR alive_result < -1
+			OR regist_result < -1
+			OR update_result < -1", $this->db_card));
 
 	// 内部リンクはリンク先投稿のID・投稿日・更新日を取得する。
 	// コンストラクターから更新処理が呼ばれた場合、url_to_postid() が使用する

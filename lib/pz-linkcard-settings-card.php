@@ -5,6 +5,10 @@
 		array( 'name' => 'in',	'type' => 'internal',	'title' => __('Internal Link Settings',		'pz-linkcard' )	),
 	);
 	$default_definitions	=	self::pz_GetOptionDefinitions();
+	$render_letter_link = static function($part) {
+		$link = '<a href="#pz-letter" class="pz-letter-setting-link" data-heading="pz-letter-heading-'.esc_attr($part).'">'.esc_html__('Letter', 'pz-linkcard').'</a>';
+		echo '<p>'.wp_kses_post(sprintf(__('Configure the text appearance on the %s tab.', 'pz-linkcard'), $link)).'</p>';
+	};
 	$render_card_items = function($prefix, $group) {
 		echo '<tr><th scope="row">'.esc_html__('Display Items', 'pz-linkcard').'</th><td><div class="pz-card-item-selects">';
 		$definitions = self::pz_GetOptionDefinitions();
@@ -238,6 +242,7 @@
 		if				($item_notice ) {
 			echo		'<p>'.$item_notice.'</p>';
 		}
+		$render_letter_link('added');
 		echo			'</td></tr>';
 
 		// サイトアイコンの取得方法
@@ -464,6 +469,7 @@
 		if				($item_notice ) {
 			echo		'<p>'.$item_notice.'</p>';
 		}
+		$render_letter_link('heading');
 		echo			'</td></tr>';
 		$echo_part_appearance($t, $prop, 'heading' );
 		echo			'</table></section>';
@@ -496,6 +502,7 @@
 		if				($item_notice ) {
 			echo		'<p>'.$item_notice.'</p>';
 		}
+		$render_letter_link('more');
 		echo			'</td></tr>';
 		$echo_part_appearance($t, $prop, 'more' );
 		echo			'</table></section>';

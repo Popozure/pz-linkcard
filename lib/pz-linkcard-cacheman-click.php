@@ -17,6 +17,10 @@
 	$card_url_key	= $card_id ? (string) $wpdb->get_var($wpdb->prepare("SELECT url_key FROM %i WHERE id = %d", $this->db_card, $card_id)) : '';
 	$post_filter_id	= isset($_REQUEST['click-post-id']) ? absint(wp_unslash($_REQUEST['click-post-id'])) : 0;
 	$post_filter = $post_filter_id ? get_post($post_filter_id) : null;
+	$ip_filter_hash = isset($_REQUEST['click-ip-hash']) && is_string($_REQUEST['click-ip-hash']) ? sanitize_text_field(wp_unslash($_REQUEST['click-ip-hash'])) : '';
+	if (!preg_match('/^[a-f0-9]{64}$/D', $ip_filter_hash)) {
+		$ip_filter_hash = '';
+	}
 	$click_page	=	isset($_POST['click-page'] ) ? max(1, absint($_POST['click-page'] ) ) : 1;
 	$chart_period	=	isset($_POST['click-period'] )
 		? sanitize_key(wp_unslash($_POST['click-period'] ) )
@@ -30,6 +34,20 @@
 		$chart_period	= 'day';
 	}
 	$page_limit	=	50;
+	$sort_columns = array('card_id', 'click_time', 'post_id', 'ip_hash', 'user_agent');
+	$sort_column = isset($_POST['click-sort-column']) && is_string($_POST['click-sort-column']) ? sanitize_key(wp_unslash($_POST['click-sort-column'])) : 'click_time';
+	if (!in_array($sort_column, $sort_columns, true)) {
+		$sort_column = 'click_time';
+	}
+	$sort_direction = ($_POST['click-sort-direction'] ?? '') === 'ASC' ? 'ASC' : 'DESC';
+	$sort_selected = isset($_POST['click-sort']) && is_string($_POST['click-sort']) ? sanitize_key(wp_unslash($_POST['click-sort'])) : '';
+	if (in_array($sort_selected, $sort_columns, true)) {
+		$sort_direction = $sort_selected === $sort_column && $sort_direction === 'DESC' ? 'ASC' : 'DESC';
+		$sort_column = $sort_selected;
+		$click_page = 1;
+	}
+	// Both SQL fragments are restricted to the fixed column/direction allowlists above.
+	$click_order_sql = $sort_column.' '.$sort_direction.', click_id DESC';
 	$page_max	=	1;
 	$count_now	=	0;
 	$click_logs	=	array();
@@ -49,16 +67,16 @@
 			$click_logs	=	(array) $wpdb->get_results($wpdb->prepare("SELECT click_log.click_id,click_log.click_time,card.id AS card_id,click_log.post_id,click_log.ip_hash,click_log.user_agent,card.title AS card_title
 				FROM %i AS click_log
 				LEFT JOIN %i AS card ON BINARY card.url_key = BINARY click_log.url_key
-				WHERE click_log.url_key = %s AND (%d = 0 OR click_log.post_id = %d) ORDER BY click_log.click_id DESC LIMIT %d OFFSET %d", $this->db_click, $this->db_card, $card_url_key, $post_filter_id, $post_filter_id, $page_limit, $offset) );
+				WHERE click_log.url_key = %s AND (%d = 0 OR click_log.post_id = %d) ORDER BY $click_order_sql LIMIT %d OFFSET %d", $this->db_click, $this->db_card, $card_url_key, $post_filter_id, $post_filter_id, $page_limit, $offset) );
 		} else {
 			$click_logs	=	(array) $wpdb->get_results($wpdb->prepare("SELECT click_log.click_id,click_log.click_time,card.id AS card_id,click_log.post_id,click_log.ip_hash,click_log.user_agent,card.title AS card_title
 				FROM %i AS click_log
 				LEFT JOIN %i AS card ON BINARY card.url_key = BINARY click_log.url_key
-				WHERE (%d = 0 OR click_log.post_id = %d) ORDER BY click_log.click_id DESC LIMIT %d OFFSET %d", $this->db_click, $this->db_card, $post_filter_id, $post_filter_id, $page_limit, $offset) );
+				WHERE (%d = 0 OR click_log.post_id = %d) ORDER BY $click_order_sql LIMIT %d OFFSET %d", $this->db_click, $this->db_card, $post_filter_id, $post_filter_id, $page_limit, $offset) );
 			if (!$click_logs && $count_now > 0) {
 				$click_logs = (array) $wpdb->get_results($wpdb->prepare("SELECT click_id,click_time,0 AS card_id,post_id,ip_hash,user_agent,'' AS card_title
 					FROM %i
-					ORDER BY click_id DESC LIMIT %d OFFSET %d", $this->db_click, $page_limit, $offset) );
+					ORDER BY $click_order_sql LIMIT %d OFFSET %d", $this->db_click, $page_limit, $offset) );
 			}
 		}
 
@@ -114,6 +132,9 @@
 		}
 		$chart_query_args[]	= $chart_ranges[0]['start'];
 		$chart_query_args[]	= $chart_ranges[count($chart_ranges ) - 1]['end'];
+		$chart_sql .= " AND (%s = '' OR ip_hash = %s)";
+		$chart_query_args[] = $ip_filter_hash;
+		$chart_query_args[] = $ip_filter_hash;
 		// One aggregate query avoids a query per bucket. SQL structure uses generated indexes; values use %d/%s/%i.
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 		$chart_counts	= $wpdb->get_row($wpdb->prepare($chart_sql, $chart_query_args ) );
@@ -144,15 +165,40 @@
 				$click_logs = (array) $wpdb->get_results($wpdb->prepare("SELECT click_log.click_id,click_log.click_time,card.id AS card_id,click_log.post_id,click_log.ip_hash,click_log.user_agent,card.title AS card_title
 					FROM %i AS click_log
 					LEFT JOIN %i AS card ON BINARY card.url_key = BINARY click_log.url_key
-					WHERE click_log.url_key = %s AND click_log.click_time >= %d AND click_log.click_time < %d ORDER BY click_log.click_id DESC LIMIT %d OFFSET %d", $this->db_click, $this->db_card, $card_url_key, $selected_range['start'], $selected_range['end'], $page_limit, $offset));
+					WHERE click_log.url_key = %s AND click_log.click_time >= %d AND click_log.click_time < %d ORDER BY $click_order_sql LIMIT %d OFFSET %d", $this->db_click, $this->db_card, $card_url_key, $selected_range['start'], $selected_range['end'], $page_limit, $offset));
 			} else {
 				$click_logs = (array) $wpdb->get_results($wpdb->prepare("SELECT click_log.click_id,click_log.click_time,card.id AS card_id,click_log.post_id,click_log.ip_hash,click_log.user_agent,card.title AS card_title
 					FROM %i AS click_log
 					LEFT JOIN %i AS card ON BINARY card.url_key = BINARY click_log.url_key
-					WHERE click_log.click_time >= %d AND click_log.click_time < %d ORDER BY click_log.click_id DESC LIMIT %d OFFSET %d", $this->db_click, $this->db_card, $selected_range['start'], $selected_range['end'], $page_limit, $offset));
+					WHERE click_log.click_time >= %d AND click_log.click_time < %d ORDER BY $click_order_sql LIMIT %d OFFSET %d", $this->db_click, $this->db_card, $selected_range['start'], $selected_range['end'], $page_limit, $offset));
 			}
 		} else {
 			$click_range	= '';
+		}
+		if ($ip_filter_hash !== '') {
+			$filter_sql = 'click_log.ip_hash = %s';
+			$filter_args = array($ip_filter_hash);
+			if ($card_id) {
+				$filter_sql .= ' AND click_log.url_key = %s';
+				$filter_args[] = $card_url_key;
+			}
+			if ($post_filter_id) {
+				$filter_sql .= ' AND click_log.post_id = %d';
+				$filter_args[] = $post_filter_id;
+			}
+			if ($selected_range) {
+				$filter_sql .= ' AND click_log.click_time >= %d AND click_log.click_time < %d';
+				$filter_args[] = $selected_range['start'];
+				$filter_args[] = $selected_range['end'];
+			}
+			// Conditions are fixed strings; request values are passed to prepare().
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$count_now = intval($wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i AS click_log WHERE $filter_sql", array_merge(array($this->db_click), $filter_args))));
+			$page_max = max(1, intval(ceil($count_now / $page_limit)));
+			$click_page = min($click_page, $page_max);
+			$offset = ($click_page - 1) * $page_limit;
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$click_logs = (array) $wpdb->get_results($wpdb->prepare("SELECT click_log.click_id,click_log.click_time,card.id AS card_id,click_log.post_id,click_log.ip_hash,click_log.user_agent,card.title AS card_title FROM %i AS click_log LEFT JOIN %i AS card ON BINARY card.url_key = BINARY click_log.url_key WHERE $filter_sql ORDER BY $click_order_sql LIMIT %d OFFSET %d", array_merge(array($this->db_click, $this->db_card), $filter_args, array($page_limit, $offset))));
 		}
 	} else {
 		$page_max	=	1;
@@ -186,10 +232,17 @@
 <div class="pz-man-click-log">
 	<input type="hidden" name="cache_id" value="<?php echo intval($card_id ); ?>">
 	<input type="hidden" name="chart_period" value="<?php echo esc_attr($chart_period ); ?>">
+	<input type="hidden" name="click-sort-column" value="<?php echo esc_attr($sort_column); ?>">
+	<input type="hidden" name="click-sort-direction" value="<?php echo esc_attr($sort_direction); ?>">
+	<input type="hidden" name="click-ip-hash" value="<?php echo esc_attr($ip_filter_hash); ?>">
 	<input type="hidden" name="click-range" value="<?php echo esc_attr($click_range ); ?>">
 	<input type="hidden" name="click-post-id" value="<?php echo intval($post_filter_id ); ?>">
 	<h2><?php esc_html_e('Click Log', 'pz-linkcard' ); ?></h2>
-	<?php if	($card_id ) : ?>
+	<?php if ($ip_filter_hash !== '') : ?>
+	<p class="pz-click-log-card-details">
+		<strong><?php esc_html_e('IP Hash', 'pz-linkcard'); ?>:</strong> <span class="pz-monospace" style="background-color: #ddd; border-radius: 4px; padding: 2px 4px;"><?php echo esc_html($ip_filter_hash); ?></span>
+	</p>
+	<?php elseif ($card_id) : ?>
 	<p class="pz-click-log-card-details">
 		<strong><?php esc_html_e('Card ID', 'pz-linkcard' ); ?>:</strong>
 		<a href="<?php echo esc_url($card_edit_url ); ?>" class="pz-click-log-card-edit-link" title="<?php echo esc_attr__('Edit card', 'pz-linkcard' ); ?>"><span><?php echo esc_html($card_id ); ?></span><span class="dashicons dashicons-edit-page" aria-hidden="true"></span></a><br>
@@ -281,19 +334,19 @@
 	<table class="widefat striped">
 		<thead>
 			<tr>
-				<th scope="col"><?php esc_html_e('ID', 'pz-linkcard' ); ?></th>
-				<th scope="col"><?php esc_html_e('Card ID', 'pz-linkcard' ); ?></th>
-				<th scope="col"><?php esc_html_e('Click Date', 'pz-linkcard' ); ?> <img class="pz-man-head-orderby" src="<?php echo esc_url($this->plugin_dir_url.'img/sort_desc.svg' ); ?>" alt="" width="16" height="16" /></th>
-				<th scope="col"><?php esc_html_e('Post ID', 'pz-linkcard' ); ?></th>
-				<th scope="col"><?php esc_html_e('IP Hash', 'pz-linkcard' ); ?></th>
-				<th scope="col"><?php esc_html_e('User-Agent', 'pz-linkcard' ); ?></th>
+				<th scope="col"><?php esc_html_e('Sequence Number', 'pz-linkcard' ); ?></th>
+				<?php foreach (array('card_id' => __('Card ID', 'pz-linkcard'), 'click_time' => __('Click Date', 'pz-linkcard'), 'post_id' => __('Post ID', 'pz-linkcard'), 'ip_hash' => __('IP Hash', 'pz-linkcard'), 'user_agent' => __('User-Agent', 'pz-linkcard')) as $column => $label) : ?>
+				<th scope="col" aria-sort="<?php echo $sort_column === $column ? ($sort_direction === 'ASC' ? 'ascending' : 'descending') : 'none'; ?>">
+					<button type="submit" name="click-sort" value="<?php echo esc_attr($column); ?>" class="button-link"><?php echo esc_html($label); ?> <img class="pz-man-head-orderby" src="<?php echo esc_url($this->plugin_dir_url.'img/sort_'.($sort_column === $column ? strtolower($sort_direction) : 'none').'.svg'); ?>" alt="" width="16" height="16" /></button>
+				</th>
+				<?php endforeach; ?>
 			</tr>
 		</thead>
 		<tbody>
 		<?php if	(!$click_logs ) : ?>
 			<tr><td colspan="6"><?php esc_html_e('No click logs found.', 'pz-linkcard' ); ?></td></tr>
 		<?php else : ?>
-			<?php foreach	($click_logs as $click_log ) : ?>
+			<?php foreach	($click_logs as $log_index => $click_log ) : ?>
 				<?php
 					$log_card_id	= intval($click_log->card_id );
 					$card_log_args	= array('action' => 'click-log', 'cache_id' => $log_card_id );
@@ -310,9 +363,12 @@
 					$post_title	=	$log_post_id ? get_the_title($log_post_id ) : '';
 					$ip_hash		=	(string) $click_log->ip_hash;
 					$ip_hash_display	=	$ip_hash !== '' ? substr($ip_hash, 0, 8 ).'*' : '';
+					$ip_log_args = array('action' => 'click-log', 'cache_id' => 0, 'click-ip-hash' => $ip_hash);
+					if ($return_url) { $ip_log_args['return_url'] = $return_url; }
+					$ip_log_url = add_query_arg($ip_log_args, $this->cacheman_url);
 				?>
 				<tr>
-					<td><?php echo esc_html(intval($click_log->click_id ) ); ?></td>
+					<td><?php echo esc_html(($click_page - 1) * $page_limit + $log_index + 1); ?></td>
 					<td><?php if ($log_card_id > 0) : ?><a href="<?php echo esc_url($card_log_url ); ?>" title="<?php echo esc_attr((string) ($click_log->card_title ?? '' ) ); ?>" class="pz-click-log-card-link"><span><?php echo esc_html($log_card_id ); ?></span><span class="dashicons dashicons-chart-bar" aria-hidden="true"></span></a><?php else : ?>削除<?php endif; ?></td>
 					<td><?php echo esc_html(date_i18n(PZLKC_DATE_FORMAT.' H:i:s', intval($click_log->click_time ) ) ); ?></td>
 					<td>
@@ -322,8 +378,8 @@
 							<?php echo esc_html($log_post_id ?: '' ); ?>
 						<?php endif; ?>
 					</td>
-					<td class="pz-monospace"><?php echo esc_html($ip_hash_display ); ?></td>
-					<td class="pz-monospace pz-click-log-user-agent"><?php echo esc_html($click_log->user_agent ); ?></td>
+					<td class="pz-monospace"><?php if ($ip_hash !== '') : ?><a href="<?php echo esc_url($ip_log_url); ?>"><?php echo esc_html($ip_hash_display); ?></a><?php endif; ?></td>
+					<td class="pz-monospace pz-click-log-user-agent" title="<?php echo esc_attr($click_log->user_agent ?? ''); ?>"><?php echo esc_html($click_log->user_agent ); ?></td>
 				</tr>
 			<?php endforeach; ?>
 		<?php endif; ?>

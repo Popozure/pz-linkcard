@@ -4222,3 +4222,65 @@ msgstr ""
 
 msgid "Link card properties"
 msgstr ""
+
+#: pz-linkcard.php
+msgid "[Pz] LinkCard"
+msgstr ""
+
+#: pz-linkcard.php
+msgid "Click Manager"
+msgstr ""
+
+#: pz-linkcard.php
+msgid "Card Settings"
+msgstr ""
+
+#: lib/pz-linkcard-get-remote.php
+msgid "Retrieval failed."
+msgstr ""
+
+#: lib/pz-linkcard-cacheman.php lib/pz-linkcard-cacheman-screen.php
+msgid "Result code (retrieved)"
+msgstr ""
+
+#: lib/pz-linkcard-cacheman.php lib/pz-linkcard-cacheman-screen.php
+msgid "Result code (latest)"
+msgstr ""
+
+#: lib/pz-linkcard-cacheman.php lib/pz-linkcard-cacheman-screen.php
+msgid "Result code (retrieved/latest)"
+msgstr ""
+
+#: lib/pz-linkcard-cacheman.php
+msgid "Retrieved<br>Result<br>code"
+msgstr ""
+
+#: lib/pz-linkcard-cacheman.php
+msgid "Latest<br>Result<br>code"
+msgstr ""
+
+#: lib/pz-linkcard-cacheman.php
+msgid "Result<br>code<br>(Latest)"
+msgstr ""
+
+#: lib/pz-linkcard-cacheman.php lib/pz-linkcard-cacheman-screen.php
+msgid "Result code (checked)"
+msgstr ""
+
+#: lib/pz-linkcard-cacheman.php lib/pz-linkcard-cacheman-screen.php
+msgid "Checked<br>Result<br>code"
+msgstr ""
+
+#: lib/pz-linkcard-settings-letter.php
+#, php-format
+msgid "* The displayed text can be configured on the %1$s and %2$s tabs."
+msgstr ""
+
+#: lib/pz-linkcard-settings-card.php
+#, php-format
+msgid "Configure the text appearance on the %s tab."
+msgstr ""
+
+#: lib/pz-linkcard-cacheman-click.php
+msgid "Sequence Number"
+msgstr ""

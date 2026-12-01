@@ -134,7 +134,7 @@ trait Pz_LinkCard_Get_HTML {
 		$siteicon_url	=	$data['favicon']		??	'';
 		$post_date		=	$data['post_date']		??	'';
 		$post_modified	=	$data['post_modified']	??	'';
-		$alive_result	=	$data['alive_result']	??	'';
+		$update_result	=	intval($data['update_result'] ?? 0);
 		$no_failure		=	!empty($data['no_failure'] )	?	true	:	false ;
 		$sns_tw			=	$data['sns_twitter']	??	'';
 		$sns_fb			=	$data['sns_facebook']	??	'';
@@ -372,7 +372,7 @@ trait Pz_LinkCard_Get_HTML {
 			$ajax_token = $this->pz_GetAjaxCardToken($click_card_id, $click_post_id, $expires);
 			$html_card_click_data .= ' data-pz-lkc-expires="'.esc_attr($expires).'" data-pz-lkc-token="'.esc_attr($ajax_token).'"';
 		}
-		if	(!$no_failure && $this->options['flg-unlink'] && in_array(intval($alive_result ), array(403, 404, 410 ), true ) ) {
+		if	(!$no_failure && $this->options['flg-unlink'] && ($update_result !== 0 && ($update_result < 200 || $update_result >= 400)) ) {
 			// Keep the HTTP error styling while allowing navigation to the original URL.
 			$html_wrap_op	=	'<div class="'.$wrap_class.' lkc-unlink lkc-http-error">';
 			$error_link_op = '<a class="lkc-link no_icon" href="'.esc_url($link_url ).'"'.$html_click_data.$target.$rel.'>';

@@ -157,7 +157,7 @@
 	$link_post_id_value	=	intval(url_to_postid((string) $cacheman_get_value('url' ) ) );
 	$link_post_id_class	=	$link_post_id_value !== $stored_post_id ? 'pz-man-cache-post-id-changed' : '';
 	$cacheman_update_status = isset($data['update_result']) ? (int) $data['update_result'] : null;
-	$cacheman_update_error = $cacheman_update_status !== null && $cacheman_update_status !== 0 && ($cacheman_update_status < 100 || $cacheman_update_status >= 400);
+	$cacheman_update_error = $cacheman_update_status !== null && $cacheman_update_status !== 0 && ($cacheman_update_status < 200 || $cacheman_update_status >= 400);
 	$cacheman_error_ignored = !empty($data['no_failure']);
 	$cacheman_error_label = __('A recorded HTTP status code indicates an error. You can choose to ignore the error on the card editing screen.', 'pz-linkcard');
 	$cacheman_ignored_label = __('A recorded HTTP status code indicates an error, but the error is being ignored for this card.', 'pz-linkcard');

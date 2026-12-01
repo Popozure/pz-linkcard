@@ -67,7 +67,11 @@ $letter_styles = array(
 				<?php } ?>
 			</div>
 			<?php if (in_array($letter_name, array('heading', 'more', 'added'), true ) ) { ?>
-			<p class="pz-letter-text-location-note"><?php esc_html_e('* The displayed text can be configured on the “External Link” and “Internal Link” tabs.', 'pz-linkcard' ); ?></p>
+			<p class="pz-letter-text-location-note"><?php
+				$external_link = '<a href="#pz-external" class="pz-letter-setting-link" data-setting="ex-'.esc_attr($letter_name).'-text">'.esc_html__('External Links', 'pz-linkcard').'</a>';
+				$internal_link = '<a href="#pz-internal" class="pz-letter-setting-link" data-setting="in-'.esc_attr($letter_name).'-text">'.esc_html__('Internal Links', 'pz-linkcard').'</a>';
+				echo wp_kses_post(sprintf(__('* The displayed text can be configured on the %1$s and %2$s tabs.', 'pz-linkcard'), $external_link, $internal_link));
+			?></p>
 			<?php } ?>
 		</section>
 		<?php } ?>

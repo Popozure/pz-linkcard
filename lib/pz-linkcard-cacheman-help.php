@@ -8,6 +8,8 @@
 					<div><dt><code>url:example.com</code></dt><dd><?php echo esc_html(__('URL', 'pz-linkcard' ) ); ?></dd></div>
 					<div><dt><code>domain:example.com</code></dt><dd><?php echo esc_html(__('Domain', 'pz-linkcard' ) ); ?></dd></div>
 					<div><dt><code>sitename:keyword</code></dt><dd><?php echo esc_html(__('Site Name', 'pz-linkcard' ) ); ?></dd></div>
+					<div><dt><code>siteicon:*.ico</code></dt><dd><?php echo esc_html__('Site Icon', 'pz-linkcard'); ?></dd></div>
+					<div><dt><code>thumbnail:*.png</code></dt><dd><?php echo esc_html__('Thumbnail Image', 'pz-linkcard'); ?></dd></div>
 					<div><dt><code>charset:utf-8</code></dt><dd><?php echo esc_html(__('Character Set', 'pz-linkcard' ) ); ?></dd></div>
 					<div><dt><code>click:&gt;=10</code></dt><dd><?php echo esc_html(__('Click Count', 'pz-linkcard' ) ); ?></dd></div>
 					<div><dt><code>regist:<?php echo esc_html($search_help_date ); ?></code></dt><dd><?php echo esc_html(__('Registered Date', 'pz-linkcard' ) ); ?></dd></div>
@@ -35,6 +37,7 @@
 				<div><dt><kbd>F2</kbd></dt><dd><?php echo esc_html__('Show Screen Options', 'pz-linkcard' ); ?></dd></div>
 				<div><dt><kbd>F3</kbd></dt><dd><?php echo esc_html(__('Search cards', 'pz-linkcard' ) ); ?></dd></div>
 				<div><dt><kbd>F4</kbd></dt><dd><?php echo esc_html__('Switch between Card Manager and Settings', 'pz-linkcard' ); ?></dd></div>
+				<div><dt><kbd>Ctrl</kbd>+<kbd>G</kbd></dt><dd><?php esc_html_e('Pagination', 'default'); ?></dd></div>
 				<div><dt><kbd>Ctrl</kbd>+<kbd>A</kbd></dt><dd><?php echo esc_html(__('Select All' , 'default') ); ?></dd></div>
 				<div><dt><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Alt</kbd>+<kbd>Q</kbd></dt><dd><?php echo esc_html(__('Search', 'pz-linkcard' ) ); ?></dd></div>
 				<div><dt><kbd>Ctrl</kbd>+<kbd>;</kbd></dt><dd><?php echo esc_html(__('Today' , 'default').' (yyyy-mm-dd)' ); ?></dd></div>

@@ -1,4 +1,8 @@
 /* Shared geometry and stacking for the two admin screens. */
+body.settings_page_pz-linkcard-settings .pz-settings-screen-tabs .pz-screen-panel-dragging,
+body.tools_page_pz-linkcard-cacheman #screen-meta.pz-screen-panel-dragging {
+	opacity: 0.6;
+}
 .pz-screen-panel-handle {
 	display: flex;
 	align-items: center;
@@ -8,28 +12,42 @@
 	padding: 2px 8px;
 	box-sizing: border-box;
 	border-bottom: 1px solid #c3c4c7;
-	background: #f0f0f1;
+	background: #2271b1;
+	color: #fff;
+	border-radius: 4px 4px 0 0;
 	cursor: move;
 	touch-action: none;
 	user-select: none;
 }
-.pz-screen-panel-caption { font-weight: 600; }
+.pz-screen-panel-caption {
+	color: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 16px;
+}
 .pz-screen-panel-close {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 20px;
-	height: 20px;
+	width: 22px;
+	height: 18px;
 	margin: 0;
 	padding: 0;
-	border: 0;
-	background: transparent;
-	color: #50575e;
-	font: 20px/1 sans-serif;
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	border-radius: 2px;
+	background: rgba(255, 255, 255, 0.08);
+	color: #dcdcde;
+	font: 13px/1 sans-serif;
+	white-space: nowrap;
 	cursor: pointer;
 }
-.pz-screen-panel-close:hover { color: #d63638; }
-.pz-screen-panel-close:focus-visible { outline: 2px solid var(--wp-admin-theme-color, #2271b1); }
+.pz-screen-panel-close:hover,
+.pz-screen-panel-close:focus-visible {
+	border-color: rgba(255, 255, 255, 0.7);
+	background: rgba(255, 255, 255, 0.18);
+	color: #fff;
+	outline: none;
+}
 body.settings_page_pz-linkcard-settings .pz-settings-screen-tabs .pz-screen-panel-handle {
 	margin: -14px -16px 12px;
 }
@@ -175,6 +193,8 @@ body.settings_page_pz-linkcard-settings .pz-settings-screen-tabs .pz-man-screen-
 body.settings_page_pz-linkcard-settings .pz-settings-screen-tabs .pz-page-help-panel,
 body.tools_page_pz-linkcard-cacheman #screen-meta {
 	max-width: min(calc(100vw - 40px), var(--pz-screen-panels-width, calc(100vw - 40px)));
+	border: 2px solid #444444;
+	border-radius: 6px;
 	max-height: calc(100dvh - var(--pz-screen-panels-top, 72px) - 40px);
 	overflow: auto;
 	box-sizing: border-box;

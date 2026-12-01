@@ -70,5 +70,4 @@ $error_post_url = isset($prop['error-url'] ) ? (string) $prop['error-url'] : '';
 		</tr>
 	</table>
 	</section>
-	<?php submit_button(); ?>
 </div>

@@ -424,6 +424,9 @@
 .pz-card-list .wp-list-table th.column-update_time .pz-card-list-sort > span,
 .pz-card-list .wp-list-table th.column-use_post_id1 .pz-card-list-sort > span,
 .pz-card-list .wp-list-table th.column-click_count .pz-card-list-sort > span,
+.pz-card-list .wp-list-table th.column-regist_result .pz-card-list-sort > span,
+.pz-card-list .wp-list-table th.column-alive_result .pz-card-list-sort > span,
+.pz-card-list .wp-list-table th.column-latest_result .pz-card-list-sort > span,
 .pz-card-list .wp-list-table th.column-update_result .pz-card-list-sort > span {
 	white-space: nowrap;
 	text-align: center;
@@ -534,8 +537,17 @@
 .pz-card-list td.column-alive_time,
 .pz-card-list td.column-regist_time,
 .pz-card-list td.column-update_time,
+.pz-card-list td.column-regist_result,
+.pz-card-list td.column-alive_result,
+.pz-card-list td.column-latest_result,
 .pz-card-list td.column-update_result {
 	text-align: center;
+}
+.pz-card-list td.column-regist_result .pz-card-list-result-error,
+.pz-card-list td.column-alive_result .pz-card-list-result-error,
+.pz-card-list td.column-latest_result .pz-card-list-result-error,
+.pz-card-list td.column-update_result .pz-card-list-result-error {
+	color: #d63638;
 }
 .pz-card-list td.column-sns,
 .pz-card-list td.column-use_post_id1,
@@ -620,6 +632,9 @@
 	.pz-card-list .column-alive_time,
 	.pz-card-list .column-sns_nexttime,
 	.pz-card-list .column-alive_nexttime,
+	.pz-card-list .column-regist_result,
+	.pz-card-list .column-alive_result,
+	.pz-card-list .column-latest_result,
 	.pz-card-list .column-update_result { width: 80px; }
 	.pz-card-list .column-charset { width: 4%; }
 }
