@@ -455,9 +455,11 @@
                     if (key === 'url') {
                         const url = new URL(text, window.location.href);
                         if (url.protocol === 'http:' || url.protocol === 'https:') link.href = url.href;
+                        link.target = values.urlTarget === '_blank' ? '_blank' : '_self';
+                        if (link.target === '_blank') link.rel = 'noopener';
                         link.addEventListener('click', event => {
                             if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-                            if (!link.hasAttribute('href')) return;
+                            if (!link.hasAttribute('href') || link.target === '_blank') return;
                             window.history.replaceState(window.history.state, '', returnUrl);
                             dialog.close();
                         });
@@ -477,6 +479,16 @@
                     value.append(link);
                 } else {
                     value.textContent = text;
+                }
+                if (key === 'domain' && values.siteIcon) {
+                    const icon = document.createElement('img');
+                    icon.src = values.siteIcon;
+                    icon.alt = '';
+                    icon.width = 20;
+                    icon.height = 20;
+                    icon.style.cssText = 'display:inline-block;width:20px;height:20px;max-width:none;margin:0 6px 0 0;vertical-align:middle;object-fit:contain;';
+                    icon.addEventListener('error', () => icon.remove(), {once: true});
+                    value.prepend(icon);
                 }
                 list.append(term, value);
                 if (['cardId', 'url', 'domain', 'updated'].includes(key)) {
@@ -504,12 +516,13 @@
         const cardId = activeCard?.dataset.lkcId;
         const returnUrl = getCardReturnUrl();
         closeMenu();
-        if (!cardId) return;
+        if (!config.edit_url) return;
 
         const managerUrl = new URL(config.edit_url, window.location.href);
         managerUrl.searchParams.delete('action');
         managerUrl.searchParams.delete('cache_id');
-        managerUrl.searchParams.set('s', `id:${cardId}`);
+        if (cardId) managerUrl.searchParams.set('s', `id:${cardId}`);
+        else managerUrl.searchParams.delete('s');
         managerUrl.searchParams.set('return_url', returnUrl);
         window.location.assign(managerUrl.toString());
     }
@@ -523,6 +536,7 @@
         ensureStyle();
         closeMenu();
         activeCard = card;
+        const isUrlError = card.hasAttribute('data-pz-lkc-url-error');
 
         const refreshContentItem = makeButton(labels.refreshContent, (event) => refreshCard(event.currentTarget, "pz_lkc_refresh_card"), "dashicons-update");
         const refreshThumbnailItem = makeButton(labels.refreshThumbnail, (event) => refreshCard(event.currentTarget, "pz_lkc_refresh_thumbnail"), "dashicons-format-image");
@@ -532,16 +546,18 @@
         menu = document.createElement("ul");
         menu.className = "pz-lkc-quickmenu";
         menu.setAttribute("role", "menu");
-        menu.appendChild(makeButton(labels.edit, editCard, "dashicons-edit-page"));
-        menu.appendChild(makeSeparator());
-        menu.appendChild(makeButton(labels.copyTitle, copyTitle, "dashicons-admin-page", "vertical-align: text-bottom;"));
-        menu.appendChild(makeButton(labels.copyExcerpt, copyExcerpt, "dashicons-admin-page", "vertical-align: text-bottom;"));
-        menu.appendChild(makeButton(labels.copyLink, copyLinkAddress, "dashicons-admin-page", "vertical-align: text-bottom;"));
-        menu.appendChild(makeSeparator());
-        menu.appendChild(refreshContentItem);
-        menu.appendChild(refreshThumbnailItem);
-        if (config.edit_url || config.settings_url) {
+        if (!isUrlError) {
+            menu.appendChild(makeButton(labels.edit, editCard, "dashicons-edit-page"));
             menu.appendChild(makeSeparator());
+            menu.appendChild(makeButton(labels.copyTitle, copyTitle, "dashicons-admin-page", "vertical-align: text-bottom;"));
+            menu.appendChild(makeButton(labels.copyExcerpt, copyExcerpt, "dashicons-admin-page", "vertical-align: text-bottom;"));
+            menu.appendChild(makeButton(labels.copyLink, copyLinkAddress, "dashicons-admin-page", "vertical-align: text-bottom;"));
+            menu.appendChild(makeSeparator());
+            menu.appendChild(refreshContentItem);
+            menu.appendChild(refreshThumbnailItem);
+        }
+        if (config.edit_url || config.settings_url) {
+            if (!isUrlError) menu.appendChild(makeSeparator());
             if (config.edit_url) {
                 menu.appendChild(makeButton(labels.cacheManager, openCacheManager, "dashicons-excerpt-view"));
             }
@@ -553,8 +569,10 @@
         }
         menu.appendChild(makeSeparator());
         menu.appendChild(makeButton(labels.reload, reloadPage, "dashicons-update"));
-        menu.appendChild(makeSeparator());
-        menu.appendChild(makeButton(labels.properties, showProperties, "dashicons-info-outline"));
+        if (!isUrlError) menu.appendChild(makeSeparator());
+        if (!isUrlError) {
+            menu.appendChild(makeButton(labels.properties, showProperties, "dashicons-info-outline"));
+        }
         menu.appendChild(makeLogo());
 
         document.body.appendChild(menu);
@@ -568,7 +586,7 @@
         const indicator = event.target.closest(".pz-lkc-quickmenu-indicator");
         if (!indicator) return;
 
-        const card = indicator.closest(".linkcard[data-lkc-id]");
+        const card = indicator.closest(".linkcard[data-lkc-id], .linkcard[data-pz-lkc-url-error]");
         if (!card) return;
 
         event.preventDefault();

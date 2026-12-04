@@ -4778,3 +4778,40 @@ msgstr "文字の設定は「%s」タブで設定します。"
 #: lib/pz-linkcard-cacheman-click.php
 msgid "Sequence Number"
 msgstr "連番"
+
+#: pz-linkcard.php
+msgid "The URL specification is incorrect."
+msgstr "URL指定に誤りがあります。"
+
+#: pz-linkcard.php
+#, php-format
+msgid "* %s are specified."
+msgstr "※%sが指定されています。"
+
+#: pz-linkcard.php
+msgid "The specified URL is incorrect. Please correct it."
+msgstr "指定したURLに誤りがあります。修正してください。"
+
+#: lib/pz-linkcard-settings-card.php
+msgid "Drag to reveal overflowing items."
+msgstr "はみ出した項目をドラッグして表示する。"
+
+#: lib/pz-linkcard-settings-display.php
+msgid "Hide Cut-off Lines"
+msgstr "見切れた行を隠す"
+
+#: lib/pz-linkcard-settings-display.php
+msgid "Hide text lines that are cut off at the bottom of the LinkCard."
+msgstr "リンクカードの下端に掛かった行を非表示にする。"
+
+#: lib/pz-linkcard-settings-position.php
+msgid "Card Width and Height"
+msgstr "カードの幅と高さ"
+
+#: lib/pz-linkcard-settings-display.php
+msgid "Post (Update) Date:"
+msgstr "投稿（更新）日："
+
+#: lib/pz-linkcard-settings-display.php
+msgid "* If the post date and update date are the same, the post date is displayed."
+msgstr "※投稿日と更新日が同じ場合、投稿日を表示します。"

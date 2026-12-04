@@ -21,7 +21,12 @@
 			}
 			echo '</select></label>';
 		}
-		echo '</div></td></tr>';
+		echo '</div>';
+		if ($group === 'info') {
+			$name = $prefix.'-info-scroll';
+			echo '<p><label><input type="hidden" name="properties['.esc_attr($name).']" value="" /><input type="checkbox" name="properties['.esc_attr($name).']" value="1" '.checked($this->options[$name] ?? null, 1, false).' />'.esc_html__('Drag to reveal overflowing items.', 'pz-linkcard').'</label></p>';
+		}
+		echo '</td></tr>';
 	};
 	foreach ($title_list as $t) {
 		echo	'<div class="pz-page'.$pz_page_active('pz-'.$t['type'] ).'" id="pz-'.$t['type'].'">';

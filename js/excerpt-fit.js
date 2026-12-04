@@ -24,6 +24,10 @@
 		});
 
 		const measurements = candidates.map(({ excerpt, content }) => {
+			if (!excerpt.closest('.linkcard[data-pz-lkc-hide-partial-lines="1"]')) {
+				return { excerpt, maxHeight: '' };
+			}
+
 			const contentStyle = window.getComputedStyle(content);
 			if (contentStyle.overflowY === 'visible' && contentStyle.overflow === 'visible') {
 				return { excerpt, maxHeight: '' };

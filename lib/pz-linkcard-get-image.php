@@ -20,10 +20,10 @@
 	}
 
 	$is_ico_url = preg_match('/\.ico$/i', (string) wp_parse_url($thumbnail_url, PHP_URL_PATH)) === 1;
-	// Use a new key so older ICO conversions and failure markers are not reused.
-	$file_name = hash('sha256', esc_url($thumbnail_url).($is_ico_url ? '|ico-v2' : ''));
+	// Invalidate older failures too: extensionless URLs can return SVG documents.
+	$file_name = hash('sha256', esc_url($thumbnail_url).'|image-v3');
 	$use_webp		=	function_exists('imagewebp' );
-	$use_png = !$use_webp && $is_ico_url && function_exists('imagepng');
+	$use_png = !$use_webp && function_exists('imagepng');
 	$use_jpeg		=	!$use_webp && !$use_png && !$is_ico_url && function_exists('imagejpeg' );
 	$file_extension	=	$use_webp ? '.webp' : ($use_png ? '.png' : '.jpg');
 	$file_path		=	$file_dir.$file_name.$file_extension;
@@ -153,6 +153,10 @@
 	if	($http_code >= 400 || !$body ) {
 		$create_null_file();
 		return	null;
+	}
+	if (!$use_webp && !$use_png && preg_match('/\A(?:\xEF\xBB\xBF)?\s*</', $body)) {
+		$create_null_file();
+		return null;
 	}
 
 	if (!function_exists('imagecreatetruecolor') || !function_exists('imagecopyresampled') || (!$use_webp && !$use_png && !$use_jpeg)) {

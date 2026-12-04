@@ -1,8 +1,30 @@
 (function ($) {
     "use strict";
     $(function () {
+        document.addEventListener('dblclick', event => {
+            const example = event.target.closest?.('.pz-man-search-command-list dt code');
+            const search = document.getElementById('pz-linkcard-search-search-input');
+            if (!example || !search) return;
+            event.preventDefault();
+            search.value = example.textContent.trim();
+            search.dispatchEvent(new Event('input', {bubbles: true}));
+            search.dispatchEvent(new Event('change', {bubbles: true}));
+            window.getSelection()?.removeAllRanges();
+            search.focus();
+            search.setSelectionRange(search.value.length, search.value.length);
+        });
         const root = document.querySelector(".pz-card-list");
         if (!root) return;
+        root.addEventListener("click", event => {
+            const link = event.target.closest?.(".pz-card-list-result-filter");
+            const search = document.getElementById("pz-linkcard-search-search-input");
+            if (!link || !search?.form || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            search.value = link.dataset.resultQuery;
+            search.dispatchEvent(new Event("input", { bubbles: true }));
+            search.dispatchEvent(new Event("change", { bubbles: true }));
+            search.form.requestSubmit();
+        });
         const restoreCardRow = () => {
             if (!/^#pz-card-row-\d+$/.test(window.location.hash)) return;
             const row = document.getElementById(window.location.hash.slice(1));
@@ -55,7 +77,7 @@
                                 cell.append(link);
                             }
                         }
-                        const domain = row.querySelector('.pz-card-list-domain-line > a');
+                        const domain = row.querySelector('.pz-card-list-domain-line');
                         if (domain && result.data.favicon && !domain.querySelector('img')) {
                             const icon = document.createElement('img');
                             icon.className = 'pz-card-list-site-icon';

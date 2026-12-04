@@ -2119,7 +2119,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 }
                 const addedText = value(`${prefix}-added-text`);
-                let added = info?.querySelector(".lkc-added");
+                const infoItems = info?.querySelector(".lkc-info-items") || info;
+                let added = infoItems?.querySelector(".lkc-added");
                 if (!addedText && added) {
                     added.remove();
                     added = null;
@@ -2127,11 +2128,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (addedText && !added && info) {
                     added = document.createElement("div");
                     added.className = "lkc-added";
-                    const domain = info.querySelector(".lkc-domain");
+                    const domain = infoItems.querySelector(".lkc-domain");
                     if (domain) {
                         domain.insertAdjacentElement("afterend", added);
                     } else {
-                        info.insertBefore(added, info.querySelector(".lkc-share"));
+                        infoItems.insertBefore(added, infoItems.querySelector(".lkc-share"));
                     }
                 }
                 if (added) {

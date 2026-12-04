@@ -16,6 +16,11 @@ $decode = static function ($bytes) {
 	return $image === false ? null : $image;
 };
 
+// Detect SVG by its contents, including URLs without an .svg extension.
+if (preg_match('/\A(?:\xEF\xBB\xBF)?\s*</', $body)) {
+	return require __DIR__.'/pz-linkcard-get-image-svg.php';
+}
+
 // Standalone BMP/PNG data, including files merely named .ico, is handled by GD.
 if (substr($body, 0, 4) !== "\x00\x00\x01\x00") return $decode($body);
 if (strlen($body) < 6) return null;

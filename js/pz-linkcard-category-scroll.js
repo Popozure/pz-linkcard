@@ -1,10 +1,11 @@
 (() => {
     "use strict";
 
+    const scrollSelector = '.lkc-cat-list, .lkc-info-items.lkc-info-scroll';
     let suppressedList = null;
     let suppressedUntil = 0;
     document.addEventListener("dragstart", event => {
-        if (event.target.closest?.(".lkc-cat-list")) event.preventDefault();
+        if (event.target.closest?.(scrollSelector)) event.preventDefault();
     });
     document.addEventListener("click", event => {
         if (suppressedList?.contains(event.target) && performance.now() < suppressedUntil) {
@@ -13,7 +14,10 @@
         }
     }, true);
     document.addEventListener("pointerdown", event => {
-        const list = event.target.closest?.(".lkc-cat-list");
+        let list = event.target.closest?.(scrollSelector);
+        while (list && list.scrollWidth <= list.clientWidth) {
+            list = list.parentElement?.closest(scrollSelector);
+        }
         if (!list || event.button !== 0 || event.pointerType === "touch"
             || list.scrollWidth <= list.clientWidth) return;
 

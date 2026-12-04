@@ -31,6 +31,7 @@
 								'p'		=>		__('Post Date', 'pz-linkcard' ),
 								'u'		=>		__('Update Date', 'pz-linkcard' ),
 								'pu'	=>		__('Post Date and Update Date', 'pz-linkcard' ), ) ); ?>
+				<span id="pz-date-update-note" class="pz-note"<?php echo $prop['date-pattern'] === 'u' ? '' : ' hidden'; ?>><?php esc_html_e('* If the post date and update date are the same, the post date is displayed.', 'pz-linkcard'); ?></span>
 			</td>
 		</tr>
 		<tr>
@@ -45,7 +46,7 @@
 			</td>
 		</tr>
 		<?php
-		$date_icons = array('&#x1F4C5;&#xFE0F;', '&#x1F5D3;&#xFE0F;', '&#x1F504;&#xFE0F;', '&#x270F;&#xFE0F;', '&#x1F4DD;&#xFE0F;', '&#x270D;&#xFE0F;', '&#x1F5D2;&#xFE0F;', '&#x1F4CB;&#xFE0F;', '&#x2B50;&#xFE0F;', '&#x2728;&#xFE0F;', '&#x1F3B5;&#xFE0F;', '&#x1F3B6;&#xFE0F;', '&#x1F389;&#xFE0F;', '&#x1F380;&#xFE0F;', '&#x1F381;&#xFE0F;', '&#x1F4CC;&#xFE0F;');
+		$date_icons = array('&#x1F4C5;&#xFE0F;', '&#x1F5D3;&#xFE0F;', '&#x1F504;&#xFE0F;', '&#x270F;&#xFE0F;', '&#x1F4DD;&#xFE0F;', '&#x270D;&#xFE0F;', '&#x1F5D2;&#xFE0F;', '&#x1F4CB;&#xFE0F;', '&#x2B50;&#xFE0F;', '&#x2728;&#xFE0F;', '&#x1F3B5;&#xFE0F;', '&#x1F3B6;&#xFE0F;', '&#x1F389;&#xFE0F;', '&#x1F380;&#xFE0F;', '&#x1F381;&#xFE0F;', '&#x1F4CC;&#xFE0F;', __('Post Date', 'pz-linkcard').':', __('Update Date', 'pz-linkcard').':', __('Post (Update) Date:', 'pz-linkcard'));
 		?>
 		<tr>
 			<th scope="row"><?php esc_html_e('Icon', 'pz-linkcard'); ?></th>
@@ -56,7 +57,7 @@
 				<?php echo esc_html($icon_label); ?>：
 				<select name="properties[<?php echo esc_attr($icon_key); ?>]" <?php disabled(!in_array((string) $prop['date-pattern'], $icon_key === 'date-icon-post' ? array('p', 'u', 'pu') : array('u', 'pu'), true)); ?>>
 					<option value="" <?php selected($prop[$icon_key], ''); ?>><?php esc_html_e('None', 'pz-linkcard'); ?></option>
-					<?php foreach (array_merge($date_icons, array($icon_label.':')) as $date_icon) : ?>
+					<?php foreach ($date_icons as $date_icon) : ?>
 					<?php $date_icon_value = html_entity_decode($date_icon, ENT_QUOTES | ENT_HTML5, 'UTF-8'); ?>
 					<option value="<?php echo esc_attr(str_replace('&', '&amp;', $date_icon)); ?>" <?php selected($selected_icon, $date_icon_value); ?>><?php echo esc_html($date_icon_value); ?></option>
 					<?php endforeach; ?>
@@ -75,6 +76,12 @@
 			<th scope="row"><?php esc_html_e('Separator Line', 'pz-linkcard'); ?></th>
 			<td>
 				<?php pz_Checkbox($prop, 'separator', __('Display a separator line between site information and article content', 'pz-linkcard' ) ); ?>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e('Hide Cut-off Lines', 'pz-linkcard'); ?></th>
+			<td>
+				<?php pz_Checkbox($prop, 'flg-hide-partial-lines', __('Hide text lines that are cut off at the bottom of the LinkCard.', 'pz-linkcard'). __('(Recommended)', 'pz-linkcard')); ?>
 			</td>
 		</tr>
 		<tr>

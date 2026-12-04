@@ -9,6 +9,7 @@
 * [Fixed] ブロックエディタで記事投稿時にJSONエラーが出るのを修正しました。（Thanks さくら工作室/工作系YouTuber @skrdtrt on x.com）
 
 = 2.5.9 =
+* [Patched] 脆弱性（CVE-2026-2434）に対応しました。
 * [Tested] WordPress 7.0 での動作確認を行いました。
 * [Tested] WordPress 7.0.1 での動作確認を行いました。
 * [Fixed] 再インストール後、DBテーブルが作成されない不具合を修正しました。（Thanks さくら工作室/工作系YouTuber @skrdtrt on x.com）
@@ -34,6 +35,7 @@
 * [Removed] カード管理画面の一覧の下側にあるページ数を削除しました。
 
 = 2.5.7 =
+* [Patched] 脆弱性（CVE-2025-8594）に対応しました。
 * [Tested] WordPress 6.8.2 での動作確認を行いました。
 * [Tested] PHP 8.1.29 での動作確認を行いました。PHPの最低要件を同バージョンとしました。
 * [Tested] PHP 8.4.10 での動作確認を行いました。
@@ -184,6 +186,10 @@
   Fixed: Fixed a case where the changelog was not linked to the X account.
 
 = 2.5.3 =
+* [Patched] 脆弱性（CVE-2023-47790）に対応しました。
+* [Patched] 脆弱性（CVE-2024-0672）に対応しました。
+* [Patched] 脆弱性（CVE-2024-0673）に対応しました。
+* [Patched] 脆弱性（CVE-2024-0677）に対応しました。
 * WordPress 6.4.3 での動作確認。
   Tested: Compatible with WordPress 6.4.3.
 * 「SSRF（サーバーサイドリクエストフォージェリ）」に対する脆弱性があったため、対策を行いました。
@@ -196,8 +202,8 @@
   Fixed: Modified "How to access the External Links" to be even more secure.
 * URLの安全性チェックを追加しました。
   Fixed: Modified "URL Checks" to be even more secure.
-  
-  = 2.5.2 =
+
+= 2.5.2 =
 * 欠番。
 
 = 2.5.1 =
@@ -279,6 +285,7 @@
   Fixed: Fixed a bug that caused a fatal error when using a relative URL.
 
 = 2.4.5.2 =
+* [Patched] 脆弱性（CVE-2021-25012）に対応しました。
 * カード管理画面のエスケープ処理を追加。（XSS脆弱性の対応）(Thanks tkusagaya on WordPress.org)
   Fixed: Added escaping of display items to address XSS vulnerability.
 

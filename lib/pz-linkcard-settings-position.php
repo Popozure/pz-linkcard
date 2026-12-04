@@ -25,18 +25,20 @@ $position_spacing = array(
 				<?php } ?>
 				<div class="pz-position-spacing-center" aria-hidden="true"><?php esc_html_e('Link Card', 'pz-linkcard' ); ?></div>
 			</div>
+			<?php if ($prefix === 'margin') { ?>
+			<div class="pz-position-check"><?php pz_Checkbox($prop, 'centering', __('Centering', 'pz-linkcard' ) ); ?></div>
+			<?php } ?>
 		</section>
 		<?php } ?>
 	</div>
 	<div class="pz-position-sections">
 		<section class="pz-position-section" aria-labelledby="pz-position-card-heading">
-			<h3 id="pz-position-card-heading"><?php esc_html_e('Link Card', 'pz-linkcard' ); ?></h3>
+			<h3 id="pz-position-card-heading"><?php esc_html_e('Card Width and Height', 'pz-linkcard' ); ?></h3>
 			<div class="pz-position-fields">
 				<label><span><?php esc_html_e('Width', 'pz-linkcard' ); ?></span><span><input name="properties[width]" type="number" value="<?php echo esc_attr($prop['width'] ); ?>" size="3" min="0" step="1" /> <select name="properties[width-unit]" aria-label="<?php esc_attr_e('Width', 'pz-linkcard' ); ?>"><option value="px" <?php selected($prop['width-unit'], 'px' ); ?>>px</option><option value="%" <?php selected($prop['width-unit'], '%' ); ?>>%</option></select></span></label>
 				<label><span><?php esc_html_e('Height', 'pz-linkcard' ); ?></span><span><input name="properties[content-height]" type="number" value="<?php echo esc_attr($prop['content-height'] ); ?>" size="3" min="0" step="1" /> px</span></label>
 			</div>
 			<div class="pz-position-card-preview pz-position-spacing-center" aria-hidden="true"><?php esc_html_e('Link Card', 'pz-linkcard' ); ?></div>
-			<div class="pz-position-check"><?php pz_Checkbox($prop, 'centering', __('Centering', 'pz-linkcard' ) ); ?></div>
 		</section>
 		<section class="pz-position-section" aria-labelledby="pz-position-thumbnail-heading">
 			<h3 id="pz-position-thumbnail-heading"><?php esc_html_e('Thumbnail', 'pz-linkcard' ); ?></h3>

@@ -2,7 +2,7 @@
 Contributors: Poporon
 Tags: LinkCard, BlogCard, Internal Link, External Link
 Requires at least: 6.2
-Tested up to: 7.1.5
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: trunk
 License: GPLv2 or later
@@ -151,6 +151,21 @@ Ver.2.1.2から200px四方に変更、Ver.2.4.1から自由に指定出来るよ
 
 
 == Changelog ==
+
+= 2.6.8 =
+* [Tested] WordPress 7.2 での動作確認を行いました。
+* [Added] 設定画面に「見切れた行を隠す」を追加しました。リンクカードの下端にかかった行を非表示にします。
+* [Added] 管理画面でサムネイルをクリックした時、Lightbox表示を出来るようにしました。
+* [Modified] 内部リンクの判定にURLから投稿IDを取得する条件を加えました。
+* [Modified] 設定画面の「配置」タブの「リンクカード」の見出しを「カードの幅と高さ」に変更しました。
+* [Modified] 設定画面の「配置」タブの「中央に寄せる」を「外側の余白」に移動しました。
+* [Modified] 設定画面の「表示」タブの投稿日・更新日のアイコンに「投稿（更新）日：」を追加しました。
+* 
+*
+*
+*
+*
+*
 
 = 2.6.7 =
 * [Fixed] 管理画面の一括操作のボタンが「検索」となっていたのを「実行」へ修正しました。

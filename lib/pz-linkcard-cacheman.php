@@ -388,8 +388,8 @@ $list = new class($this->db_card, $this->domain, function ($timestamp) {
 				}
 			}
 			$site_icon = !empty($item['_favicon_url']) ? '<img class="pz-card-list-site-icon" src="'.esc_url($item['_favicon_url']).'" alt="" width="14" height="14" loading="lazy">' : '';
-			$domain_link = $domain !== '' ? '<a href="'.esc_url($this->list_filter_url(array('refine' => $domain))).'" title="'.esc_attr($encoded_domain).'">'.$site_icon.esc_html($display_domain).'</a>' : '-';
-			return '<div class="pz-card-list-lines4 pz-card-list-domain" title="'.esc_attr($encoded_domain).'"><span class="pz-card-list-domain-line">'.$domain_link.'</span>'.(!empty($item['site_name']) ? '<br><span class="pz-card-list-site-name">'.esc_html((string) $item['site_name']).'</span>' : '').'</div>';
+			$domain_link = $domain !== '' ? '<a href="'.esc_url($this->list_filter_url(array('refine' => $domain))).'" title="'.esc_attr($encoded_domain).'">'.esc_html($display_domain).'</a>' : '-';
+			return '<div class="pz-card-list-lines4 pz-card-list-domain" title="'.esc_attr($encoded_domain).'"><span class="pz-card-list-domain-line">'.$site_icon.$domain_link.'</span>'.(!empty($item['site_name']) ? '<br><span class="pz-card-list-site-name">'.esc_html((string) $item['site_name']).'</span>' : '').'</div>';
 		}
 		if ($column_name === 'excerpt') {
 			$changed_class = (string) ($item['excerpt'] ?? '') !== (string) ($item['regist_excerpt'] ?? '') ? ' pz-card-list-changed' : '';
@@ -425,18 +425,16 @@ $list = new class($this->db_card, $this->domain, function ($timestamp) {
 			$value = $item[$column_name === 'latest_result' ? 'update_result' : $column_name] ?? null;
 			$result = $value === null ? '-' : (string) $value;
 			$title = (string) call_user_func($this->result_message, $result);
-			return '<span'.$this->result_code_class($value).' title="'.esc_attr($title).'">'.esc_html($result).'</span>';
+			return $this->result_code_link($value, $result, $title);
 		}
 		if ($column_name === 'update_result') {
 			$result_value = $item['regist_result'] ?? null;
 			$latest_result_value = $item['update_result'] ?? null;
 			$result = $result_value === null ? '-' : (string) $result_value;
 			$latest_result = $latest_result_value === null ? '-' : (string) $latest_result_value;
-			$result_class = $this->result_code_class($result_value);
-			$latest_result_class = $this->result_code_class($latest_result_value);
 			$result_title = (string) call_user_func($this->result_message, $result);
 			$latest_title = (string) call_user_func($this->result_message, $latest_result);
-			return '<span'.$result_class.' title="'.esc_attr($result_title).'">'.esc_html($result).'</span>'.($result !== $latest_result ? '<br><span'.$latest_result_class.' title="'.esc_attr($latest_title).'">('.esc_html($latest_result).')</span>' : '');
+			return $this->result_code_link($result_value, $result, $result_title).($result !== $latest_result ? '<br>'.$this->result_code_link($latest_result_value, '('.$latest_result.')', $latest_title) : '');
 		}
 		if ($column_name === 'click_count') {
 			$return_url = $this->list_filter_url(array(
@@ -451,6 +449,13 @@ $list = new class($this->db_card, $this->domain, function ($timestamp) {
 			return '<a href="'.esc_url($url).'" title="'.esc_attr__('History', 'pz-linkcard').'">'.esc_html(number_format_i18n((int) ($item['click_count'] ?? 0))).'</a>';
 		}
 		return esc_html((string) ($item[$column_name] ?? ''));
+	}
+
+	private function result_code_link($value, $label, $title) {
+		$html = '<span'.$this->result_code_class($value).' title="'.esc_attr($title).'">'.esc_html($label).'</span>';
+		if ($value === null) { return $html; }
+		$query = 'result:'.(int) $value;
+		return '<a class="pz-card-list-result-filter" href="'.esc_url($this->list_filter_url(array('s' => $query))).'" data-result-query="'.esc_attr($query).'">'.$html.'</a>';
 	}
 
 	private function result_code_class($value) {

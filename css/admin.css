@@ -4556,14 +4556,26 @@ body.pz-settings-preview-right-docked-active .pz-indicator {
 	text-align: right;
 }
 
+.pz-settings-preview-window .lkc-info {
+	flex-wrap: nowrap;
+	min-width: 0;
+	overflow: hidden;
+}
+.pz-settings-preview-window .lkc-info > .lkc-info-items {
+	display: flex;
+	align-items: center;
+	flex: 1 1 auto;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	white-space: nowrap;
+}
+.pz-settings-preview-window .lkc-info-items > * {
+	flex: 0 0 auto;
+}
 .pz-settings-preview-window .lkc-info > .lkc-date-right {
 	flex: 0 0 auto;
 	margin-right: 0;
-}
-
-.pz-settings-preview-window .lkc-info:has(> .lkc-date-right) > :not(.lkc-date-right) {
-	min-width: 0;
-	flex-shrink: 1;
 }
 
 .pz-settings-preview-restore {
@@ -5855,7 +5867,7 @@ section[aria-labelledby="pz-position-thumbnail-heading"] > .pz-position-fields {
 }
 
 /* Resolve diagram dimensions before the first paint, including hidden tabs. */
-#pz-position { container-type: inline-size; }
+#pz-position { container-type: inline-size; min-width: 380px; }
 #pz-position > .pz-position-sections,
 #pz-position > .pz-position-spacing-sections {
 	--pz-position-section-width: 100cqw;
@@ -6398,4 +6410,36 @@ section[aria-labelledby="pz-position-thumbnail-heading"] > .pz-position-fields {
 }
 .pz-man-filemenu.pz-import-dragover td {
 	background-color: #f0f6fc;
+}
+
+.lkc-info-items::-webkit-scrollbar {
+	display: none;
+}
+.lkc-info-items.pz-category-dragging {
+	cursor: grabbing;
+	user-select: none;
+}
+
+.pz-settings-preview-window .lkc-info > .lkc-info-items.lkc-info-scroll {
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+	cursor: grab;
+}
+
+/* Keep centering inside the margin panel, beside the bottom margin control. */
+#pz-position section[aria-labelledby="pz-position-margin-heading"] {
+	position: relative;
+}
+#pz-position section[aria-labelledby="pz-position-margin-heading"] > .pz-position-check {
+	position: absolute;
+	left: 16px;
+	bottom: 16px;
+	margin-top: 0;
+}
+@media screen and (max-width: 480px) {
+	#pz-position section[aria-labelledby="pz-position-margin-heading"] > .pz-position-check {
+		left: 12px;
+		bottom: 12px;
+	}
 }

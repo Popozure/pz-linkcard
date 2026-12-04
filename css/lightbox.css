@@ -1,0 +1,56 @@
+#pz-card-thumbnail-lightbox {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	overflow: hidden;
+}
+#pz-card-thumbnail-lightbox::backdrop {
+	background: rgba(0, 0, 0, .75);
+}
+#pz-card-thumbnail-lightbox .pz-card-lightbox-viewport {
+	display: grid;
+	place-items: safe center;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none;
+	max-height: none;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+#pz-card-thumbnail-lightbox .pz-card-lightbox-viewport > img {
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: none;
+	max-height: none;
+	margin: auto;
+	border: 0;
+	box-shadow: none;
+	cursor: zoom-in;
+}
+#pz-card-thumbnail-lightbox .pz-card-lightbox-close {
+	position: fixed;
+	top: 12px;
+	right: 16px;
+	z-index: 1;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #fff;
+	font: 36px/1 sans-serif;
+	text-shadow: 0 1px 4px #000;
+	cursor: pointer;
+}
+
+.pz-card-list-site-icon { cursor: zoom-in; }

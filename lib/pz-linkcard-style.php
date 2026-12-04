@@ -1132,6 +1132,7 @@
 				}
 			}
 
+			$file_text .= "\n.linkcard, .lkc-content { display: flex; flex-direction: column; } .lkc-content-layout { display: flow-root; flex: 0 0 auto; min-width: 0; }";
 			// 追加CSS
 			if (isset($prop['css-add'] ) ) {
 				$file_text	=	str_replace('/*CSS-ADD*/',			esc_html($prop['css-add'] ), $file_text );
