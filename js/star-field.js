@@ -3,7 +3,7 @@
 
     const selector = ".lkc-external-wrap, .lkc-internal-wrap";
     const readyClass = "pz-lkc-stars-field-ready";
-    const root = document.documentElement;
+    const cardFields = new WeakMap();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const heartPath = "M12 21 3 12C-4 4 7-2 12 5 17-2 28 4 21 12Z";
     let cards = [];
@@ -77,6 +77,8 @@
         card.classList.remove(readyClass);
         card.style.removeProperty("--pz-lkc-stars-left");
         card.style.removeProperty("--pz-lkc-stars-top");
+        card.style.removeProperty("--pz-lkc-star-field-x");
+        card.style.removeProperty("--pz-lkc-star-field-y");
     };
     const requestFrame = () => {
         if (!frame && !document.hidden) frame = window.requestAnimationFrame(render);
@@ -102,30 +104,26 @@
             needsScan = false;
         }
         if (!cards.length) {
-            root.style.removeProperty("--pz-lkc-star-field-x");
-            root.style.removeProperty("--pz-lkc-star-field-y");
             return;
         }
 
-        // Each card is a window onto the same field in document coordinates.
-        // Read all positions before writing styles so moving previews and page
-        // layout changes do not cause repeated layout within this frame.
+        // Independent offsets and animation phases for each card.
         const positions = cards.filter(card => card.isConnected).map(card => {
             const rect = card.getBoundingClientRect();
-            return {
-                card,
-                visible: rect.width > 0 && rect.height > 0,
-                left: rect.left + window.scrollX + card.clientLeft,
-                top: rect.top + window.scrollY + card.clientTop,
-            };
+            return { card, visible: rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth };
         });
-        const phase = reducedMotion.matches ? 0 : (timestamp % 27000) / 27000;
-        setProperty(root.style, "--pz-lkc-star-field-x", `${(-480 * phase).toFixed(3)}px`);
-        setProperty(root.style, "--pz-lkc-star-field-y", `${(600 * phase).toFixed(3)}px`);
-        positions.forEach(({ card, visible, left, top }) => {
+        positions.forEach(({ card, visible }) => {
             if (!visible) return;
-            setProperty(card.style, "--pz-lkc-stars-left", `${left.toFixed(3)}px`);
-            setProperty(card.style, "--pz-lkc-stars-top", `${top.toFixed(3)}px`);
+            let field = cardFields.get(card);
+            if (!field) {
+                field = { x: Math.random() * 480, y: Math.random() * 600, phase: Math.random() };
+                cardFields.set(card, field);
+            }
+            const phase = reducedMotion.matches ? field.phase : ((timestamp / 27000 + field.phase) % 1);
+            setProperty(card.style, "--pz-lkc-star-field-x", `${(-480 * phase).toFixed(3)}px`);
+            setProperty(card.style, "--pz-lkc-star-field-y", `${(600 * phase).toFixed(3)}px`);
+            setProperty(card.style, "--pz-lkc-stars-left", `${field.x.toFixed(3)}px`);
+            setProperty(card.style, "--pz-lkc-stars-top", `${field.y.toFixed(3)}px`);
             card.classList.add(readyClass);
         });
         if (!reducedMotion.matches) requestFrame();

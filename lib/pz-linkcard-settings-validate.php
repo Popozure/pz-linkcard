@@ -110,11 +110,11 @@
 			break;
 
 		case	'pixel':
-			$this->options[$key]	=	pz_TrimNumPx($temp_value );
+			$this->options[$key]	=	pz_linkcard_TrimNumPx($temp_value );
 			break;
 
 		case	'pixel_per':
-			$this->options[$key]	=	pz_TrimNumPx($temp_value, true );
+			$this->options[$key]	=	pz_linkcard_TrimNumPx($temp_value, true );
 			break;
 
 		case	'unit':

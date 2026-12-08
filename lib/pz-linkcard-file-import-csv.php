@@ -105,7 +105,7 @@
 	}
 
 	// ヘッダー行入力
-	if	(($csv_header = ($handle->ftell() < $csv_size ? $handle->fgetcsv() : false) ) == false ) {
+	if	(($csv_header = ($handle->ftell() < $csv_size ? $handle->fgetcsv(',', '"', '\\') : false) ) == false ) {
 		echo	'<div class="notice notice-error is-dismissible"><p><strong>'.esc_html__('Import File Read Error.', 'pz-linkcard' ).'</strong></p></div>';
 		return	null;
 	}
@@ -135,7 +135,7 @@
 	$date_columns	=	array('post_date', 'post_modified', 'alive_time', 'alive_nexttime', 'sns_time', 'sns_nexttime', 'regist_time', 'update_time' );
 
 	// データ行入力
-	while	(($record = ($handle->ftell() < $csv_size ? $handle->fgetcsv() : false) ) !== false ) {
+	while	(($record = ($handle->ftell() < $csv_size ? $handle->fgetcsv(',', '"', '\\') : false) ) !== false ) {
 		$read_count++;
 		$csv_record	=	array();
 		foreach	($csv_columns as $key => $value ) {
@@ -176,7 +176,7 @@
 				$reason	=	esc_html__('The URL is empty.', 'pz-linkcard' );
 			}
 			if	(count($record ) !== count($csv_header ) ) {
-				$reason	.= ' '.sprintf(esc_html__('CSV column count differs from the header (expected %1$d, found %2$d).', 'pz-linkcard' ), count($csv_header ), count($record ) );
+				$reason	.= ' '.sprintf(/* translators: 1: expected CSV column count, 2: actual column count. */ esc_html__('CSV column count differs from the header (expected %1$d, found %2$d).', 'pz-linkcard' ), count($csv_header ), count($record ) );
 			}
 			$skipped_records[]	=	array('row' => $read_count, 'url' => '', 'reason' => $reason );
 			continue;
@@ -187,7 +187,7 @@
 		if	(!isset($result['url'] ) || $result['url'] <> $import['url'] ) {
 			$skip_count++;
 			$reason	=	$save_error ?: (isset($result['url'] )
-				? sprintf(esc_html__('The saved URL differs from the imported URL: %s', 'pz-linkcard' ), $result['url'] )
+				? sprintf(/* translators: Saved URL. */ esc_html__('The saved URL differs from the imported URL: %s', 'pz-linkcard' ), $result['url'] )
 				: esc_html__('The cache record could not be saved.', 'pz-linkcard' ) );
 			$skipped_records[]	=	array('row' => $read_count, 'url' => $import['url'], 'reason' => $reason );
 		} else {

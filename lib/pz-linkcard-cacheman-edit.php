@@ -88,7 +88,7 @@
 		return '<button type="submit" name="action" value="update" class="button button-primary button-large">'.esc_html(__('Update', 'pz-linkcard' ) ).'</button><button type="submit" name="action" value="cancel" class="button button-large" formnovalidate>'.esc_html(__('Cancel', 'pz-linkcard' ) ).'</button>';
 	};
 	$cacheman_field_label = function($label) {
-		return sprintf(esc_html__('%s: ', 'pz-linkcard'), $label);
+		return sprintf(/* translators: Field label. */ esc_html__('%s: ', 'pz-linkcard'), $label);
 	};
 	$cacheman_field_row = function($label, $field, $class = '') use ($cacheman_field_label) {
 		if (preg_match('/\A(<input\b[^>]*class="pz-debug-only"[^>]*>)\s+(.+)\z/s', $field, $matches)) {
@@ -109,7 +109,7 @@
 	};
 	$cacheman_character_count = function($text, $limit) use ($cacheman_character_length) {
 		$count = $cacheman_character_length($text);
-		return sprintf(esc_html__('Character count: %1$s / %2$s', 'pz-linkcard'), esc_html((string) $count), esc_html((string) $limit));
+		return sprintf(/* translators: 1: current character count, 2: maximum character count. */ esc_html__('Character count: %1$s / %2$s', 'pz-linkcard'), esc_html((string) $count), esc_html((string) $limit));
 	};
 	$cacheman_character_counter = function($key, $id, $limit, $byte_limit = 0) use ($cacheman_get_value, $cacheman_character_length, $cacheman_character_count) {
 		$text = $cacheman_get_value($key);
@@ -117,7 +117,7 @@
 		$byte_attrs = $byte_limit > 0
 			? ' data-pz-character-count-byte-limit="'.esc_attr($byte_limit).'" title="'.esc_attr__('URLs can contain up to 65,535 bytes. Non-ASCII characters may use more than one byte.', 'pz-linkcard').'"'
 			: '';
-		return '<div class="pz-man-cache-character-count'.($over_limit ? ' pz-character-count-over-limit' : '').'" data-pz-character-count-for="'.esc_attr($id).'" data-pz-character-count-limit="'.esc_attr($limit).'" data-pz-character-count-template="'.esc_attr__('Character count: %1$s / %2$s', 'pz-linkcard').'"'.$byte_attrs.'>'.$cacheman_character_count($text, $limit).'</div>';
+		return '<div class="pz-man-cache-character-count'.($over_limit ? ' pz-character-count-over-limit' : '').'" data-pz-character-count-for="'.esc_attr($id).'" data-pz-character-count-limit="'.esc_attr($limit).'" data-pz-character-count-template="'./* translators: 1: current character count, 2: maximum character count. */ esc_attr__('Character count: %1$s / %2$s', 'pz-linkcard').'"'.$byte_attrs.'>'.$cacheman_character_count($text, $limit).'</div>';
 	};
 	$cacheman_image_preview = function($key, $class = '') use ($cacheman_get_value) {
 		$image_url			=	$cacheman_get_value($key );
@@ -197,7 +197,7 @@
 			<?php esc_html_e('Help', 'pz-linkcard' ); ?><span class="dashicons dashicons-arrow-down-alt2"></span>
 		</button>
 		<div id="pz-cache-edit-help-panel" class="pz-page-help-panel" hidden>
-			<h3><?php esc_html_e('Keyboard Shortcuts', 'default'); ?></h3>
+			<h3><?php esc_html_e('Keyboard Shortcuts', 'pz-linkcard'); ?></h3>
 			<dl class="pz-man-shortcut-list">
 				<div><dt><kbd>F1</kbd></dt><dd><?php esc_html_e('Show Help', 'pz-linkcard' ); ?></dd></div>
 				<div><dt><kbd>F2</kbd></dt><dd><?php esc_html_e('Edit title', 'pz-linkcard' ); ?></dd></div>

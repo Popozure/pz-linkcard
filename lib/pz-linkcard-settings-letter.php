@@ -70,11 +70,28 @@ $letter_styles = array(
 			<p class="pz-letter-text-location-note"><?php
 				$external_link = '<a href="#pz-external" class="pz-letter-setting-link" data-setting="ex-'.esc_attr($letter_name).'-text">'.esc_html__('External Links', 'pz-linkcard').'</a>';
 				$internal_link = '<a href="#pz-internal" class="pz-letter-setting-link" data-setting="in-'.esc_attr($letter_name).'-text">'.esc_html__('Internal Links', 'pz-linkcard').'</a>';
-				echo wp_kses_post(sprintf(__('* The displayed text can be configured on the %1$s and %2$s tabs.', 'pz-linkcard'), $external_link, $internal_link));
+				echo wp_kses_post(sprintf(/* translators: Formatted count of the items or units named in this message. */ __('* The displayed text can be configured on the %1$s and %2$s tabs.', 'pz-linkcard'), $external_link, $internal_link));
 			?></p>
 			<?php } ?>
 		</section>
 		<?php } ?>
 	</div>
+	<section class="pz-letter-section" aria-labelledby="pz-letter-font-heading">
+		<h3 id="pz-letter-font-heading"><?php esc_html_e('Font', 'pz-linkcard'); ?></h3>
+		<table class="form-table">
+			<tr>
+				<th scope="row"><label for="pz-letter-font"><?php esc_html_e('Font Family', 'pz-linkcard'); ?></label></th>
+				<td><div class="pz-font-controls">
+		<select id="pz-letter-font" name="properties[font-family]">
+			<option value=""><?php esc_html_e('None / Other', 'pz-linkcard'); ?></option>
+			<?php foreach (self::FONT_FAMILIES as $font_name => $font_stack) { ?>
+			<option value="<?php echo esc_attr($font_name); ?>" data-font-family="<?php echo esc_attr($font_stack); ?>" <?php selected($prop['font-family'] ?? '', $font_name); ?>><?php echo esc_html($font_name); ?></option>
+			<?php } ?>
+		</select>
+		<input type="text" name="properties[font-family-custom]" <?php disabled(!in_array($prop['font-family'] ?? '', array('', 'other'), true)); ?> value="<?php echo esc_attr($prop['font-family-custom'] ?? ''); ?>" aria-label="<?php esc_attr_e('Font Name', 'pz-linkcard'); ?>" />
+				</div></td>
+			</tr>
+		</table>
+	</section>
 	<?php submit_button(); ?>
 </div>

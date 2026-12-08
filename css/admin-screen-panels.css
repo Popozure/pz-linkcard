@@ -192,12 +192,20 @@ body.tools_page_pz-linkcard-cacheman #screen-meta[data-pz-panel="options"] {
 body.settings_page_pz-linkcard-settings .pz-settings-screen-tabs .pz-man-screen-options-panel,
 body.settings_page_pz-linkcard-settings .pz-settings-screen-tabs .pz-page-help-panel,
 body.tools_page_pz-linkcard-cacheman #screen-meta {
-	max-width: min(calc(100vw - 40px), var(--pz-screen-panels-width, calc(100vw - 40px)));
+	max-width: none;
 	border: 2px solid #444444;
 	border-radius: 6px;
-	max-height: calc(100dvh - var(--pz-screen-panels-top, 72px) - 40px);
+	max-height: none;
 	overflow: auto;
 	box-sizing: border-box;
+}
+body.settings_page_pz-linkcard-settings .pz-settings-screen-tabs .pz-man-screen-options-panel {
+	width: 520px;
+	left: auto;
+}
+body.settings_page_pz-linkcard-settings .pz-settings-screen-tabs .pz-page-help-panel {
+	width: 460px;
+	left: auto;
 }
 @media screen and (max-width: 782px) {
 	body.settings_page_pz-linkcard-settings #pz-infobar,

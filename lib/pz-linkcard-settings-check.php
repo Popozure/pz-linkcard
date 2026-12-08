@@ -146,7 +146,7 @@
 		</tr>
 		<tr id="pz-click-log-retention-settings">
 			<th scope="row"><?php esc_html_e('Retention Period', 'pz-linkcard' ); ?></th>
-			<td><?php echo sprintf(esc_html__('The %s are on the “Advanced” tab.', 'pz-linkcard'), '<a class="pz-schedule-setting-link" href="#pz-click-cleanup-retention-settings">'.esc_html__('settings', 'pz-linkcard').'</a>'); ?></td>
+			<td><?php echo sprintf(/* translators: Link to the related settings. */ esc_html__('The %s are on the “Advanced” tab.', 'pz-linkcard'), '<a class="pz-schedule-setting-link" href="#pz-click-cleanup-retention-settings">'.esc_html__('settings', 'pz-linkcard').'</a>'); ?></td>
 		</tr>
 		</table>
 	</section>
@@ -167,7 +167,7 @@
 			<th scope="row"><?php esc_html_e('Recurrence', 'pz-linkcard' ); ?></th>
 			<td>
 				<?php
-					echo sprintf(esc_html__('The %s are on the “Advanced” tab.', 'pz-linkcard'), '<a class="pz-schedule-setting-link" href="#pz-alive-recurrence-settings">'.esc_html__('settings', 'pz-linkcard').'</a>');
+					echo sprintf(/* translators: Link to the related settings. */ esc_html__('The %s are on the “Advanced” tab.', 'pz-linkcard'), '<a class="pz-schedule-setting-link" href="#pz-alive-recurrence-settings">'.esc_html__('settings', 'pz-linkcard').'</a>');
 				?>
 			</td>
 		</tr>

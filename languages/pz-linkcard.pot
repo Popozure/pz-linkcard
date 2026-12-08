@@ -3063,7 +3063,7 @@ msgstr ""
 
 #: ../lib/pz-linkcard-settings.php:302
 #, php-format
-msgid "The settings data is missing \"%s\".<br>This may be a plugin issue. Please contact the developer. (%s)"
+msgid "The settings data is missing \"%1$s\".<br>This may be a plugin issue. Please contact the developer. (%2$s)"
 msgstr ""
 
 #: ../lib/pz-linkcard-settings.php:332
@@ -4033,7 +4033,7 @@ msgid "Dock preview left"
 msgstr ""
 
 #: ../lib/pz-linkcard-settings.php
-msgid "Cycle preview: window, bottom, right, left, hidden"
+msgid "Cycle preview: hidden, window, left, bottom, right"
 msgstr ""
 
 #: ../lib/pz-linkcard-settings-advanced.php
@@ -4283,4 +4283,121 @@ msgstr ""
 
 #: lib/pz-linkcard-cacheman-click.php
 msgid "Sequence Number"
+msgstr ""
+
+#: pz-linkcard.php
+msgid "Image"
+msgstr ""
+
+msgid "Ascending"
+msgstr ""
+
+msgid "Descending"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Particles"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Ripples"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Hologram"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Soap Bubbles"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Shooting Stars"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Fireflies"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Neon Circuit"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Spotlight"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Confetti"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Rainy Window"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Light Border"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Ink"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Radar"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Mist"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Snow Crystals"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Comet"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Accent 2"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Sticky Note"
+msgstr ""
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "Font"
+msgstr ""
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "Other"
+msgstr ""
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "Font Name"
+msgstr ""
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "Font Family"
+msgstr ""
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "None / Other"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Rainy Window 2"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Triangle Mesh"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Star Road"
 msgstr ""

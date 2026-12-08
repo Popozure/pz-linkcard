@@ -21,12 +21,12 @@ $position_spacing = array(
 			<h3 id="pz-position-<?php echo esc_attr($prefix === 'card' ? 'padding' : $prefix ); ?>-heading"><?php echo esc_html($prefix === 'margin' ? __('Margin', 'pz-linkcard' ) : __('Padding', 'pz-linkcard' ) ); ?></h3>
 			<div class="pz-position-spacing-grid<?php echo $prefix === 'card' ? ' pz-position-spacing-padding' : ''; ?>">
 				<?php foreach ($directions as $direction => $label ) { ?>
-				<label class="pz-position-spacing-<?php echo esc_attr($direction ); ?>"><span><?php echo esc_html($label ); ?></span><?php pz_Select($prop, $prefix.'-'.$direction, LIST_MARGIN ); ?></label>
+				<label class="pz-position-spacing-<?php echo esc_attr($direction ); ?>"><span><?php echo esc_html($label ); ?></span><?php pz_linkcard_Select($prop, $prefix.'-'.$direction, LIST_MARGIN ); ?></label>
 				<?php } ?>
 				<div class="pz-position-spacing-center" aria-hidden="true"><?php esc_html_e('Link Card', 'pz-linkcard' ); ?></div>
 			</div>
 			<?php if ($prefix === 'margin') { ?>
-			<div class="pz-position-check"><?php pz_Checkbox($prop, 'centering', __('Centering', 'pz-linkcard' ) ); ?></div>
+			<div class="pz-position-check"><?php pz_linkcard_Checkbox($prop, 'centering', __('Centering', 'pz-linkcard' ) ); ?></div>
 			<?php } ?>
 		</section>
 		<?php } ?>
@@ -43,7 +43,7 @@ $position_spacing = array(
 		<section class="pz-position-section" aria-labelledby="pz-position-thumbnail-heading">
 			<h3 id="pz-position-thumbnail-heading"><?php esc_html_e('Thumbnail', 'pz-linkcard' ); ?></h3>
 			<div class="pz-position-fields">
-				<label><span><?php esc_html_e('Position', 'pz-linkcard' ); ?></span><?php pz_Select($prop, 'thumbnail-position', array('0' => __('None', 'pz-linkcard' ), '2' => __('Left Side', 'pz-linkcard' ), '1' => __('Right Side', 'pz-linkcard' ), '3' => __('Top Side', 'pz-linkcard' ) ) ); ?></label>
+				<label><span><?php esc_html_e('Position', 'pz-linkcard' ); ?></span><?php pz_linkcard_Select($prop, 'thumbnail-position', array('0' => __('None', 'pz-linkcard' ), '2' => __('Left Side', 'pz-linkcard' ), '1' => __('Right Side', 'pz-linkcard' ), '3' => __('Top Side', 'pz-linkcard' ) ) ); ?></label>
 				<?php foreach (array('width' => __('Width', 'pz-linkcard' ), 'height' => __('Height', 'pz-linkcard' ) ) as $dimension => $label ) { $key = 'thumbnail-'.$dimension; ?>
 				<label><span><?php echo esc_html($label ); ?></span><span><input name="properties[<?php echo esc_attr($key ); ?>]" type="number" value="<?php echo esc_attr($prop[$key] ); ?>" size="2" min="0" step="1" /> px</span></label>
 				<?php } ?>
@@ -53,9 +53,9 @@ $position_spacing = array(
 		<section class="pz-position-section" aria-labelledby="pz-position-info-heading">
 			<h3 id="pz-position-info-heading"><?php esc_html_e('Site Information', 'pz-linkcard' ); ?></h3>
 			<div class="pz-position-fields">
-				<label><span><?php esc_html_e('Position', 'pz-linkcard' ); ?></span><?php pz_Select($prop, 'info-position', array('' => __('None', 'pz-linkcard' ), '1' => __('Top Side', 'pz-linkcard' ), '2' => __('Bottom Side', 'pz-linkcard' ) ) ); ?></label>
+				<label><span><?php esc_html_e('Position', 'pz-linkcard' ); ?></span><?php pz_linkcard_Select($prop, 'info-position', array('' => __('None', 'pz-linkcard' ), '1' => __('Top Side', 'pz-linkcard' ), '2' => __('Bottom Side', 'pz-linkcard' ) ) ); ?></label>
 			</div>
-			<div class="pz-position-check"><?php pz_Checkbox($prop, 'flg-use-sitename', __('Use Site Name', 'pz-linkcard' ) ); ?></div>
+			<div class="pz-position-check"><?php pz_linkcard_Checkbox($prop, 'flg-use-sitename', __('Use Site Name', 'pz-linkcard' ) ); ?></div>
 			<div class="pz-position-info-preview" data-position="<?php echo esc_attr($prop['info-position'] ); ?>" aria-hidden="true"><span></span><div class="pz-position-info-preview-label"><?php esc_html_e('Link Card', 'pz-linkcard' ); ?></div></div>
 		</section>
 	</div>
@@ -66,7 +66,7 @@ $position_spacing = array(
 			<th scope="row"><?php esc_html_e('Wrapper Tag', 'pz-linkcard' ); ?></th>
 			<td>
 				<?php
-					pz_Select($prop, 'enclose-tag', LIST_ENCLOSE_TAG );
+					pz_linkcard_Select($prop, 'enclose-tag', LIST_ENCLOSE_TAG );
 				?>
 			</td>
 		</tr>
@@ -74,7 +74,7 @@ $position_spacing = array(
 			<th scope="row"><?php esc_html_e('Link the Entire Card', 'pz-linkcard' ); ?></th>
 			<td>
 				<?php
-					pz_Checkbox($prop, 'flg-linkall', __('Wrap the entire card in a link.', 'pz-linkcard' ) );
+					pz_linkcard_Checkbox($prop, 'flg-linkall', __('Wrap the entire card in a link.', 'pz-linkcard' ) );
 				?>
 			</td>
 		</tr>

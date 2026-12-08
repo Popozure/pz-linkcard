@@ -40,7 +40,7 @@
 	}
 
 	// ヘッダー行入力
-	if	(($csv_header = ($handle->ftell() < $csv_size ? $handle->fgetcsv() : false) ) == false ) {
+	if	(($csv_header = ($handle->ftell() < $csv_size ? $handle->fgetcsv(',', '"', '\\') : false) ) == false ) {
 		echo	'<div class="notice notice-error is-dismissible"><p><strong>'.esc_html__('Import File Read Error.', 'pz-linkcard' ).'</strong></p></div>';
 		return	null;
 	}
@@ -74,7 +74,7 @@
 	$skip_key	= 	array_flip(array('id' ) );
 
 	// データ行入力
-	while	(($record = ($handle->ftell() < $csv_size ? $handle->fgetcsv() : false) ) !== false ) {
+	while	(($record = ($handle->ftell() < $csv_size ? $handle->fgetcsv(',', '"', '\\') : false) ) !== false ) {
 		$read_count++;
 		if (count($record ) == $item_count) {
 			$import	= 	array();
@@ -90,7 +90,7 @@
 			if	(!isset($result['url'] ) || $result['url'] <> $import['url'] ) {
 				$skip_count++;
 				$reason	=	$save_error ?: (isset($result['url'] )
-					? sprintf(esc_html__('The saved URL differs from the imported URL: %s', 'pz-linkcard' ), $result['url'] )
+					? sprintf(/* translators: Saved URL. */ esc_html__('The saved URL differs from the imported URL: %s', 'pz-linkcard' ), $result['url'] )
 					: esc_html__('The cache record could not be saved.', 'pz-linkcard' ) );
 				if	(!array_key_exists('url', $import ) ) {
 					$reason	=	esc_html__('No URL column was found.', 'pz-linkcard' );
@@ -104,7 +104,7 @@
 			$skipped_records[]	=	array(
 				'row' => $read_count,
 				'url' => '',
-				'reason' => sprintf(esc_html__('CSV column count differs from the header (expected %1$d, found %2$d).', 'pz-linkcard' ), $item_count, count($record ) ),
+				'reason' => sprintf(/* translators: 1: expected CSV column count, 2: actual column count. */ esc_html__('CSV column count differs from the header (expected %1$d, found %2$d).', 'pz-linkcard' ), $item_count, count($record ) ),
 			);
 		}
 	}

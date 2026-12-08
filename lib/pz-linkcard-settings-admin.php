@@ -111,7 +111,7 @@
 			<th scope="row" colspan="2"><?php esc_html_e('Options Size', 'pz-linkcard' ); ?></th>
 			<td>
 				<?php $option_size = strlen(serialize($this->options ) ); ?>
-				<span class="pz-monospace"><?php printf(esc_html(_n('%s bytes', '%s Bytes', $option_size, 'pz-linkcard' ) ), esc_html(number_format_i18n($option_size ) ) ); ?></span>
+				<span class="pz-monospace"><?php printf(esc_html(/* translators: Formatted count of the items or units named in this message. */ _n('%s bytes', '%s Bytes', $option_size, 'pz-linkcard' ) ), esc_html(number_format_i18n($option_size ) ) ); ?></span>
 			</td>
 		</tr>
 		<tr>
@@ -173,7 +173,7 @@
 			<?php esc_html_e('Execution Result', 'pz-linkcard' ); ?>
 		</div>
 		<div class="pz-cron-log">
-			<?php echo $cron_log; ?>
+			<?php echo wp_kses_post($cron_log); ?>
 		</div>
 	<?php } ?>
 
@@ -199,9 +199,9 @@
 				<?php foreach ($cron_list as $key => $cron ) { ?>
 					<tr <?php echo $cron['display']; ?>>
 						<td class="pz-cron-body-run"><?php echo $cron['button']; ?></td>
-						<td class="pz-cron-body-hook"><?php echo $cron['hook']; ?></td>
-						<td class="pz-cron-body-next-time"><?php echo $cron['next_time']; ?></td>
-						<td class="pz-cron-body-schedule"><?php echo $cron['schedule']; ?></td>
+						<td class="pz-cron-body-hook"><?php echo esc_html($cron['hook']); ?></td>
+						<td class="pz-cron-body-next-time"><?php echo esc_html($cron['next_time']); ?></td>
+						<td class="pz-cron-body-schedule"><?php echo esc_html($cron['schedule']); ?></td>
 					</tr>
 				<?php } ?>
 			</tbody>

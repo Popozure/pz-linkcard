@@ -12,6 +12,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const backgroundButtons = win?.querySelectorAll("[data-pz-preview-background]");
         const twoCardsCheckbox = win?.querySelector("[data-pz-preview-two-cards]");
         const twoCardsControl = twoCardsCheckbox?.closest(".pz-settings-preview-two-cards-control");
+        const previewCards = (() => {
+            try {
+                const cards = JSON.parse(win?.querySelector('[data-pz-preview-cards]')?.dataset.pzPreviewCards || '[]');
+                return Array.isArray(cards) ? cards : [];
+            } catch { return []; }
+        })();
         if (!win || !handle) return;
         const form = document.querySelector(".pz-settings form");
         const storageKey = "pz-linkcard-preview-state";
@@ -257,6 +263,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const applyTwoCards = enabled => {
             const active = !!enabled;
             win.classList.toggle("pz-settings-preview-two-cards", active);
+            if (active) {
+                [1, 3].forEach(slot => {
+                    if (win.querySelector(`[data-pz-preview-slot="${slot}"]`) || typeof previewCards[slot] !== 'string') return;
+                    const first = win.querySelector(`[data-pz-preview-slot="${slot - 1}"]`);
+                    if (!first) return;
+                    const item = document.createElement('div');
+                    item.className = 'pz-settings-preview-item pz-settings-preview-extra';
+                    item.dataset.pzPreviewSlot = String(slot);
+                    item.innerHTML = previewCards[slot];
+                    first.after(item);
+                });
+            } else {
+                win.querySelectorAll('.pz-settings-preview-extra').forEach(item => item.remove());
+            }
             ["ex", "in"].forEach(prefix => {
                 win.querySelectorAll(`[data-pz-preview-card="${prefix}"]`).forEach((card, index) => {
                     card.querySelectorAll('.lkc-title').forEach(title => {
@@ -463,6 +483,7 @@ document.addEventListener("DOMContentLoaded", () => {
             previewFitFrame = window.requestAnimationFrame(() => {
                 previewFitFrame = null;
                 updatePreviewFit();
+                window.dispatchEvent(new Event("pz-linkcard-preview-layout"));
             });
         };
         const persistPreviewState = async () => {
@@ -485,6 +506,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (active) document.documentElement.style.setProperty(property, `${Math.round(width)}px`);
                 else document.documentElement.style.removeProperty(property);
             });
+            window.dispatchEvent(new Event("pz-linkcard-preview-layout"));
         };
         const getResizeEdges = e => {
             const rect = win.getBoundingClientRect();
@@ -716,25 +738,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 previewClosed = false;
                 win.style.display = "";
                 restorePreviewState();
+                switchPreviewMode("window");
                 showPreviewWindow();
                 persistPreviewState();
                 return;
             }
-
-            if (previewDockSide === "left") {
+            if (previewDocked && previewDockSide === "right") {
                 syncPreviewState();
                 persistPreviewState();
                 saveIconState();
                 showIconPreview();
                 return;
             }
-
             if (!previewDocked) {
-                switchPreviewMode("bottom");
-            } else if (previewDockSide === "bottom") {
-                switchPreviewMode("right");
-            } else {
                 switchPreviewMode("left");
+            } else if (previewDockSide === "left") {
+                switchPreviewMode("bottom");
+            } else {
+                switchPreviewMode("right");
             }
         };
         const dockPreviewRight = () => {
@@ -1106,8 +1127,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.addEventListener("keydown", e => {
             if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.isComposing && !e.repeat && e.key.toLowerCase() === "v") {
                 e.preventDefault();
-                if (previewClosed) restoreButton.click();
-                else closeButton?.click();
+                cyclePreviewModeWithIcon();
                 return;
             }
             if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing || e.key.toLowerCase() !== "p") return;
@@ -1132,10 +1152,10 @@ document.addEventListener("DOMContentLoaded", () => {
             showIconPreview();
         }
         schedulePreviewFit();
-        initSettingsPreviewLiveStyles(win, syncPreviewState, () => applyTwoCards(twoCardsCheckbox?.checked));
+        initSettingsPreviewLiveStyles(win, syncPreviewState, () => applyTwoCards(twoCardsCheckbox?.checked), previewCards);
     }
 
-    function initSettingsPreviewLiveStyles(win, syncPreviewState, refreshPreviewTitles) {
+    function initSettingsPreviewLiveStyles(win, syncPreviewState, refreshPreviewTitles, previewCards) {
         const form = document.querySelector(".pz-settings form");
         if (!form) return;
 
@@ -1223,8 +1243,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (seq !== previewCssRequestSeq || !json?.success) return;
                 getPreviewStyleElement().textContent = json.data?.css || "";
                 if (Array.isArray(json.data?.cards)) {
-                    win.querySelectorAll('.pz-settings-preview-item').forEach((item, index) => {
-                        if (typeof json.data.cards[index] === 'string') item.innerHTML = json.data.cards[index];
+                    json.data.cards.forEach((html, index) => {
+                        if (typeof html === 'string') previewCards[index] = html;
+                    });
+                    win.querySelectorAll('.pz-settings-preview-item').forEach(item => {
+                        const index = Number(item.dataset.pzPreviewSlot);
+                        if (typeof previewCards[index] === 'string') item.innerHTML = previewCards[index];
                     });
                     refreshPreviewTitles();
                 }
@@ -1401,7 +1425,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!node) return;
 			const specialFormat = value("special-format");
 			const isFloatingLinkBox = ["floating", "floating2", "fbd"].includes(specialFormat);
-			const isAccentLinkBox = specialFormat === "accent";
+			const isAccentLinkBox = ["sticky-note", "accent", "accent2"].includes(specialFormat);
 
             if (checked(`${prefix}-hover-transform-enabled`)) {
                 const transformX = intValue(`${prefix}-hover-transform-x`, 0);
@@ -1608,7 +1632,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const specialFormat = value("special-format");
             const isSimpleLinkBox = specialFormat === "smp" && isLinkBox;
 			const isFloatingLinkBox = isLinkBox && ["floating", "floating2", "fbd"].includes(specialFormat);
-			const isAccentLinkBox = isLinkBox && specialFormat === "accent";
+			const isAccentLinkBox = isLinkBox && ["sticky-note", "accent", "accent2"].includes(specialFormat);
             const stitchPreset = isLinkBox ? stitchPresets[specialFormat]?.[prefix] : null;
             const ingressPreset = isLinkBox ? ingressPresets[specialFormat]?.[prefix] : null;
             const ignoreLinkBackground = isLinkBox && (specialFormat === "JIN" || isAccentLinkBox || isSimpleLinkBox || stitchPreset);
@@ -1871,14 +1895,31 @@ document.addEventListener("DOMContentLoaded", () => {
                 resetStyle(wrap, ["display", "position", "maxWidth", "width", "height", "margin", "padding", "transform", "background", "backgroundColor", "backgroundImage", "backgroundBlendMode", "backdropFilter", "webkitBackdropFilter", "border", "borderColor", "borderStyle", "borderWidth", "borderRadius", "boxShadow", "opacity", "overflow", "transition"]);
                 resetStyle(cardBody, ["position", "overflow", "marginTop", "marginBottom", "marginLeft", "marginRight", "padding", "border", "borderRadius", "background", "backgroundColor", "boxShadow", "transform"]);
                 resetStyle(content, ["position", "height", "margin", "padding", "boxShadow", "background", "backgroundColor", "borderTop", "borderBottom", "borderRadius"]);
-                resetStyle(info, ["display", "position", "width", "minHeight", "margin", "padding", "color", "background", "backgroundColor", "alignItems", "gap", "borderRadius", "boxSizing"]);
-                resetStyle(thumbnail, ["display", "float", "width", "margin", "transform", "background", "backgroundColor", "backgroundImage", "border", "borderColor", "borderStyle", "borderWidth", "borderRadius", "boxShadow", "opacity", "transition"]);
-                resetStyle(thumbnailImg, ["width", "height", "borderRadius"]);
+                resetStyle(info, ["display", "position", "zIndex", "width", "minHeight", "margin", "padding", "color", "background", "backgroundColor", "alignItems", "gap", "borderRadius", "boxSizing"]);
+                resetStyle(thumbnail, ["display", "height", "overflow", "boxSizing", "position", "zIndex", "float", "width", "margin", "transform", "background", "backgroundColor", "backgroundImage", "border", "borderColor", "borderStyle", "borderWidth", "borderRadius", "boxShadow", "opacity", "transition"]);
+                resetStyle(thumbnailImg, ["width", "height", "border", "borderRadius", "borderRight", "boxSizing"]);
                 resetStyle(url, ["position", "zIndex", "top", "right", "left", "margin"]);
 				const thumbnailBorderRadius = intValue(`${prefix}-thumbnail-border-radius`, 0);
 				if (thumbnail) thumbnail.style.borderRadius = `${thumbnailBorderRadius}px`;
 				if (thumbnailImg) thumbnailImg.style.borderRadius = `${thumbnailBorderRadius}px`;
 
+                card.querySelectorAll('[data-pz-floating-shadow]').forEach(node => {
+                    node.style.removeProperty("filter");node.removeAttribute("data-pz-floating-shadow");
+                });
+                card.querySelectorAll('[data-pz-floating-overflow]').forEach(node => {
+                    node.style.removeProperty("overflow");node.removeAttribute("data-pz-floating-overflow");
+                });
+                const fontSelect = form.querySelector('select[name="properties[font-family]"]');
+                let fontFamily = fontSelect?.selectedOptions[0]?.dataset.fontFamily || "";
+                if (fontSelect && ["", "other"].includes(fontSelect.value)) {
+                    const customFont = (value("font-family-custom") || "").trim();
+                    const escapedFont = customFont.replace(/[^a-zA-Z0-9 _.\u0080-\uFFFF-]/g, character => "\\" + character.charCodeAt(0).toString(16) + " ");
+                    fontFamily = customFont ? '"' + escapedFont + '"' : "";
+                }
+                card.querySelectorAll(".lkc-external-wrap, .lkc-internal-wrap, .lkc-external-wrap *, .lkc-internal-wrap *").forEach(node => {
+                    if (fontFamily) node.style.setProperty("font-family", fontFamily, "important");
+                    else node.style.removeProperty("font-family");
+                });
                 card.style.marginTop = cssSize("margin-top") || "";
                 card.style.marginBottom = cssSize("margin-bottom") || "";
                 card.style.paddingLeft = cssSize("margin-left") || "";
@@ -1932,11 +1973,15 @@ document.addEventListener("DOMContentLoaded", () => {
                         });
                     } else if (specialFormat === "ppc" || specialFormat === "tac") {
                         wrap.style.boxShadow = "0 2px 6px rgba(0, 0, 0, 0.8)";
-                    } else if (specialFormat === "accent") {
+                    } else if (["sticky-note", "accent", "accent2"].includes(specialFormat)) {
                         if (wrap) wrap.style.position = "relative";
                         if (wrap) wrap.style.setProperty("background-color", "#ffffff", "important");
                         if (cardBody) {
-                            cardBody.style.setProperty("padding-left", "24px", "important");
+                            if (specialFormat === "sticky-note") {
+                                cardBody.style.setProperty("padding-right", "32px", "important");
+                            } else {
+                                cardBody.style.setProperty("padding-left", specialFormat === "accent2" ? "16px" : "24px", "important");
+                            }
                             cardBody.style.setProperty("background-color", "transparent", "important");
                         }
                     } else if (["floating", "floating2", "fbd"].includes(specialFormat)) {
@@ -1959,6 +2004,17 @@ document.addEventListener("DOMContentLoaded", () => {
                             cardBody.style.zIndex = "1";
 							if (specialFormat === "floating2") {
 								cardBody.style.transform = "translate(-12px, -12px)";
+                                if (info) { info.style.position="relative";info.style.zIndex="0"; }
+                                if (thumbnail) { thumbnail.style.position="relative";thumbnail.style.zIndex="2";thumbnail.style.setProperty("filter", "drop-shadow(8px 8px 3px #00000099)");thumbnail.dataset.pzFloatingShadow="1"; }
+                                card.querySelectorAll(".lkc-content, .lkc-content-item, .lkc-info").forEach(node => {
+                                    node.style.setProperty("overflow", "visible", "important");node.dataset.pzFloatingOverflow="1";
+                                });
+                                card.querySelectorAll(".lkc-title, .lkc-url:not(.lkc-info *), .lkc-excerpt, .lkc-info > *").forEach(node => {
+                                    node.style.setProperty("filter", node.classList.contains("lkc-info-items") ? "drop-shadow(8px 8px 3px #00000099)" : "drop-shadow(8px 8px 3px #000000)");node.dataset.pzFloatingShadow="1";
+                                });
+								card.querySelectorAll(".lkc-info, .lkc-title, .lkc-url, .lkc-url-info, .lkc-date, .lkc-excerpt").forEach(node => {
+									node.style.setProperty("text-shadow", "none", "important");
+								});
 							}
                         }
                         if (content) {
@@ -2039,6 +2095,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 }
 
+
+                if (specialFormat !== "cmp" && !usePresetLayout && thumbnail && thumbnailImg) {
+                    thumbnail.style.setProperty("width", thumbnailPosition === "3" ? "100%" : thumbnailWidth + "px", "important");
+                    thumbnail.style.setProperty("height", thumbnailHeight + "px", "important");
+                    thumbnail.style.setProperty("overflow", "hidden", "important");
+                    thumbnail.style.boxSizing = "border-box";
+                    const frameBorder = checked(prefix + "-thumbnail-border-enabled")
+                        ? intValue(prefix + "-thumbnail-border-width", 1) + "px " + (value(prefix + "-thumbnail-border-style") || "solid") + " " + (value(prefix + "-thumbnail-border-color") || "transparent")
+                        : "none";
+                    thumbnail.style.setProperty("border", frameBorder, "important");
+                    thumbnailImg.style.setProperty("border", "none", "important");
+                    thumbnailImg.style.setProperty("width", "100%", "important");
+                    thumbnailImg.style.setProperty("height", "100%", "important");
+                    thumbnailImg.style.boxSizing = "border-box";
+                }
                 if (specialFormat !== "cmp" && content && !usePresetLayout) {
                     const totalHeight = thumbnailPosition === "3" ? contentHeight + thumbnailHeight : contentHeight;
                     if (totalHeight > 0) content.style.height = `${totalHeight}px`;

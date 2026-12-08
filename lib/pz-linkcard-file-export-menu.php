@@ -3,7 +3,7 @@
 	global	$wpdb;
 	$export_count	=	intval($wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i", $this->db_card)) );
 	$export_count_label	=	sprintf(
-		$export_count === 1 ? __('%s item', 'pz-linkcard' ) : __('%s items', 'pz-linkcard' ),
+		$export_count === 1 ? /* translators: Formatted count of the items or units named in this message. */ __('%s item', 'pz-linkcard' ) : /* translators: Formatted count of the items or units named in this message. */ __('%s items', 'pz-linkcard' ),
 		number_format_i18n($export_count )
 	);
 	$export_url	=	wp_nonce_url(admin_url('admin-post.php?action=pz_export_file' ), 'pz_export_file_action' );

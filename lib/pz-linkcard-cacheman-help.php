@@ -31,15 +31,15 @@
 						</dd>
 					</div>
 			</dl>
-			<h3 class="pz-man-shortcut-title"><?php echo esc_html(__('Keyboard Shortcuts' , 'default') ); ?></h3>
+			<h3 class="pz-man-shortcut-title"><?php echo esc_html(__('Keyboard Shortcuts' , 'pz-linkcard') ); ?></h3>
 			<dl class="pz-man-shortcut-list">
 				<div><dt><kbd>F1</kbd></dt><dd><?php echo esc_html__('Show Help', 'pz-linkcard' ); ?></dd></div>
 				<div><dt><kbd>F2</kbd></dt><dd><?php echo esc_html__('Show Screen Options', 'pz-linkcard' ); ?></dd></div>
 				<div><dt><kbd>F3</kbd></dt><dd><?php echo esc_html(__('Search cards', 'pz-linkcard' ) ); ?></dd></div>
 				<div><dt><kbd>F4</kbd></dt><dd><?php echo esc_html__('Switch between Card Manager and Settings', 'pz-linkcard' ); ?></dd></div>
-				<div><dt><kbd>Ctrl</kbd>+<kbd>G</kbd></dt><dd><?php esc_html_e('Pagination', 'default'); ?></dd></div>
-				<div><dt><kbd>Ctrl</kbd>+<kbd>A</kbd></dt><dd><?php echo esc_html(__('Select All' , 'default') ); ?></dd></div>
+				<div><dt><kbd>Ctrl</kbd>+<kbd>G</kbd></dt><dd><?php esc_html_e('Pagination', 'pz-linkcard'); ?></dd></div>
+				<div><dt><kbd>Ctrl</kbd>+<kbd>A</kbd></dt><dd><?php echo esc_html(__('Select All' , 'pz-linkcard') ); ?></dd></div>
 				<div><dt><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Alt</kbd>+<kbd>Q</kbd></dt><dd><?php echo esc_html(__('Search', 'pz-linkcard' ) ); ?></dd></div>
-				<div><dt><kbd>Ctrl</kbd>+<kbd>;</kbd></dt><dd><?php echo esc_html(__('Today' , 'default').' (yyyy-mm-dd)' ); ?></dd></div>
-				<div><dt><kbd>Ctrl</kbd>+<kbd>←</kbd> / <kbd>Ctrl</kbd>+<kbd>→</kbd></dt><dd><?php echo esc_html(__('Previous page' , 'default').' / '.__('Next page' , 'default') ); ?></dd></div>
+				<div><dt><kbd>Ctrl</kbd>+<kbd>;</kbd></dt><dd><?php echo esc_html(__('Today' , 'pz-linkcard').' (yyyy-mm-dd)' ); ?></dd></div>
+				<div><dt><kbd>Ctrl</kbd>+<kbd>←</kbd> / <kbd>Ctrl</kbd>+<kbd>→</kbd></dt><dd><?php echo esc_html(__('Previous page' , 'pz-linkcard').' / '.__('Next page' , 'pz-linkcard') ); ?></dd></div>
 			</dl>

@@ -38,7 +38,7 @@
 				$css .= '@media (prefers-reduced-motion: reduce) { '.$tracking_selectors.' { transform: none /*IMPORTANT*/; transition: none /*IMPORTANT*/; } }';
 				$file_text = str_replace('/*OPTION*/', $css, $file_text );
 				break;
-			case 'falling-hearts':
+			case 'rising-hearts':
 				$falling_shape_path = 'M12 21 3 12C-4 4 7-2 12 5 17-2 28 4 21 12Z';
 				$heart_layout_seed = 7919;
 				$next_heart_random = function() use (&$heart_layout_seed ) {
@@ -98,6 +98,88 @@
 				$css .= '@media (prefers-reduced-motion: reduce) { .pz-lkc-heart-fall, .pz-lkc-heart-sway { animation: none; } }';
 				$file_text = str_replace('/*OPTION*/', $css, $file_text );
 				break;
+			case 'bubbles':
+			case 'shooting-stars':
+				$css = '.lkc-external-wrap, .lkc-internal-wrap { position: relative; isolation: isolate; }';
+				$css .= '.lkc-external-wrap::before, .lkc-internal-wrap::before, .lkc-external-wrap::after, .lkc-internal-wrap::after { content: ""; display: block; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }';
+				$css .= '.lkc-external-wrap .lkc-card, .lkc-internal-wrap .lkc-card { position: relative; z-index: 1; } .lkc-external-wrap .lkc-heading, .lkc-internal-wrap .lkc-heading { z-index: 2; }';
+				if ($prop['special-format'] === 'bubbles' || $prop['special-format'] === 'shooting-stars') {
+					$effect = $prop['special-format'] === 'bubbles' ? 'bubbles' : 'meteors';
+					$css .= '.lkc-external-wrap, .lkc-internal-wrap { --pz-lkc-card-effect: '.$effect.'; }';
+					$css .= '.lkc-external-wrap::before, .lkc-internal-wrap::before, .lkc-external-wrap::after, .lkc-internal-wrap::after { display: none; }';
+					$css .= '.pz-lkc-card-effect-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }';
+					$css .= '.pz-lkc-bubble { position: absolute; display: block; box-sizing: border-box; width: var(--pz-lkc-effect-size); height: var(--pz-lkc-effect-size); border-radius: 50%; border: 1px solid rgba(165, 225, 250, .8); background: radial-gradient(ellipse at 28% 23%, rgba(255,255,255,.9), transparent 16%), radial-gradient(circle at 35% 30%, rgba(210,250,255,.18), transparent 65%, rgba(235,185,245,.23) 86%, rgba(145,225,245,.35)); box-shadow: inset 1px 1px 3px rgba(255,255,255,.65), inset -1px -1px 3px rgba(225,170,240,.4); animation: pz-lkc-bubble-float var(--pz-lkc-effect-duration) linear var(--pz-lkc-effect-delay) infinite, pz-lkc-bubble-sway var(--pz-lkc-bubble-sway-duration) ease-in-out var(--pz-lkc-bubble-sway-delay) infinite alternate; }';
+					$css .= '@keyframes pz-lkc-bubble-sway { from { translate: calc(var(--pz-lkc-bubble-sway) * -1) 0; } to { translate: var(--pz-lkc-bubble-sway) 0; } }';
+					$css .= '@keyframes pz-lkc-bubble-float { 0% { transform: translate(0,0); opacity: 0; } 12% { opacity: .9; } 85% { opacity: .7; } 100% { transform: translate(var(--pz-lkc-effect-dx), var(--pz-lkc-effect-dy)); opacity: 0; } }';
+					$css .= '.pz-lkc-sky-star { position: absolute; width: var(--pz-lkc-star-size); height: var(--pz-lkc-star-size); border-radius: 50%; background: #f3f8ff; box-shadow: 0 0 4px rgba(195,225,255,.8); animation: pz-lkc-sky-twinkle var(--pz-lkc-star-duration) ease-in-out var(--pz-lkc-star-delay) infinite alternate; pointer-events: none; } @keyframes pz-lkc-sky-twinkle { from { opacity: .2; transform: scale(.7); } to { opacity: .95; transform: scale(1.15); } }';
+					$css .= '.pz-lkc-meteor { position: absolute; display: block; width: var(--pz-lkc-effect-size); height: 2px; border-radius: 50%; background: linear-gradient(90deg, transparent, rgba(125,210,255,.35) 45%, rgba(190,240,255,.9) 88%, white); box-shadow: 0 0 7px rgba(145,220,255,.55); transform-origin: right center; animation: pz-lkc-meteor-fly var(--pz-lkc-effect-duration) linear var(--pz-lkc-effect-delay) infinite; }';
+					$css .= '.pz-lkc-meteor::after { content: ""; position: absolute; right: -2px; top: -1px; width: 4px; height: 4px; border-radius: 50%; background: white; box-shadow: 0 0 8px 2px rgba(170,235,255,.8); }';
+					$css .= '@keyframes pz-lkc-meteor-fly { 0%, 85% { transform: translate(0,0) rotate(var(--pz-lkc-effect-angle)); opacity: 0; } 87% { opacity: 1; } 98% { opacity: .9; } 100% { transform: translate(var(--pz-lkc-effect-dx), var(--pz-lkc-effect-dy)) rotate(var(--pz-lkc-effect-angle)); opacity: 0; } }';
+					$css .= '@media (prefers-reduced-motion: reduce) { .pz-lkc-card-effect-layer { display: none; } }';
+				}
+				$css .= '@media (prefers-reduced-motion: reduce) { .lkc-external-wrap::before, .lkc-internal-wrap::before, .lkc-external-wrap::after, .lkc-internal-wrap::after { animation: none; background-position: 50% 50%; } }';
+				$file_text = str_replace('/*OPTION*/', $css, $file_text );
+				break;
+			case 'border-light':
+			case 'ink':
+			case 'radar':
+			case 'mist':
+			case 'snow-crystals':
+			case 'comet':
+			case 'fireflies':
+			case 'neon-circuit':
+			case 'spotlight':
+			case 'confetti':
+			case 'star-road':
+			case 'trianglify':
+			case 'rainy-window2':
+			case 'rainy-window':
+				$css = '.lkc-external-wrap, .lkc-internal-wrap { position: relative; isolation: isolate; --pz-lkc-decorative-effect: '.$prop['special-format'].'; }';
+				$css .= '.pz-lkc-decorative-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; } .pz-lkc-decorative-layer * { pointer-events: none; }';
+				$css .= '.pz-lkc-effect-star-road canvas { display: block; width: 100%; height: 100%; } .pz-lkc-effect-trianglify svg { display: block; width: 100%; height: 100%; }';
+				if ($prop['special-format'] === 'rainy-window2') { $css .= '.pz-lkc-decorative-layer.pz-lkc-effect-rainy-window2 { z-index: 3; } .pz-lkc-rain-lens { position: absolute; top: 0; left: 0; display: block; overflow: hidden; border-radius: 50%; z-index: 0; } .pz-lkc-rain-lens-scene { display: block; position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none; } .pz-lkc-effect-rainy-window2 .pz-lkc-rain-canvas { position: relative; z-index: 1; }'; }
+				$css .= '.lkc-external-wrap .lkc-card, .lkc-internal-wrap .lkc-card { position: relative; z-index: 1; } .lkc-external-wrap .lkc-heading, .lkc-internal-wrap .lkc-heading { z-index: 2; }';
+				$css .= '.pz-lkc-firefly { position: absolute; display: block; width: var(--pz-lkc-size); height: var(--pz-lkc-size); border-radius: 50%; background: #ffffcf; color: var(--pz-lkc-color); box-shadow: 0 0 5px 2px currentColor, 0 0 15px 4px currentColor; animation: pz-lkc-firefly-flight var(--pz-lkc-duration) ease-in-out var(--pz-lkc-delay) infinite alternate, pz-lkc-firefly-glow var(--pz-lkc-glow-duration) ease-in-out var(--pz-lkc-delay) infinite; }';
+				$css .= '@keyframes pz-lkc-firefly-flight { 0% { transform: translate(0,0); } 35% { transform: translate(var(--pz-lkc-mid-x), var(--pz-lkc-mid-y)); } 70% { transform: translate(var(--pz-lkc-end-x), var(--pz-lkc-mid-y)); } 100% { transform: translate(var(--pz-lkc-end-x), var(--pz-lkc-end-y)); } } @keyframes pz-lkc-firefly-glow { 0%, 100% { opacity: .12; } 40% { opacity: .95; } 65% { opacity: .5; } }';
+				$css .= '.pz-lkc-circuit-svg { display: block; width: 100%; height: 100%; overflow: hidden; } .pz-lkc-circuit-base { fill: none; stroke: rgba(90,175,170,.2); stroke-width: 1; } .pz-lkc-circuit-pulse { fill: none; stroke: var(--pz-lkc-color); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 14 150; filter: drop-shadow(0 0 3px var(--pz-lkc-color)); animation: pz-lkc-circuit-run var(--pz-lkc-duration) linear var(--pz-lkc-delay) infinite; } .pz-lkc-circuit-terminal { fill: white; stroke: var(--pz-lkc-color); stroke-width: 1; } @keyframes pz-lkc-circuit-run { to { stroke-dashoffset: -328; } }';
+				$css .= '.pz-lkc-effect-spotlight { opacity: 0; background: radial-gradient(circle 110px at var(--pz-lkc-pointer-x,50%) var(--pz-lkc-pointer-y,50%), rgba(255,255,230,.8), rgba(255,235,155,.3) 45%, transparent 100%); transition: opacity .2s ease; } .pz-lkc-effect-spotlight.pz-lkc-light-active { opacity: 1; }';
+				$css .= '.pz-lkc-confetti-piece { position: absolute; display: block; width: var(--pz-lkc-size); height: calc(var(--pz-lkc-size) * 1.5); background: var(--pz-lkc-color); border-radius: 1px; animation: pz-lkc-confetti-burst var(--pz-lkc-duration) ease-out both; } @keyframes pz-lkc-confetti-burst { 0% { transform: translate(0,0) rotate(0deg) scale(.5); opacity: 0; } 10% { opacity: .95; } 45% { transform: translate(var(--pz-lkc-mid-x),var(--pz-lkc-mid-y)) rotate(180deg); } 100% { transform: translate(var(--pz-lkc-end-x),var(--pz-lkc-end-y)) rotate(var(--pz-lkc-rotation)); opacity: 0; } }';
+				$css .= '.pz-lkc-effect-rainy-window, .pz-lkc-effect-rainy-window2 { background: linear-gradient(135deg,rgba(180,220,240,.08),rgba(235,250,255,.05)); } .pz-lkc-rain-canvas { display: block; width: 100%; height: 100%; }';
+				$css .= '.pz-lkc-effect-border-light { box-sizing: border-box; padding: 2px; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude; } .pz-lkc-border-glow { position: absolute; inset: -100%; display: block; background: conic-gradient(from 0deg, transparent 0deg 220deg, rgba(115,220,255,.25) 250deg, #b2f3ff 280deg, white 290deg, #dcb8ff 300deg, transparent 330deg); animation: pz-lkc-border-orbit 8s linear infinite; } .lkc-external-wrap:hover .pz-lkc-border-glow, .lkc-internal-wrap:hover .pz-lkc-border-glow { filter: brightness(1.3); } @keyframes pz-lkc-border-orbit { to { transform: rotate(360deg); } }';
+				$css .= '.pz-lkc-snow-crystal { position: absolute; display: block; width: var(--pz-lkc-size); height: var(--pz-lkc-size); background-repeat: no-repeat; background-size: contain; animation: pz-lkc-soft-fall var(--pz-lkc-duration) linear var(--pz-lkc-delay) infinite, pz-lkc-soft-sway var(--pz-lkc-sway-duration) ease-in-out var(--pz-lkc-delay) infinite alternate; } .pz-lkc-snow-crystal { filter: drop-shadow(0 0 2px rgba(160,225,255,.55)); } @keyframes pz-lkc-soft-fall { 0% { transform: translate(0,0) rotate(0deg); opacity: 0; } 12% { opacity: .85; } 85% { opacity: .75; } 100% { transform: translate(var(--pz-lkc-end-x),var(--pz-lkc-end-y)) rotate(var(--pz-lkc-rotation)); opacity: 0; } } @keyframes pz-lkc-soft-sway { from { translate: calc(var(--pz-lkc-sway) * -1) 0; } to { translate: var(--pz-lkc-sway) 0; } }';
+				$css .= '.pz-lkc-ink-cloud { position: absolute; display: block; width: var(--pz-lkc-size); height: var(--pz-lkc-size); border-radius: 48% 52% 60% 40%; background: radial-gradient(ellipse at 40% 40%, var(--pz-lkc-color), transparent 68%); animation: pz-lkc-ink-bloom var(--pz-lkc-duration) ease-in-out var(--pz-lkc-delay) infinite; } @keyframes pz-lkc-ink-bloom { 0% { transform: translate(-50%,-50%) scale(.15) rotate(0deg); opacity: 0; } 35% { opacity: .48; } 70% { opacity: .28; } 100% { transform: translate(calc(-50% + var(--pz-lkc-end-x)),calc(-50% + var(--pz-lkc-end-y))) scale(1.4) rotate(60deg); opacity: 0; } }';
+				$css .= '.pz-lkc-effect-radar { background: repeating-radial-gradient(circle at center, transparent 0 29px, rgba(105,195,160,.16) 30px 31px, transparent 32px 60px); } .pz-lkc-radar-sweep { position: absolute; display: block; left: 50%; top: 50%; width: var(--pz-lkc-size); height: var(--pz-lkc-size); border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg 300deg, rgba(90,235,180,.02) 310deg, rgba(90,235,180,.32) 358deg, transparent 360deg); animation: pz-lkc-radar-turn 8s linear infinite; } .pz-lkc-radar-dot { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #a8f5cb; box-shadow: 0 0 5px #78dfac; animation: pz-lkc-radar-blip 8s linear var(--pz-lkc-delay) infinite; } @keyframes pz-lkc-radar-turn { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } } @keyframes pz-lkc-radar-blip { 0% { opacity: 1; } 10% { opacity: .6; } 50%,100% { opacity: .08; } }';
+				$css .= '.pz-lkc-mist-bank { position: absolute; display: block; inset: -25% -35%; background: radial-gradient(ellipse at 30% 60%,rgba(230,242,250,.7),transparent 48%),radial-gradient(ellipse at 70% 30%,rgba(170,195,215,.18),transparent 40%),radial-gradient(ellipse at 80% 80%,rgba(255,255,255,.7),transparent 45%); animation: pz-lkc-mist-drift var(--pz-lkc-duration) ease-in-out var(--pz-lkc-delay) infinite alternate; } .pz-lkc-mist-bank:nth-child(2) { animation-direction: alternate-reverse; } @keyframes pz-lkc-mist-drift { from { transform: translate(-12%,2%) scale(1); opacity: .2; } to { transform: translate(14%,-3%) scale(1.08); opacity: .65; } }';
+				$css .= '.pz-lkc-comet-segment { position: absolute; display: block; height: 2px; border-radius: 2px; transform-origin: left center; background: linear-gradient(90deg,rgba(145,205,255,.05),rgba(170,225,255,.6),white); box-shadow: 0 0 6px rgba(150,220,255,.7); animation: pz-lkc-comet-fade .65s ease-out both; } .pz-lkc-comet-segment::after { content: ""; position: absolute; right: -1px; top: -1px; width: 4px; height: 4px; border-radius: 50%; background: white; box-shadow: 0 0 8px #a4e7ff; } @keyframes pz-lkc-comet-fade { from { opacity: .95; } to { opacity: 0; } }';
+				$css .= '@media (prefers-reduced-motion: reduce) { .pz-lkc-decorative-layer * { animation: none; transition: none; } .pz-lkc-firefly { opacity: .55; } .pz-lkc-circuit-pulse { stroke-dasharray: none; opacity: .35; } .pz-lkc-confetti-piece, .pz-lkc-comet-segment { display: none; } .pz-lkc-ink-cloud { opacity: .2; transform: translate(-50%,-50%); } .pz-lkc-radar-sweep { transform: translate(-50%,-50%); } .pz-lkc-radar-dot { opacity: .4; } .pz-lkc-mist-bank { opacity: .35; } }';
+				$file_text = str_replace('/*OPTION*/', $css, $file_text );
+				break;
+			case 'hologram':
+				$css = '.lkc-external-wrap, .lkc-internal-wrap { position: relative; isolation: isolate; --pz-lkc-hologram-enabled: 1; }';
+				$css .= '.lkc-external-wrap::before, .lkc-internal-wrap::before, .lkc-external-wrap::after, .lkc-internal-wrap::after { content: ""; display: block; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; transition: opacity .3s ease; }';
+				$css .= '.lkc-external-wrap::before, .lkc-internal-wrap::before { background-image: linear-gradient(115deg, rgba(255, 145, 195, .5) 0%, rgba(255, 225, 130, .5) 18%, rgba(135, 255, 200, .5) 36%, rgba(115, 220, 255, .55) 54%, rgba(180, 145, 255, .5) 72%, rgba(255, 150, 215, .5) 90%, rgba(255, 225, 130, .5) 100%); background-size: 240% 240%; background-position: var(--pz-lkc-hologram-x, 50%) var(--pz-lkc-hologram-y, 50%); opacity: .6; }';
+				$css .= '.lkc-external-wrap::after, .lkc-internal-wrap::after { background-image: radial-gradient(ellipse at var(--pz-lkc-hologram-x, 50%) var(--pz-lkc-hologram-y, 50%), rgba(255, 255, 255, .7), transparent 55%), repeating-linear-gradient(135deg, transparent 0 5px, rgba(255, 255, 255, .14) 6px, transparent 7px 12px); opacity: .35; }';
+				$css .= '.lkc-external-wrap.pz-lkc-hologram-active::before, .lkc-internal-wrap.pz-lkc-hologram-active::before { opacity: 1; } .lkc-external-wrap.pz-lkc-hologram-active::after, .lkc-internal-wrap.pz-lkc-hologram-active::after { opacity: .8; }';
+				$css .= '.lkc-external-wrap .lkc-card, .lkc-internal-wrap .lkc-card { position: relative; z-index: 1; } .lkc-external-wrap .lkc-heading, .lkc-internal-wrap .lkc-heading { z-index: 2; }';
+				$css .= '@media (prefers-reduced-motion: reduce) { .lkc-external-wrap::before, .lkc-internal-wrap::before, .lkc-external-wrap::after, .lkc-internal-wrap::after { transition: none; } }';
+				$file_text = str_replace('/*OPTION*/', $css, $file_text );
+				break;
+			case 'ripples':
+				$css = '.lkc-external-wrap, .lkc-internal-wrap { position: relative; isolation: isolate; --pz-lkc-ripples-enabled: 1; }';
+				$css .= '.pz-lkc-ripples-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }';
+				$css .= '.pz-lkc-ripple { position: absolute; display: block; box-sizing: border-box; width: var(--pz-lkc-ripple-size); height: var(--pz-lkc-ripple-size); margin-left: calc(var(--pz-lkc-ripple-size) / -2); margin-top: calc(var(--pz-lkc-ripple-size) / -2); border: 1px solid rgba(125, 225, 255, .85); border-radius: 50%; box-shadow: 0 0 10px rgba(155, 235, 255, .4), inset 0 0 8px rgba(155, 235, 255, .28); animation: pz-lkc-ripple-spread 1.8s ease-out both; pointer-events: none; }';
+				$css .= '.lkc-external-wrap .lkc-card, .lkc-internal-wrap .lkc-card { position: relative; z-index: 1; } .lkc-external-wrap .lkc-heading, .lkc-internal-wrap .lkc-heading { z-index: 2; }';
+				$css .= '@keyframes pz-lkc-ripple-spread { from { transform: scale(.02); opacity: .85; } to { transform: scale(1); opacity: 0; } }';
+				$css .= '@media (prefers-reduced-motion: reduce) { .pz-lkc-ripples-layer { display: none; } }';
+				$file_text = str_replace('/*OPTION*/', $css, $file_text );
+				break;
+			case 'particles':
+				$css = '.lkc-external-wrap, .lkc-internal-wrap { position: relative; isolation: isolate; --pz-lkc-particles-enabled: 1; }';
+				$css .= '.pz-lkc-particles-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }';
+				$css .= '.pz-lkc-particles-layer canvas { display: block; width: 100%; height: 100%; pointer-events: none; }';
+				$css .= '.lkc-external-wrap .lkc-card, .lkc-internal-wrap .lkc-card { position: relative; z-index: 1; } .lkc-external-wrap .lkc-heading, .lkc-internal-wrap .lkc-heading { z-index: 2; }';
+				$file_text = str_replace('/*OPTION*/', $css, $file_text );
+				break;
 			case 'falling-sakura':
 				$css = '.lkc-external-wrap, .lkc-internal-wrap { position: relative; isolation: isolate; --pz-lkc-sakura-enabled: 1; }';
 				$css .= '.pz-lkc-sakura-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }';
@@ -124,7 +206,7 @@
 					return $star_layout_seed / 65521;
 				};
 				$falling_stars = array();
-				$falling_star_count = (int) round(count($falling_star_templates ) * 3 * .49 );
+				$falling_star_count = (int) round(count($falling_star_templates ) * 3 * .49 * .7 );
 				for ($layout_index = 0; $layout_index < $falling_star_count; $layout_index++ ) {
 					$star = $falling_star_templates[$layout_index % count($falling_star_templates )];
 					// Separate the diagonal paths, then scatter positions along them in a taller tile.
@@ -286,8 +368,11 @@
 				$css .= '.lkc-external-wrap > *, .lkc-internal-wrap > * { position: relative; z-index: 1; }';
 				$css .= '.lkc-external-wrap .lkc-card, .lkc-internal-wrap .lkc-card { margin: 0; padding: 0; transform: translate(-12px, -12px); }';
 				$css .= '.lkc-info { border-radius: 10px; }';
+				$css .= '.lkc-content, .lkc-content-item, .lkc-info { overflow: visible !important; } .lkc-info, .lkc-title, .lkc-url, .lkc-url-info, .lkc-date, .lkc-excerpt { text-shadow: none !important; } .lkc-title, .lkc-url:not(.lkc-info *), .lkc-excerpt, .lkc-info > * { filter: drop-shadow(8px 8px 3px #000000); } .lkc-info { position: relative; z-index: 0; } .lkc-content { position: relative; z-index: 1; } .lkc-thumbnail { position: relative; z-index: 2; filter: drop-shadow(8px 8px 3px #00000099); } .lkc-info > .lkc-info-items { filter: drop-shadow(8px 8px 3px #00000099); }';
 				$file_text = str_replace('/*OPTION*/', $css, $file_text );
 				break;
+			case 'sticky-note':
+			case 'accent2':
 			case 'accent': // プリセット：アクセント
 				$file_text	=	str_replace('/*EX-BG-COLOR*/',			'background-color: #ffffff;', $file_text );
 				$file_text	=	str_replace('/*IN-BG-COLOR*/',			'background-color: #ffffff;', $file_text );
@@ -295,7 +380,14 @@
 				$css .= '.lkc-external-wrap::before, .lkc-internal-wrap::before { content: ""; position: absolute; z-index: 3; left: 8px; top: 8px; bottom: 8px; width: 16px; pointer-events: none; }';
 				$css .= '.lkc-external-wrap::before { background-color: '.$prop['ex-bg-color'].'; } .lkc-internal-wrap::before { background-color: '.$prop['in-bg-color'].'; }';
 				$css .= '.lkc-external-wrap:hover, .lkc-internal-wrap:hover { background-color: #ffffff /*IMPORTANT*/; }';
-				$css .= '.lkc-card { padding-left: 24px; }';
+				if ($prop['special-format'] === 'sticky-note') {
+					$css .= '.lkc-external-wrap::before, .lkc-internal-wrap::before { left: auto; right: 0; top: 0; bottom: 0; width: 32px; } .lkc-card { padding-right: 32px; }';
+				} else {
+					$css .= '.lkc-card { padding-left: 24px; }';
+				}
+				if ($prop['special-format'] === 'accent2') {
+					$css .= '.lkc-external-wrap::before, .lkc-internal-wrap::before { width: 8px; border-radius: 4px; } .lkc-card { padding-left: 16px; }';
+				}
 				$file_text	= str_replace('/*OPTION*/', $css, $file_text );
 				break;
 			case 'cmp': // プリセット: コンパクト
@@ -343,7 +435,7 @@
 				$file_text	=	str_replace('/*OPTION*/',				'.linkcard p { display: none; }', $file_text );
 				foreach		(array('ex', 'in' )	as	$t ) {
 					$T		=	strtoupper($t );
-					$file_text		=	str_replace('/*'.$T.'-HEADING*/',		'display: inline-flex /*IMPORTANT*/; align-items: center; padding: 0 16px /*IMPORTANT*/; position: absolute; top: -15px; left: 20px; padding: 0 10px; height: 20px; '.txt_color('background-color: ', $prop['in-border-color'] ).';', $file_text );
+					$file_text		=	str_replace('/*'.$T.'-HEADING*/',		'display: inline-flex /*IMPORTANT*/; align-items: center; padding: 0 16px /*IMPORTANT*/; position: absolute; top: -15px; left: 20px; padding: 0 10px; height: 20px; '.pz_linkcard_txt_color('background-color: ', $prop['in-border-color'] ).';', $file_text );
 					$value_border	=	'border: solid '.($prop[$t.'-border-color'] ?? '').' 4px;';
 					$file_text		=	str_replace('/*'.$T.'-BORDER*/',			$value_border, $file_text );
 					$file_text		=	str_replace('/*'.$T.'-HEADING-BASE-BORDER*/',	$value_border, $file_text );
@@ -372,12 +464,12 @@
 				$css	=	'.lkc-external-wrap         , .lkc-internal-wrap { transition: all 0.7s ease-in-out; border-width: 2px; }';
 				$css	.=	'.lkc-external-wrap::before , .lkc-internal-wrap::before { content: ""; display: block; position: absolute; border: 2px solid #888888; box-sizing: border-box; width: 24px; height: 24px; transition: all 0.7s ease-in-out; top: -6px; left: -6px; border-width: 2px 0 0 2px; }';
 				$css	.=	'.lkc-external-wrap::after  , .lkc-internal-wrap::after  { content: ""; display: block; position: absolute; border: 2px solid #888888; box-sizing: border-box; width: 24px; height: 24px; transition: all 0.7s ease-in-out; bottom: -6px; right: -6px; border-width: 0 2px 2px 0; }';
-				$css	.=	'.lkc-external-wrap:hover         { '.txt_color('border-color: ', $prop['ex-bg-color'] ).' }';
-				$css	.=	'.lkc-internal-wrap:hover         { '.txt_color('border-color: ', $prop['in-bg-color'] ).' }';
-				$css	.=	'.lkc-external-wrap:hover::before { width: calc(100% + 12px); height: calc(100% + 12px); '.txt_color('border-color: ', $prop['ex-bg-color'] ).' }';
-				$css	.=	'.lkc-internal-wrap:hover::before { width: calc(100% + 12px); height: calc(100% + 12px); '.txt_color('border-color: ', $prop['in-bg-color'] ).' }';
-				$css	.=	'.lkc-external-wrap:hover::after  { width: calc(100% + 12px); height: calc(100% + 12px); '.txt_color('border-color: ', $prop['ex-bg-color'] ).' }';
-				$css	.=	'.lkc-internal-wrap:hover::after  { width: calc(100% + 12px); height: calc(100% + 12px); '.txt_color('border-color: ', $prop['in-bg-color'] ).' }';
+				$css	.=	'.lkc-external-wrap:hover         { '.pz_linkcard_txt_color('border-color: ', $prop['ex-bg-color'] ).' }';
+				$css	.=	'.lkc-internal-wrap:hover         { '.pz_linkcard_txt_color('border-color: ', $prop['in-bg-color'] ).' }';
+				$css	.=	'.lkc-external-wrap:hover::before { width: calc(100% + 12px); height: calc(100% + 12px); '.pz_linkcard_txt_color('border-color: ', $prop['ex-bg-color'] ).' }';
+				$css	.=	'.lkc-internal-wrap:hover::before { width: calc(100% + 12px); height: calc(100% + 12px); '.pz_linkcard_txt_color('border-color: ', $prop['in-bg-color'] ).' }';
+				$css	.=	'.lkc-external-wrap:hover::after  { width: calc(100% + 12px); height: calc(100% + 12px); '.pz_linkcard_txt_color('border-color: ', $prop['ex-bg-color'] ).' }';
+				$css	.=	'.lkc-internal-wrap:hover::after  { width: calc(100% + 12px); height: calc(100% + 12px); '.pz_linkcard_txt_color('border-color: ', $prop['in-bg-color'] ).' }';
 				$file_text	=	str_replace('/*OPTION*/',			$css, $file_text );
 				break;
 			case 'ref': // プリセット: 反射
@@ -385,8 +477,8 @@
 				$css	.=	'.lkc-card { position: relative; overflow: hidden; }';
 				$css	.=	'.lkc-external-wrap:hover .lkc-card::before, .lkc-internal-wrap:hover .lkc-card::before { margin-left: 300%; }';
 				$css	.=	'.lkc-external-wrap .lkc-card::before, .lkc-internal-wrap .lkc-card::before { content: ""; display: block; width: 500px; height: 120px; position: absolute; top: -10px; left: -500px; transform: rotate(-45deg); transition: all .3s ease-in-out; }';
-				$css	.=	'.lkc-external-wrap .lkc-card::before { '.txt_color('background-color: ',  $prop['ex-border-color'] ).' }';
-				$css	.=	'.lkc-internal-wrap .lkc-card::before { '.txt_color('background-color: ',  $prop['in-border-color'] ).' }';
+				$css	.=	'.lkc-external-wrap .lkc-card::before { '.pz_linkcard_txt_color('background-color: ',  $prop['ex-border-color'] ).' }';
+				$css	.=	'.lkc-internal-wrap .lkc-card::before { '.pz_linkcard_txt_color('background-color: ',  $prop['in-border-color'] ).' }';
 				$file_text	=	str_replace('/*OPTION*/', $css, $file_text );
 				break;
 			case 'wxp': // Windows XP
@@ -496,25 +588,25 @@
 				$file_text = str_replace('/*OPTION*/', $css, $file_text );
 				break;
 			case 'ct1': // プリセット: セロファンテープ中央
-				$file_text	=	str_replace('/*WRAP-BEFORE*/',		'content: ""; display: block; position: absolute; left:   40%; top: -16px; width: 95px; height: 25px; z-index: 2; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(3deg); -moz-transform: rotate(3deg); -o-transform: rotate(3deg);', $file_text );
+				$file_text	=	str_replace('/*WRAP-BEFORE*/',		'content: ""; display: block; position: absolute; left:   40%; top: -16px; width: 95px; height: 25px; z-index: 2; pointer-events: none; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(3deg); -moz-transform: rotate(3deg); -o-transform: rotate(3deg);', $file_text );
 				$file_text	=	str_replace('/*SHADOW*/',			'box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);', $file_text );
 				break;
 			case 'ct2': // プリセット: セロファンテープ左右
 				$file_text	=	str_replace('/*MARGIN-LEFT*/',		'padding-left: 40px;', $file_text );
 				$file_text	=	str_replace('/*MARGIN-RIGHT*/',		'padding-right: 25px;', $file_text );
-				$file_text	=	str_replace('/*WRAP-BEFORE*/',		'content: ""; display: block; position: absolute; left:  -40px; top: -4px; width: 75px; height: 25px; z-index: 2; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(-45deg); -moz-transform: rotate(-45deg); -o-transform: rotate(-45deg);', $file_text );
-				$file_text	=	str_replace('/*WRAP-AFTER*/',		'content: ""; display: block; position: absolute; right: -20px; top: -2px; width: 75px; height: 25px; z-index: 2; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(16deg); -moz-transform: rotate(16deg); -o-transform: rotate(16deg); transform: rotate(16deg);', $file_text );
+				$file_text	=	str_replace('/*WRAP-BEFORE*/',		'content: ""; display: block; position: absolute; left:  -40px; top: -4px; width: 75px; height: 25px; z-index: 2; pointer-events: none; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(-45deg); -moz-transform: rotate(-45deg); -o-transform: rotate(-45deg);', $file_text );
+				$file_text	=	str_replace('/*WRAP-AFTER*/',		'content: ""; display: block; position: absolute; right: -20px; top: -2px; width: 75px; height: 25px; z-index: 2; pointer-events: none; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(16deg); -moz-transform: rotate(16deg); -o-transform: rotate(16deg); transform: rotate(16deg);', $file_text );
 				$file_text	=	str_replace('/*SHADOW*/',			'box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);', $file_text );
 				break;
 			case 'ct3': // プリセット: セロファンテープ上部
 				$file_text	=	str_replace('/*MARGIN-LEFT*/',		'padding-left: 32px;', $file_text );
 				$file_text	=	str_replace('/*MARGIN-RIGHT*/',		'padding-right: 32px;', $file_text );
-				$file_text	=	str_replace('/*WRAP-BEFORE*/', 		'content: ""; display: block; position: absolute; left:   -5%; top: -12px; width: 110%; height: 25px; z-index: 2; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(-3deg); -moz-transform: rotate(-3deg); -o-transform: rotate(-3deg);', $file_text );
+				$file_text	=	str_replace('/*WRAP-BEFORE*/', 		'content: ""; display: block; position: absolute; left:   -5%; top: -12px; width: 110%; height: 25px; z-index: 2; pointer-events: none; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(-3deg); -moz-transform: rotate(-3deg); -o-transform: rotate(-3deg);', $file_text );
 				$file_text	=	str_replace('/*SHADOW*/',			'box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);', $file_text );
 				break;
 			case 'ct4': // プリセット: セロファンテープ左上
 				$file_text	=	str_replace('/*MARGIN-LEFT*/',		'padding-left: 24px;', $file_text );
-				$file_text	=	str_replace('/*WRAP-BEFORE*/',		'content: ""; display: block; position: absolute; left:  -24px; top: 0px; width: 200px; height: 25px; z-index: 2; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(-8deg); -moz-transform: rotate(-8deg); -o-transform: rotate(-8deg);', $file_text );
+				$file_text	=	str_replace('/*WRAP-BEFORE*/',		'content: ""; display: block; position: absolute; left:  -24px; top: 0px; width: 200px; height: 25px; z-index: 2; pointer-events: none; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(-8deg); -moz-transform: rotate(-8deg); -o-transform: rotate(-8deg);', $file_text );
 				$file_text	=	str_replace('/*SHADOW*/',			'box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.2);', $file_text );
 				break;
 			case 'ppc': // プリセット: 紙めくれ
@@ -524,7 +616,7 @@
 				break;
 			case 'tac': // プリセット: テープと紙めくれ
 				$file_text	=	str_replace('/*MARGIN-LEFT*/',		'padding-left: 24px;', $file_text );
-				$file_text	=	str_replace('/*WRAP-BEFORE*/',		'content: ""; display: block; position: absolute; left:  -24px; top: 0px; width: 200px; height: 25px; z-index: 2; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(-8deg); -moz-transform: rotate(-8deg); -o-transform: rotate(-8deg);', $file_text );
+				$file_text	=	str_replace('/*WRAP-BEFORE*/',		'content: ""; display: block; position: absolute; left:  -24px; top: 0px; width: 200px; height: 25px; z-index: 2; pointer-events: none; background-color: rgba(243,245,228,0.5); border: 2px solid rgba(255,255,255,0.5); -webkit-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -moz-box-shadow: 1px 1px 4px rgba(200,200,180,0.8); box-shadow: 1px 1px 4px rgba(200,200,180,0.8); -webkit-transform: rotate(-8deg); -moz-transform: rotate(-8deg); -o-transform: rotate(-8deg);', $file_text );
 				$file_text	=	str_replace('/*WRAP-AFTER*/',		'z-index: -1; content:""; height: 10px; width: 60%; position: absolute; right: 16px; bottom: 14px; left: auto; transform: skew(5deg) rotate(3deg); -webkit-transform: skew(5deg) rotate(3deg); -moz-transform: skew(5deg) rotate(3deg); box-shadow: 0 16px 16px rgba(0,0,0,1); -webkit-box-shadow: 0 16px 16px rgba(0,0,0,1); -moz-box-shadow: 0 16px 12px rgba(0,0,0,1);', $file_text );
 				$file_text	=	str_replace('/*SHADOW*/',			'box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.8);', $file_text );
 				$file_text	=	str_replace('/*OPTION*/',			'.linkcard { position: relative; z-index: 0; }', $file_text );
@@ -1121,6 +1213,10 @@
 					$file_text = str_replace('/*'.$T.'-HEADING-BORDER*/', 'border-color: transparent /*IMPORTANT*/;', $file_text);
 				}
 				$replace_part_style($t.'-more',		$T.'-MORE' );
+				if (!in_array($prop['special-format'] ?? '', array('cmp', 'sqr'), true)) {
+					$file_text = str_replace('/*'.$T.'-THUMBNAIL-BORDER*/', '', $file_text);
+					$file_text .= '.lkc-'.$t.'ternal-wrap .lkc-thumbnail { /*'.$T.'-THUMBNAIL-BORDER*/ } .lkc-'.$t.'ternal-wrap .lkc-thumbnail-img { border: none !important; }';
+				}
 				$replace_part_style($t.'-thumbnail',	$T.'-THUMBNAIL' );
 				if (($prop['special-format'] ?? '') !== 'cmp') {
 					$thumbnail_radius = intval($prop[$t.'-thumbnail-border-radius'] ?? 0);
@@ -1132,6 +1228,22 @@
 				}
 			}
 
+			if (!in_array($prop['special-format'] ?? '', array('cmp', 'sqr'), true)) {
+				$crop_width = ($prop['thumbnail-position'] ?? '') === '3' ? '100%' : max(0, intval($prop['thumbnail-width'])).'px';
+				$crop_height = max(0, intval($prop['thumbnail-height'])).'px';
+				$file_text .= '.lkc-external-wrap .lkc-thumbnail, .lkc-internal-wrap .lkc-thumbnail { width: '.$crop_width.' !important; height: '.$crop_height.' !important; max-width: 100%; overflow: hidden !important; box-sizing: border-box; } .lkc-external-wrap .lkc-thumbnail-img, .lkc-internal-wrap .lkc-thumbnail-img { display: block; width: 100% !important; height: 100% !important; box-sizing: border-box; object-fit: cover; }';
+			}
+			$file_text .= '.lkc-external-wrap > a[data-pz-full-card-link], .lkc-internal-wrap > a[data-pz-full-card-link] { display: flow-root; }';
+			$font_family = self::FONT_FAMILIES[$prop['font-family'] ?? ''] ?? '';
+			if (in_array($prop['font-family'] ?? '', array('', 'other'), true)) {
+				$font_name = trim((string) ($prop['font-family-custom'] ?? ''));
+				$font_name = preg_replace_callback('/[^a-zA-Z0-9 _.\x80-\xFF-]/', static function($match) { return '\\'.dechex(ord($match[0])).' '; }, $font_name);
+				$font_family = $font_name !== '' ? '"'.$font_name.'"' : '';
+			}
+
+			if ($font_family !== '') {
+				$file_text .= '.lkc-external-wrap, .lkc-internal-wrap, .lkc-external-wrap *, .lkc-internal-wrap * { font-family: '.$font_family.' !important; }';
+			}
 			$file_text .= "\n.linkcard, .lkc-content { display: flex; flex-direction: column; } .lkc-content-layout { display: flow-root; flex: 0 0 auto; min-width: 0; }";
 			// 追加CSS
 			if (isset($prop['css-add'] ) ) {
@@ -1176,6 +1288,6 @@
 		}
 	}
 
-function txt_color($prop,       $attr ) {
+function pz_linkcard_txt_color($prop,       $attr ) {
 	return	($attr ? $prop.$attr.';' : '' );
 }

@@ -1,7 +1,7 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-final class pz_LinkCard_Search_Query_Parser {
+final class Pz_LinkCard_Search_Query_Parser {
 
 	private	$wpdb;
 	private $search_now;

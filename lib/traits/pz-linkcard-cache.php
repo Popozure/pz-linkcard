@@ -71,7 +71,6 @@ trait Pz_LinkCard_Cache {
 			}
 		}
 		$conditions = array();
-		$search_values = array();
 		foreach (array_unique($search_urls) as $search_url) {
 			$decoded_url = rawurldecode($search_url);
 			$search_urls[] = $decoded_url;
@@ -79,26 +78,24 @@ trait Pz_LinkCard_Cache {
 		}
 		foreach (array_unique($search_urls) as $search_url) {
 			if (!is_string($search_url) || $search_url === '') continue;
-			$conditions[] = 'post_content LIKE %s';
-			$search_values[] = '%'.$wpdb->esc_like($search_url).'%';
+			$conditions[] = $wpdb->prepare('post_content LIKE %s', '%'.$wpdb->esc_like($search_url).'%');
 		}
 		$codes = array_values(array_filter(array_unique(array(
 			$this->options['code1'] ?? '', $this->options['code2'] ?? '', $this->options['code3'] ?? '',
 			'pz-linkcard-auto-replace',
 		))));
 		foreach ($codes as $code) {
-			$conditions[] = 'post_content LIKE %s';
-			$search_values[] = '%'.$wpdb->esc_like('['.$code).'%';
+			$conditions[] = $wpdb->prepare('post_content LIKE %s', '%'.$wpdb->esc_like('['.$code).'%');
 		}
 		$target = $this->pz_EncodeURL($url, true);
 		$post_ids = array();
 		$before_id = PHP_INT_MAX;
 		do {
-			// Conditions contain only repeated LIKE placeholders; patterns are esc_like()d and passed as values.
+			// Each LIKE condition is prepared separately; only the table and cursor remain as placeholders.
 			$posts = $wpdb->get_results($wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 				"SELECT ID, post_content FROM %i WHERE post_type = 'post' AND post_status = 'publish' AND (".implode(' OR ', $conditions).") AND ID < %d ORDER BY ID DESC LIMIT 100",
-				array_merge(array($wpdb->posts), $search_values, array($before_id))
+				$wpdb->posts, $before_id
 			));
 			if ($wpdb->last_error) return null;
 			foreach ($posts as $post) {
@@ -447,7 +444,7 @@ trait Pz_LinkCard_Cache {
 					// DB挿入失敗の場合、諦める
 					if	($result === false ) {
 						$error	=	$wpdb->last_error
-							? sprintf(__('Database error: %s', 'pz-linkcard' ), $wpdb->last_error )
+							? sprintf(/* translators: Database error message. */ __('Database error: %s', 'pz-linkcard' ), $wpdb->last_error )
 							: __('The cache record could not be saved.', 'pz-linkcard' );
 						return	null;
 					}
@@ -458,7 +455,7 @@ trait Pz_LinkCard_Cache {
 		$saved	=	$this->pz_GetCache($data, $read_error );
 		if	(empty($saved['url'] ) ) {
 			$error	=	$read_error
-				? sprintf(__('Database error: %s', 'pz-linkcard' ), $read_error )
+				? sprintf(/* translators: Database error message. */ __('Database error: %s', 'pz-linkcard' ), $read_error )
 				: __('The saved cache record could not be retrieved.', 'pz-linkcard' );
 		}
 		return	$saved;

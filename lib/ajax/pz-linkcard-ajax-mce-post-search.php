@@ -20,10 +20,14 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 	}
 
 	global	$wpdb;
-	$type_placeholders	=	implode(', ', array_fill(0, count($post_types ), '%s' ) );
+	$post_type_sql	=	array();
+	foreach ($post_types as $post_type) {
+		$post_type_sql[] = $wpdb->prepare('%s', $post_type);
+	}
+	$post_type_sql = implode(', ', $post_type_sql);
 
-	$query_args	=	array_merge($post_types, array('%'.$wpdb->esc_like($keyword ).'%' ) );
-	$post_ids	=	$wpdb->get_col($wpdb->prepare("SELECT ID FROM %i WHERE post_status = 'publish' AND post_type IN ({$type_placeholders}) AND post_title LIKE %s ORDER BY post_date DESC LIMIT 50", array_merge(array($wpdb->posts), $query_args) ) );
+	// Each IN-list value is prepared separately; the outer query handles its own placeholders.
+	$post_ids	=	$wpdb->get_col($wpdb->prepare("SELECT ID FROM %i WHERE post_status = 'publish' AND post_type IN ({$post_type_sql}) AND post_title LIKE %s ORDER BY post_date DESC LIMIT 50", $wpdb->posts, '%'.$wpdb->esc_like($keyword ).'%' ) );
 	$results	=	array();
 	foreach	($post_ids as $post_id ) {
 		$results[]	=	array(

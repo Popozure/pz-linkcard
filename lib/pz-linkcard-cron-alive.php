@@ -47,16 +47,16 @@
 					array('%d' ),
 					array('%d' )
 				);
-				$message	=	sprintf(__('[SKIP] URL=%s', 'pz-linkcard' ), $data->url ).PHP_EOL;
-				$message	.=	sprintf(__('&ensp;&ensp;&ensp;&ensp;The scheduled check time (%s) has passed.', 'pz-linkcard' ), gmdate('Y-m-d H:i', intval($data->alive_nexttime ) ) ).PHP_EOL;
-				$message	.=	sprintf(__('&ensp;&ensp;&ensp;&ensp;Skipping this URL because its domain is the same as the previous one. The next check is scheduled for %s.', 'pz-linkcard' ), gmdate('Y-m-d H:i', $next_check ) );
+				$message	=	sprintf(/* translators: URL being checked; when numbered, the first value is the processing sequence number. */ __('[SKIP] URL=%s', 'pz-linkcard' ), $data->url ).PHP_EOL;
+				$message	.=	sprintf(/* translators: Scheduled date and time. */ __('&ensp;&ensp;&ensp;&ensp;The scheduled check time (%s) has passed.', 'pz-linkcard' ), gmdate('Y-m-d H:i', intval($data->alive_nexttime ) ) ).PHP_EOL;
+				$message	.=	sprintf(/* translators: Scheduled date and time. */ __('&ensp;&ensp;&ensp;&ensp;Skipping this URL because its domain is the same as the previous one. The next check is scheduled for %s.', 'pz-linkcard' ), gmdate('Y-m-d H:i', $next_check ) );
 				$log		.=	$message.PHP_EOL;
 				continue;
 			}
 			try {
 				$proc_count++;
-				$message	=	sprintf(__('[%1$d] URL=%2$s', 'pz-linkcard' ), $proc_count, $data->url ).PHP_EOL;
-				$message	.=	sprintf(__('&ensp;&ensp;&ensp;&ensp;The scheduled check time (%s) has passed.', 'pz-linkcard' ), gmdate('Y-m-d H:i', intval($data->alive_nexttime ) ) );
+				$message	=	sprintf(/* translators: URL being checked; when numbered, the first value is the processing sequence number. */ __('[%1$d] URL=%2$s', 'pz-linkcard' ), $proc_count, $data->url ).PHP_EOL;
+				$message	.=	sprintf(/* translators: Scheduled date and time. */ __('&ensp;&ensp;&ensp;&ensp;The scheduled check time (%s) has passed.', 'pz-linkcard' ), gmdate('Y-m-d H:i', intval($data->alive_nexttime ) ) );
 				$log		.=	$message.PHP_EOL;
 
 				// リンク先を取得
@@ -78,7 +78,7 @@
 					$result		=	$this->pz_SetCache($before );
 
 					// 実行ログ
-					$message	=	sprintf(__('&ensp;&ensp;&ensp;&ensp;HTTP status code %1$d was returned. The next check is scheduled for %2$s.', 'pz-linkcard' ), intval($result['alive_result'] ), gmdate('Y-m-d H:i', intval($result['alive_nexttime'] ) ) );
+					$message	=	sprintf(/* translators: 1: HTTP status code, 2: next scheduled check date and time. */ __('&ensp;&ensp;&ensp;&ensp;HTTP status code %1$d was returned. The next check is scheduled for %2$s.', 'pz-linkcard' ), intval($result['alive_result'] ), gmdate('Y-m-d H:i', intval($result['alive_nexttime'] ) ) );
 					$log		.=	$message.PHP_EOL;
 				}
 

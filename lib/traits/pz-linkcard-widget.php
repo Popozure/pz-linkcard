@@ -176,7 +176,7 @@ trait Pz_LinkCard_Widget {
 				$click_settings_url	= add_query_arg(array('tab' => 'pz-check', 'return_url' => $settings_return_url ), $this->settings_url ).'#pz-click-log-settings';
 				$click_settings_link	= '<a href="'.esc_url($click_settings_url ).'">'.esc_html__('Click detail recording', 'pz-linkcard' ).'</a>';
 			?>
-				<p class="pz-dashboard-widget-notice"><?php echo wp_kses_post(sprintf(__('Enable %s to display recent clicks.', 'pz-linkcard' ), $click_settings_link ) ); ?></p>
+				<p class="pz-dashboard-widget-notice"><?php echo wp_kses_post(sprintf(/* translators: Link to the click logging settings. */ __('Enable %s to display recent clicks.', 'pz-linkcard' ), $click_settings_link ) ); ?></p>
 			<?php } elseif	($recent_clicks ) { ?>
 				<ul>
 					<?php foreach	($recent_clicks as $click ) {

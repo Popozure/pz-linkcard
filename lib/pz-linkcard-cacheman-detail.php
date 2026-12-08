@@ -92,7 +92,7 @@
 		echo	'<script>document.documentElement.classList.add("pz-cacheman-restoring");</script>';
 	}
 	echo	'<div id="pz-overlay-proc" style="display: none;"><div class="pz-loader"></div></div>';
-	echo	'<div class="pz-dashboard'.$page_class.' wrap">';
+	echo	'<div class="pz-dashboard'.esc_attr($page_class).' wrap">';
 	echo	$html_style;
 	$infobar_allowed_html	=	wp_kses_allowed_html('post' );
 	$infobar_allowed_html['a']['referrerpolicy']	=	true;

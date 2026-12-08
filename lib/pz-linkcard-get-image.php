@@ -16,6 +16,9 @@
 	$is_internal	=	$url_info['is_internal'] ?? false;
 
 	if	($is_internal ) {
+		if (is_ssl() && strtolower((string) wp_parse_url($thumbnail_url, PHP_URL_HOST)) === strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))) {
+			$thumbnail_url = set_url_scheme($thumbnail_url, 'https');
+		}
 		return	$thumbnail_url;
 	}
 

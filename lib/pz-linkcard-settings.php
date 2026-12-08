@@ -273,7 +273,7 @@
 		$checked_prop		=	self::pz_RemoveThisLinkFallback($prop );
 		foreach	($default_definitions as $key => $value ) {
 			if	(!array_key_exists($key, $checked_prop ) ) {
-				$html_notice	.=	'<div class="notice notice-error is-dismissible">'.sprintf(__('The settings data is missing "%s".<br>This may be a plugin issue. Please contact the developer. (%s)', 'pz-linkcard' ), $key, '<a href="https://x.com/'. self::AUTHOR_TWITTER .'" target="_blank" rel="external noopener noreferrer" referrerpolicy="no-referrer">@'.self::AUTHOR_TWITTER.'</a>' ).'</div>';
+				$html_notice	.=	'<div class="notice notice-error is-dismissible">'.sprintf(/* translators: 1: missing option key, 2: developer contact link. */ __('The settings data is missing "%1$s".<br>This may be a plugin issue. Please contact the developer. (%2$s)', 'pz-linkcard' ), esc_html($key), '<a href="https://x.com/'. self::AUTHOR_TWITTER .'" target="_blank" rel="external noopener noreferrer" referrerpolicy="no-referrer">@'.self::AUTHOR_TWITTER.'</a>' ).'</div>';
 			}
 		}
 		// foreach	($checked_prop as $key => $value ) {
@@ -281,7 +281,7 @@
 		// 		continue;
 		// 	}
 		// 	if	(!array_key_exists($key, $default_definitions ) ) {
-		// 		$html_notice	.=	'<div class="notice notice-error is-dismissible">'.sprintf(__('Undefined key "%1$s" in DEFAULTS.<br>It may be a glitch. Please inform the developer. (%2$s)', 'pz-linkcard' ), $key, '<a href="https://x.com/'. self::AUTHOR_TWITTER .'" target="_blank">'.self::AUTHOR_TWITTER.'</a>' ).'</div>';
+		// 		$html_notice	.=	'<div class="notice notice-error is-dismissible">'.sprintf(__('Undefined key "%1$s" in DEFAULTS.<br>It may be a glitch. Please inform the developer. (%2$s)', 'pz-linkcard' ), esc_html($key), '<a href="https://x.com/'. self::AUTHOR_TWITTER .'" target="_blank">'.self::AUTHOR_TWITTER.'</a>' ).'</div>';
 		// 	}
 		// }
 	}
@@ -398,7 +398,7 @@
 		case	'delete-expired-click-logs':
 			$deleted	= $this->pz_DeleteExpiredClickLogs();
 			$deleted_count	= intval($deleted['expired'] ) + intval($deleted['orphaned'] );
-			$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(esc_html__('Deleted %s detailed click logs.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
+			$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(/* translators: Formatted count of the items or units named in this message. */ esc_html__('Deleted %s detailed click logs.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
 			$flg_style	= false;
 			break;
 
@@ -407,7 +407,7 @@
 			if	($deleted_count === false ) {
 				$html_notice	.= '<div class="notice notice-error is-dismissible"><p><strong>'.esc_html__('Failed to delete detailed click logs.', 'pz-linkcard' ).'</strong></p></div>';
 			} else {
-				$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(esc_html__('Deleted %s detailed click logs.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
+				$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(/* translators: Formatted count of the items or units named in this message. */ esc_html__('Deleted %s detailed click logs.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
 			}
 			$flg_style	= false;
 			break;
@@ -422,7 +422,7 @@
 			if	(false === $deleted_count ) {
 				$html_notice	.= '<div class="notice notice-error is-dismissible"><p><strong>'.esc_html__('Failed to delete all LinkCard data.', 'pz-linkcard' ).'</strong></p></div>';
 			} else {
-				$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(esc_html__('Deleted %s LinkCard records.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
+				$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(/* translators: Formatted count of the items or units named in this message. */ esc_html__('Deleted %s LinkCard records.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
 			}
 			$flg_style	= false;
 			break;
@@ -433,7 +433,7 @@
 			if	(false === $deleted_count ) {
 				$html_notice .= '<div class="notice notice-error is-dismissible"><p><strong>'.esc_html__('Failed to delete invalid click records.', 'pz-linkcard' ).'</strong></p></div>';
 			} else {
-				$html_notice .= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(esc_html__('Deleted %s invalid click records.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
+				$html_notice .= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(/* translators: Formatted count of the items or units named in this message. */ esc_html__('Deleted %s invalid click records.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
 			}
 			$flg_style = false;
 			break;
@@ -448,7 +448,7 @@
 			if	(false === $deleted_count ) {
 				$html_notice	.= '<div class="notice notice-error is-dismissible"><p><strong>'.esc_html__('Failed to delete all click data.', 'pz-linkcard' ).'</strong></p></div>';
 			} else {
-				$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(esc_html__('Deleted %s click records.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
+				$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(/* translators: Formatted count of the items or units named in this message. */ esc_html__('Deleted %s click records.', 'pz-linkcard' ), esc_html(number_format_i18n($deleted_count ) ) ).'</strong></p></div>';
 			}
 			$flg_style	= false;
 			break;
@@ -462,9 +462,9 @@
 			if	(!$delete_result['valid'] ) {
 				$html_notice	.= '<div class="notice notice-error is-dismissible"><p><strong>'.esc_html__('The image cache directory is not configured or does not exist.', 'pz-linkcard' ).'</strong></p></div>';
 			} elseif ($delete_result['failed'] > 0 ) {
-				$html_notice	.= '<div class="notice notice-error is-dismissible"><p><strong>'.sprintf(esc_html__('Deleted %1$s image cache files. Failed to delete %2$s files.', 'pz-linkcard' ), esc_html(number_format_i18n($delete_result['deleted'] ) ), esc_html(number_format_i18n($delete_result['failed'] ) ) ).'</strong></p></div>';
+				$html_notice	.= '<div class="notice notice-error is-dismissible"><p><strong>'.sprintf(/* translators: Formatted count of the items or units named in this message. */ esc_html__('Deleted %1$s image cache files. Failed to delete %2$s files.', 'pz-linkcard' ), esc_html(number_format_i18n($delete_result['deleted'] ) ), esc_html(number_format_i18n($delete_result['failed'] ) ) ).'</strong></p></div>';
 			} else {
-				$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(esc_html__('Deleted %s image cache files.', 'pz-linkcard' ), esc_html(number_format_i18n($delete_result['deleted'] ) ) ).'</strong></p></div>';
+				$html_notice	.= '<div class="notice notice-success is-dismissible"><p><strong>'.sprintf(/* translators: Formatted count of the items or units named in this message. */ esc_html__('Deleted %s image cache files.', 'pz-linkcard' ), esc_html(number_format_i18n($delete_result['deleted'] ) ) ).'</strong></p></div>';
 			}
 			$flg_style	= false;
 			break;
@@ -586,10 +586,11 @@
 			$preview_css	=	file_get_contents($preview_css_file );
 		}
 		$preview_mode	=	$this->options['preview-mode'] ?? 'icon';
-		$preview_class	=	'';
+		$preview_two_cards	=	!empty($this->options['preview-two-cards'] );
+		$preview_class	=	$preview_two_cards ? ' pz-settings-preview-two-cards' : '';
 		$preview_style	=	'';
 		if	(in_array($preview_mode, array('window', 'right', 'left', 'docked' ), true ) ) {
-			$preview_class	=	' pz-settings-preview-ready';
+			$preview_class	.=	' pz-settings-preview-ready';
 			if ($preview_mode === 'left') {
                 $preview_class .= ' pz-settings-preview-docked pz-settings-preview-docked-left';
                 $left_width = max(180, absint($this->options['preview-left-docked-width'] ?? 240));
@@ -617,6 +618,20 @@
 			}
 		}
 
+		$preview_cards = array();
+		$preview_items = '';
+		foreach (array('ex', 'in') as $preview_prefix) {
+			for ($preview_index = 1; $preview_index <= 2; $preview_index++) {
+				$preview_slot = count($preview_cards);
+				$preview_card = $this->pz_GetSettingsPreviewCard($preview_prefix, $preview_index);
+				$preview_cards[] = $preview_card;
+				if ($preview_index === 2 && !$preview_two_cards) {
+					continue;
+				}
+				$preview_items .= '<div class="pz-settings-preview-item'.($preview_index === 2 ? ' pz-settings-preview-extra' : '').'" data-pz-preview-slot="'.$preview_slot.'">'.$preview_card.'</div>';
+			}
+		}
+
 		$html_preview	=	'<style id="pz-linkcard-preview-css" type="text/css">'.$preview_css.'</style>'.
 							'<section class="pz-settings-preview-window'.$preview_class.'"'.($preview_style ? ' style="'.esc_attr($preview_style ).'"' : '' ).' role="dialog" aria-labelledby="pz-settings-preview-title">'.
 							'<div class="pz-settings-preview-handle" data-pz-preview-handle>'.
@@ -640,13 +655,8 @@
 							'<button type="button" class="pz-settings-preview-background pz-settings-preview-background-diagonal" data-pz-preview-background="diagonal" aria-label="'.esc_attr__('Diagonal pattern background', 'pz-linkcard' ).'" title="'.esc_attr__('Diagonal pattern background', 'pz-linkcard' ).'"></button>'.
 							'<button type="button" class="pz-settings-preview-background pz-settings-preview-background-crosshatch" data-pz-preview-background="crosshatch" aria-label="'.esc_attr__('Crosshatch pattern background', 'pz-linkcard' ).'" title="'.esc_attr__('Crosshatch pattern background', 'pz-linkcard' ).'"></button>'.
 							'</div>'.
-							'<div class="pz-settings-preview-list">'.
-							'<div class="pz-settings-preview-item">'.$this->pz_GetSettingsPreviewCard('ex', 1).'</div>'.
-							'<div class="pz-settings-preview-item pz-settings-preview-extra">'.$this->pz_GetSettingsPreviewCard('ex', 2).'</div>'.
-							'<div class="pz-settings-preview-item">'.$this->pz_GetSettingsPreviewCard('in', 1).'</div>'.
-							'<div class="pz-settings-preview-item pz-settings-preview-extra">'.$this->pz_GetSettingsPreviewCard('in', 2).'</div>'.
-							'</div>'.
-							'<label class="pz-settings-preview-two-cards-control"><input type="checkbox" data-pz-preview-two-cards data-no-overlay="1" /> '.esc_html__('Show two cards for each type', 'pz-linkcard' ).'</label>'.
+							'<div class="pz-settings-preview-list" data-pz-preview-cards="'.esc_attr(wp_json_encode($preview_cards)).'">'.$preview_items.'</div>'.
+							'<label class="pz-settings-preview-two-cards-control"><input type="checkbox" data-pz-preview-two-cards data-no-overlay="1"'.checked($preview_two_cards, true, false).' /> '.esc_html__('Show two cards for each type', 'pz-linkcard' ).'</label>'.
 							'</div>'.
 							'</section>';
 	}
@@ -801,7 +811,7 @@
 				<span class="pz-screen-toggle-label-wide"><?php esc_html_e('Help', 'pz-linkcard' ); ?></span><span class="pz-screen-toggle-label-compact dashicons dashicons-editor-help" aria-hidden="true"></span><span class="dashicons dashicons-arrow-down" aria-hidden="true"></span>
 			</button>
 			<div id="pz-settings-help-panel" class="pz-page-help-panel" hidden>
-				<h3><?php esc_html_e('Keyboard Shortcuts', 'default'); ?></h3>
+				<h3><?php esc_html_e('Keyboard Shortcuts', 'pz-linkcard'); ?></h3>
 				<dl class="pz-man-shortcut-list">
 					<div><dt><kbd>F1</kbd></dt><dd><?php esc_html_e('Show Help', 'pz-linkcard' ); ?></dd></div>
 					<div><dt><kbd>F2</kbd></dt><dd><?php esc_html_e('Show Screen Options', 'pz-linkcard' ); ?></dd></div>
@@ -809,10 +819,10 @@
 					<div><dt><kbd>F4</kbd></dt><dd><?php esc_html_e('Switch between Card Manager and Settings', 'pz-linkcard' ); ?></dd></div>
 					<div><dt><kbd>F6</kbd></dt><dd><?php esc_html_e('Focus current tab', 'pz-linkcard' ); ?></dd></div>
 					<div><dt><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Alt</kbd>+<kbd>Q</kbd></dt><dd><?php esc_html_e('Search settings', 'pz-linkcard' ); ?></dd></div>
-					<div><dt><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Alt</kbd>+<kbd>S</kbd></dt><dd><?php esc_html_e('Save Changes', 'default'); ?></dd></div>
+					<div><dt><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Alt</kbd>+<kbd>S</kbd></dt><dd><?php esc_html_e('Save Changes', 'pz-linkcard'); ?></dd></div>
 					<div><dt><kbd>Ctrl</kbd>+<kbd>←</kbd> / <kbd>Ctrl</kbd>+<kbd>→</kbd></dt><dd><?php esc_html_e('Switch tabs', 'pz-linkcard' ); ?></dd></div>
 					<div><dt><kbd>Shift</kbd>+<kbd><?php esc_html_e('Wheel', 'pz-linkcard' ); ?></kbd> / <kbd><?php esc_html_e('Right click', 'pz-linkcard' ); ?></kbd>+<kbd><?php esc_html_e('Wheel', 'pz-linkcard' ); ?></kbd></dt><dd><?php esc_html_e('Increase or decrease values, or select the previous or next option', 'pz-linkcard' ); ?></dd></div>
-					<div><dt><kbd>Alt</kbd>+<kbd>V</kbd></dt><dd><?php esc_html_e('Cycle preview: window, bottom, right, left, hidden', 'pz-linkcard'); ?></dd></div>
+					<div><dt><kbd>Alt</kbd>+<kbd>V</kbd></dt><dd><?php esc_html_e('Cycle preview: hidden, window, left, bottom, right', 'pz-linkcard'); ?></dd></div>
 				</dl>
 			</div>
 		</div>
@@ -820,20 +830,20 @@
 		<div id="pz-tabbar-wrapper" class="pz-tabbar-wrapper">
 			<button type="button" class="pz-tab-scroll pz-tab-left" aria-label="<?php esc_attr_e('Scroll tabs left', 'pz-linkcard' ); ?>"><span class="dashicons dashicons-arrow-left-alt2"></span></button>
 			<div id="pz-tabbar" class="pz-tabs">
-			<a class="pz-tab pz-red<?php echo esc_attr($pz_tab_active('pz-error' )); ?>"			name="pz-error"			href="#pz-error"		<?php echo $show_error;			?>><?php esc_html_e('Error', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab pz-hide<?php echo esc_attr($pz_tab_active('pz-basic' )); ?>"			name="pz-basic"			href="#pz-basic"		<?php echo $show_basic;			?>><?php esc_html_e('Basic', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-position' )); ?>"				name="pz-position"		href="#pz-position"		<?php echo $show_position;		?>><?php esc_html_e('Position', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-display' )); ?>"				name="pz-display"		href="#pz-display"		<?php echo $show_display;		?>><?php esc_html_e('Display', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-letter' )); ?>"				name="pz-letter"		href="#pz-letter"		<?php echo $show_letter;		?>><?php esc_html_e('Letter', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-external' )); ?>"				name="pz-external"		href="#pz-external"		<?php echo $show_external;		?>><?php esc_html_e('External Link', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-internal' )); ?>"				name="pz-internal"		href="#pz-internal"		<?php echo $show_internal;		?>><?php esc_html_e('Internal Link', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-check' )); ?>"					name="pz-check"			href="#pz-check"		<?php echo $show_check;			?>><?php esc_html_e('Link Check', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-editor' )); ?>"				name="pz-editor"		href="#pz-editor"		<?php echo $show_editor;		?>><?php esc_html_e('Editor', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab pz-orange<?php echo esc_attr($pz_tab_active('pz-multisite' )); ?>"	name="pz-multisite"		href="#pz-multisite"	<?php echo $show_multisite;		?>><?php esc_html_e('Multisite', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-advanced' )); ?>"				name="pz-advanced"		href="#pz-advanced"		<?php echo $show_advanced;		?>><?php esc_html_e('Advanced', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-etc' )); ?>"					name="pz-etc"			href="#pz-etc"			<?php echo $show_etc;			?>><?php esc_html_e('etc.', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-initialize' )); ?>"			name="pz-initialize"	href="#pz-initialize"	<?php echo $show_initialize;	?>><?php esc_html_e('Initialize', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab pz-purple<?php echo esc_attr($pz_tab_active('pz-admin' )); ?>"		name="pz-admin"			href="#pz-admin"		<?php echo $show_admin;			?>><?php esc_html_e('Admin', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab pz-red<?php echo esc_attr($pz_tab_active('pz-error' )); ?>"			name="pz-error"			href="#pz-error"		<?php echo esc_attr($show_error);			?>><?php esc_html_e('Error', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab pz-hide<?php echo esc_attr($pz_tab_active('pz-basic' )); ?>"			name="pz-basic"			href="#pz-basic"		<?php echo esc_attr($show_basic);			?>><?php esc_html_e('Basic', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-position' )); ?>"				name="pz-position"		href="#pz-position"		<?php echo esc_attr($show_position);		?>><?php esc_html_e('Position', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-display' )); ?>"				name="pz-display"		href="#pz-display"		<?php echo esc_attr($show_display);		?>><?php esc_html_e('Display', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-letter' )); ?>"				name="pz-letter"		href="#pz-letter"		<?php echo esc_attr($show_letter);		?>><?php esc_html_e('Letter', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-external' )); ?>"				name="pz-external"		href="#pz-external"		<?php echo esc_attr($show_external);		?>><?php esc_html_e('External Link', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-internal' )); ?>"				name="pz-internal"		href="#pz-internal"		<?php echo esc_attr($show_internal);		?>><?php esc_html_e('Internal Link', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-check' )); ?>"					name="pz-check"			href="#pz-check"		<?php echo esc_attr($show_check);			?>><?php esc_html_e('Link Check', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-editor' )); ?>"				name="pz-editor"		href="#pz-editor"		<?php echo esc_attr($show_editor);		?>><?php esc_html_e('Editor', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab pz-orange<?php echo esc_attr($pz_tab_active('pz-multisite' )); ?>"	name="pz-multisite"		href="#pz-multisite"	<?php echo esc_attr($show_multisite);		?>><?php esc_html_e('Multisite', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-advanced' )); ?>"				name="pz-advanced"		href="#pz-advanced"		<?php echo esc_attr($show_advanced);		?>><?php esc_html_e('Advanced', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-etc' )); ?>"					name="pz-etc"			href="#pz-etc"			<?php echo esc_attr($show_etc);			?>><?php esc_html_e('etc.', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-initialize' )); ?>"			name="pz-initialize"	href="#pz-initialize"	<?php echo esc_attr($show_initialize);	?>><?php esc_html_e('Initialize', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab pz-purple<?php echo esc_attr($pz_tab_active('pz-admin' )); ?>"		name="pz-admin"			href="#pz-admin"		<?php echo esc_attr($show_admin);			?>><?php esc_html_e('Admin', 'pz-linkcard' ); ?></a>
 			</div>
 			<button type="button" class="pz-tab-scroll pz-tab-right" aria-label="<?php esc_attr_e('Scroll tabs right', 'pz-linkcard' ); ?>"><span class="dashicons dashicons-arrow-right-alt2"></span></button>
 		</div>
@@ -880,7 +890,7 @@
 <?php
 
 // 数値にする
-function	pz_TrimNum($val ) {
+function	pz_linkcard_TrimNum($val ) {
 	$val		=	mb_convert_kana($val, 'n' );
 	$val		=	strtolower($val );
 	$val		=	preg_replace('/[^0-9]/', '', $val );
@@ -891,7 +901,7 @@ function	pz_TrimNum($val ) {
 }
 
 // 数値にする
-function	pz_TrimNumPx($val, $unit_percent = false ) {
+function	pz_linkcard_TrimNumPx($val, $unit_percent = false ) {
 	$val		=	mb_convert_kana($val, 'n' );			// 半角にする
 	$val		=	strtolower($val );						// 小文字にする
 	$unit		=	'px';									// 単位 px
@@ -910,7 +920,7 @@ function	pz_TrimNumPx($val, $unit_percent = false ) {
 }
 
 // ディレクトリ配下のファイル数と使用サイズを一度の走査で取得
-function pz_GetDirStats($dir ) {
+function pz_linkcard_GetDirStats($dir ) {
 	$stats = array('count' => 0, 'size' => null );
 	$handle = is_dir($dir ) ? opendir($dir ) : false;
 	if (!$handle ) {
@@ -923,7 +933,7 @@ function pz_GetDirStats($dir ) {
 		}
 		$fullpath = $dir.'/'.$file;
 		if (is_dir($fullpath ) && !is_link($fullpath ) ) {
-			$child = pz_GetDirStats($fullpath );
+			$child = pz_linkcard_GetDirStats($fullpath );
 			$stats['count'] += $child['count'];
 			$stats['size'] += $child['size'] ?? 0;
 		} elseif (is_file($fullpath ) ) {
@@ -939,25 +949,25 @@ function pz_GetDirStats($dir ) {
 }
 
 // 既存の呼び出し元との互換性を維持
-function pz_GetDirSize($dir ) {
-	$stats = pz_GetDirStats($dir );
+function pz_linkcard_GetDirSize($dir ) {
+	$stats = pz_linkcard_GetDirStats($dir );
 	return $stats['size'];
 }
 
-function pz_GetDirFileCount($dir ) {
-	$stats = pz_GetDirStats($dir );
+function pz_linkcard_GetDirFileCount($dir ) {
+	$stats = pz_linkcard_GetDirStats($dir );
 	return $stats['count'];
 }
 
 // 数値をKB、MB、TBの単位に変換
-function	pz_GetSizeStringSi($val ) {
+function	pz_linkcard_GetSizeStringSi($val ) {
 	$label	=	array('B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB' );
 	for($i = 0; $val >= 1024 && $i < (count($label ) -1 ); $val /= 1024, $i++ );
 	return	(round($val, 2 ).' '.$label[$i] );
 }
 
 // 数値をKB、MB、TBの単位に変換
-function	pz_GetStringBytes($val ) {
+function	pz_linkcard_GetStringBytes($val ) {
 	if	($val	==	1 ) {
 		return	number_format($val ).' byte';
 	} else {
@@ -966,8 +976,8 @@ function	pz_GetStringBytes($val ) {
 }
 
 // 
-function		pz_Select($prop, $name, $items ) {
-	echo		'<select name="properties['.$name.']">';
+function		pz_linkcard_Select($prop, $name, $items ) {
+	echo		'<select name="properties['.esc_attr($name).']">';
 	foreach		($items				as	$key => $value ) {
 		echo	'<option value="'.esc_attr($key).'" '.selected($prop[$name], $key, false).'>'.esc_html($value).'</option>';
 	}
@@ -975,7 +985,7 @@ function		pz_Select($prop, $name, $items ) {
 }
 
 //
-function		pz_Checkbox($prop, $name, $explanatory_text ) {
+function		pz_linkcard_Checkbox($prop, $name, $explanatory_text ) {
 	echo		'<label>';
 	echo		'<input type="hidden"   name="properties['.esc_attr($name).']" value="" />';
 	echo		'<input type="checkbox" name="properties['.esc_attr($name).']" value="1" '.checked($prop[$name], '1', false).'/>';
@@ -984,7 +994,7 @@ function		pz_Checkbox($prop, $name, $explanatory_text ) {
 }
 
 //
-function		pz_Option($prop, $name, $explanatory_text, $item_list ) {
+function		pz_linkcard_Option($prop, $name, $explanatory_text, $item_list ) {
 	echo		'<label>'.wp_kses_post($explanatory_text).'<select name="properties['.esc_attr($name).']">';
 	foreach		($item_list		as $item_value => $item_desc ) {
 		echo	'<option value="'.esc_attr($item_value).'"'.selected($prop[$name], $item_value, false).'>'.esc_html($item_desc).'</option>';
@@ -992,18 +1002,18 @@ function		pz_Option($prop, $name, $explanatory_text, $item_list ) {
 	echo		'</select></label>';
 }
 // テキスト項目
-function		echo_text($item_name, $item_value, $item_title, $item_notice, $item_class , $item_maxlength , $item_disabled, $item_only = false ) {
+function		pz_linkcard_echo_text($item_name, $item_value, $item_title, $item_notice, $item_class , $item_maxlength , $item_disabled, $item_only = false ) {
 	$item_maxlength			=	intval(esc_attr($item_maxlength ) );
 	if		($item_maxlength	<=	0 ) {
 		$item_maxlength		=	'';
 	}
 	$html_result	=	'<input type="text" name="properties['.esc_attr($item_name ).']" value="'.esc_attr($item_value ).'" maxlength="'.esc_attr($item_maxlength ).'" class="'.esc_attr($item_class ).'" '.esc_attr($item_disabled ).' /><br><span class="pz-note">'.esc_attr($item_notice ).'</span></td>';
 	$html_result	=	'<tr><th scope="row">'.wp_kses_post($item_title).'</th><td>'.$html_result.'</tr>';
-	echo			$html_result;
+	echo			wp_kses($html_result, pz_linkcard_settings_allowed_html());
 }
 
 // チェックボックス
-function		echo_checkbox($item_name, $item_value, $item_list, $item_title, $item_notice, $item_enabled = true ) {
+function		pz_linkcard_echo_checkbox($item_name, $item_value, $item_list, $item_title, $item_notice, $item_enabled = true ) {
 	if			($item_enabled		==	false ) {
 		echo		'<label>';
 		echo		'<input type="checkbox" disabled="disabled" />';
@@ -1019,7 +1029,7 @@ function		echo_checkbox($item_name, $item_value, $item_list, $item_title, $item_
 }
 
 // リスト項目
-function		echo_list($item_name, $item_value, $item_list, $item_title, $item_notice, $item_enabled = true ) {
+function		pz_linkcard_echo_list($item_name, $item_value, $item_list, $item_title, $item_notice, $item_enabled = true ) {
 	$html_result		=	'<tr><th scope="row">'.esc_attr($item_title ).'</th><td>';
 	if	($item_enabled	==	true ) {
 		$html_result	.=	'<select name="properties['.esc_attr($item_name ).']">';
@@ -1034,11 +1044,11 @@ function		echo_list($item_name, $item_value, $item_list, $item_title, $item_noti
 		$html_result	.=	'<br><span class="pz-note">'.esc_attr($item_notice ).'</span>';
 	}
 	$html_result		.=	'</td></tr>';
-	echo					$html_result;
+	echo					wp_kses($html_result, pz_linkcard_settings_allowed_html());
 }
 
 // スケジュール用リスト項目
-function pz_echo_schedule_select($item_name, $item_value, $item_list, $is_disabled = false ) {
+function pz_linkcard_echo_schedule_select($item_name, $item_value, $item_list, $is_disabled = false ) {
 	echo '<select name="properties['.esc_attr($item_name ).']"'.disabled($is_disabled, true, false).'>';
 	foreach ($item_list as $key => $value ) {
 		echo '<option value="'.esc_attr($key ).'" '.selected((string) $key, (string) $item_value, false ).'>'.esc_html($value ).'</option>';
@@ -1047,7 +1057,7 @@ function pz_echo_schedule_select($item_name, $item_value, $item_list, $is_disabl
 }
 
 // コンボボックス項目
-function	echo_combo($item_name, $item_value, $item_list, $item_title, $item_notice, $item_class, $item_maxlength, $item_disabled ) {
+function	pz_linkcard_echo_combo($item_name, $item_value, $item_list, $item_title, $item_notice, $item_class, $item_maxlength, $item_disabled ) {
 	$html_result		=	'<tr><th scope="row">'.esc_attr($item_title ).'</th><td>';
 	if	($item_disabled ) {
 		$html_result	.=	'<input type="text" name="" value="'.esc_attr($item_value).'" disabled="disabled" class="pz-combo" />';
@@ -1063,5 +1073,15 @@ function	echo_combo($item_name, $item_value, $item_list, $item_title, $item_noti
 		$html_result	.=	'<br><span class="pz-note">'.esc_attr($item_notice ).'</span>';
 	}
 	$html_result		.=	'</td></tr>';
-	echo					$html_result;
+	echo					wp_kses($html_result, pz_linkcard_settings_allowed_html());
+}
+
+// Keep settings controls while filtering generated form fragments.
+function pz_linkcard_settings_allowed_html() {
+	$allowed = wp_kses_allowed_html('post');
+	$attributes = array_fill_keys(array('id', 'class', 'name', 'type', 'value', 'title', 'size', 'maxlength', 'min', 'max', 'step', 'list', 'form', 'disabled', 'readonly', 'checked', 'selected', 'multiple', 'required', 'data-*', 'aria-*'), true);
+	foreach (array('input', 'select', 'option', 'datalist') as $tag) {
+		$allowed[$tag] = $attributes;
+	}
+	return $allowed;
 }

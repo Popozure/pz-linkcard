@@ -408,16 +408,16 @@ trait Pz_LinkCard_Get_HTML {
 		if	($this->options['flg-linkall'] ) {
 			if	($this->options['sns-tw'] && $sns_tw > 0 ) {
 				if	($this->options['sns-tw-x'] ) {
-					$sns	.=	' <object><a class="lkc-sns-tw no_icon" href="'.esc_url('https://twitter.com/search?q='.$url_noscheme.'&text='.$title ).'" target="_blank">'.sprintf(($sns_tw == 1 ? __('%d tweet', 'pz-linkcard' ) : __('%d tweets', 'pz-linkcard' ) ), $sns_tw ).'</a></object>';
+					$sns	.=	' <object><a class="lkc-sns-tw no_icon" href="'.esc_url('https://twitter.com/search?q='.$url_noscheme.'&text='.$title ).'" target="_blank">'.sprintf(($sns_tw == 1 ? /* translators: Formatted count of the items or units named in this message. */ __('%d tweet', 'pz-linkcard' ) : /* translators: Formatted count of the items or units named in this message. */ __('%d tweets', 'pz-linkcard' ) ), $sns_tw ).'</a></object>';
 				} else {
-					$sns	.=	' <object><a class="lkc-sns-x no_icon" href="'.esc_url('https://x.com/search?q='.$url_noscheme.'&text='.$title ).'" target="_blank">'.sprintf(($sns_tw == 1 ? __('%d post',  'pz-linkcard' ) : __('%d posts',  'pz-linkcard' ) ), $sns_tw ).'</a></object>';
+					$sns	.=	' <object><a class="lkc-sns-x no_icon" href="'.esc_url('https://x.com/search?q='.$url_noscheme.'&text='.$title ).'" target="_blank">'.sprintf(($sns_tw == 1 ? /* translators: Formatted count of the items or units named in this message. */ __('%d post',  'pz-linkcard' ) : /* translators: Formatted count of the items or units named in this message. */ __('%d posts',  'pz-linkcard' ) ), $sns_tw ).'</a></object>';
 				}
 			}
 			if	($this->options['sns-fb'] && $sns_fb > 0 ) {
-				$sns	.=	' <object><a class="lkc-sns-fb no_icon" href="https://www.facebook.com/" target="_blank">'.sprintf(($sns_fb == 1 ? __('%d share',  'pz-linkcard' ) : __('%d shares',  'pz-linkcard' ) ), $sns_fb ).'</a></object>';
+				$sns	.=	' <object><a class="lkc-sns-fb no_icon" href="https://www.facebook.com/" target="_blank">'.sprintf(($sns_fb == 1 ? /* translators: Formatted count of the items or units named in this message. */ __('%d share',  'pz-linkcard' ) : /* translators: Formatted count of the items or units named in this message. */ __('%d shares',  'pz-linkcard' ) ), $sns_fb ).'</a></object>';
 			}
 			if	($this->options['sns-hb'] && $sns_hb > 0 ) {
-				$sns	.=	' <object><a class="lkc-sns-hb no_icon" href="'.esc_url('https://b.hatena.ne.jp/entry/s/'.$url_noscheme ).'" target="_blank">'.sprintf(($sns_hb == 1 ? __('%d user',   'pz-linkcard' ) : __('%d users',   'pz-linkcard' ) ), $sns_hb ).'</a></object>';
+				$sns	.=	' <object><a class="lkc-sns-hb no_icon" href="'.esc_url('https://b.hatena.ne.jp/entry/s/'.$url_noscheme ).'" target="_blank">'.sprintf(($sns_hb == 1 ? /* translators: Formatted count of the items or units named in this message. */ __('%d user',   'pz-linkcard' ) : /* translators: Formatted count of the items or units named in this message. */ __('%d users',   'pz-linkcard' ) ), $sns_hb ).'</a></object>';
 			}
 		} else {
 			// Add no_icon for compatibility with external-link icon plugins.
@@ -439,11 +439,11 @@ trait Pz_LinkCard_Get_HTML {
 			&& ($is_preview || (strtolower(wp_parse_url($url, PHP_URL_HOST ) ?? '') === 'qiita.com'
 			&& preg_match('~^/[^/]+/items/[0-9a-f]{20}/?$~i', wp_parse_url($url, PHP_URL_PATH ) ?? '' ) ) ) ) {
 			if ($sns_qiita_likes > 0 ) {
-				$qiita_link = '<a class="lkc-sns-qiita lkc-sns-qiita-likes no_icon" href="'.esc_url($url ).'" target="_blank">'.sprintf(($sns_qiita_likes == 1 ? __('%d like', 'pz-linkcard' ) : __('%d likes', 'pz-linkcard' ) ), intval($sns_qiita_likes ) ).'</a>';
+				$qiita_link = '<a class="lkc-sns-qiita lkc-sns-qiita-likes no_icon" href="'.esc_url($url ).'" target="_blank">'.sprintf(($sns_qiita_likes == 1 ? /* translators: Formatted count of the items or units named in this message. */ __('%d like', 'pz-linkcard' ) : /* translators: Formatted count of the items or units named in this message. */ __('%d likes', 'pz-linkcard' ) ), intval($sns_qiita_likes ) ).'</a>';
 				$sns .= ' '.($this->options['flg-linkall'] ? '<object>'.$qiita_link.'</object>' : $qiita_link);
 			}
 			if ($sns_qiita_stock > 0 ) {
-				$qiita_link = '<a class="lkc-sns-qiita lkc-sns-qiita-stock no_icon" href="'.esc_url($url ).'" target="_blank">'.sprintf(($sns_qiita_stock == 1 ? __('%d stock', 'pz-linkcard' ) : __('%d stocks', 'pz-linkcard' ) ), intval($sns_qiita_stock ) ).'</a>';
+				$qiita_link = '<a class="lkc-sns-qiita lkc-sns-qiita-stock no_icon" href="'.esc_url($url ).'" target="_blank">'.sprintf(($sns_qiita_stock == 1 ? /* translators: Formatted count of the items or units named in this message. */ __('%d stock', 'pz-linkcard' ) : /* translators: Formatted count of the items or units named in this message. */ __('%d stocks', 'pz-linkcard' ) ), intval($sns_qiita_stock ) ).'</a>';
 				$sns .= ' '.($this->options['flg-linkall'] ? '<object>'.$qiita_link.'</object>' : $qiita_link);
 			}
 		}
@@ -636,6 +636,9 @@ trait Pz_LinkCard_Get_HTML {
 			$html_top_info = '';
 			$html_bottom_info = $info_position === 2 ? $html_info_separator.$html_info : '';
 			$html_tag = $html_wrap_op.$html_heading.$html_a_op_all.'<div class="lkc-card">'.$html_browser_tab.$html_top_info.$html_content.$html_bottom_info.'<div class="clear"></div></div>'.$html_a_cl_all.$html_wrap_cl;
+		}
+		if (!empty($this->options['flg-linkall']) && $html_a_op_all) {
+			$html_tag = str_replace($html_a_op_all, str_replace('<a ', '<a data-pz-full-card-link="1" ', $html_a_op_all), $html_tag);
 		}
 		$enclose_tag	=	isset($this->options['enclose-tag'] ) ? strtolower($this->options['enclose-tag'] ) : (!empty($this->options['blockquote'] ) ? 'blockquote' : 'div');
 		if	(!in_array($enclose_tag, array('div', 'blockquote', 'figure', 'article', 'section', 'nav', 'aside' ), true ) ) {

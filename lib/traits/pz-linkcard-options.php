@@ -63,6 +63,9 @@ trait Pz_LinkCard_Options {
 			}
 		}
 		$this->options	=	array_merge(self::pz_GetDefaultOptions(), $this->options );
+		if (($this->options['special-format'] ?? '') === 'falling-hearts') {
+			$this->options['special-format'] = 'rising-hearts';
+		}
 		$legacy_flg_agent	=	array_key_exists('flg-agent', $this->options ) ? $this->options['flg-agent'] : null;
 		$this->options['user-agent']	=	$this->pz_GetUserAgentSelection($this->options['user-agent'], $legacy_flg_agent );
 		$this->options['user-agent-text']	=	$this->pz_GetUserAgent($this->options['user-agent'] );

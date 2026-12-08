@@ -32,8 +32,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 			'outset'	=>	'Outset',
 		) );
 	}
-	if	(!function_exists('pz_TrimNumPx' ) ) {
-		function	pz_TrimNumPx($val, $unit_percent = false ) {
+	if	(!function_exists('pz_linkcard_TrimNumPx' ) ) {
+		function	pz_linkcard_TrimNumPx($val, $unit_percent = false ) {
 			$val	=	mb_convert_kana($val, 'n' );
 			$val	=	strtolower($val );
 			$unit	=	'px';

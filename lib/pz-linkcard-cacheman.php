@@ -166,7 +166,7 @@ $list = new class($this->db_card, $this->domain, function ($timestamp) {
 				$html = '';
 			} elseif ($column === 'cb') {
 				$checkbox_id = 'cb-select-all-'.(++$checkbox_index);
-				$html = '<input type="checkbox" id="'.esc_attr($checkbox_id).'"><label class="screen-reader-text" for="'.esc_attr($checkbox_id).'">'.esc_html__('Select All', 'default').'</label>';
+				$html = '<input type="checkbox" id="'.esc_attr($checkbox_id).'"><label class="screen-reader-text" for="'.esc_attr($checkbox_id).'">'.esc_html__('Select All', 'pz-linkcard').'</label>';
 			} elseif ($column === 'title') {
 				$html = $this->card_sort_heading('url', __('URL', 'pz-linkcard')).' / '.$this->card_sort_heading('title', __('Title', 'pz-linkcard'));
 			} elseif ($column === 'sns') {
@@ -196,7 +196,7 @@ $list = new class($this->db_card, $this->domain, function ($timestamp) {
 			'order' => $next_order,
 		));
 		$icon = !$active ? 'sort_none.svg' : ($order === 'asc' ? 'sort_asc.svg' : 'sort_desc.svg');
-		return '<a class="pz-card-list-sort" href="'.esc_url($url).'" aria-label="'.esc_attr(wp_strip_all_tags($label).' — '.($next_order === 'asc' ? __('Ascending', 'default') : __('Descending', 'default'))).'"'.($active ? ' aria-current="true"' : '').'><span>'.wp_kses($label, array('br' => array())).'</span><img src="'.esc_url($this->sort_icon_url.$icon).'" alt="" width="16" height="16"></a>';
+		return '<a class="pz-card-list-sort" href="'.esc_url($url).'" aria-label="'.esc_attr(wp_strip_all_tags($label).' — '.($next_order === 'asc' ? __('Ascending', 'pz-linkcard') : __('Descending', 'pz-linkcard'))).'"'.($active ? ' aria-current="true"' : '').'><span>'.wp_kses($label, array('br' => array())).'</span><img src="'.esc_url($this->sort_icon_url.$icon).'" alt="" width="16" height="16"></a>';
 	}
 
 	public function column_cb($item) {
@@ -287,7 +287,7 @@ $list = new class($this->db_card, $this->domain, function ($timestamp) {
 				$number = trim($query);
 				$query = '('.$number.' id:'.$number.' post:'.$number.')';
 			}
-			$parser = new pz_LinkCard_Search_Query_Parser($wpdb);
+			$parser = new Pz_LinkCard_Search_Query_Parser($wpdb);
 			$parsed = $parser->parse($query);
 			if ($parsed['where'] !== '') {
 				// The parser uses fixed column/operator allowlists; all search values are prepared separately.
@@ -495,6 +495,9 @@ foreach ($list->items as &$item) {
 		if ($thumbnail_id) {
 			$attachment = wp_get_attachment_image_src($thumbnail_id, !empty($this->options['in-thumbnail-size']) ? $this->options['in-thumbnail-size'] : 'thumbnail', true);
 			$item['_thumbnail_url'] = $attachment ? $attachment[0] : '';
+			if (is_ssl() && strtolower((string) wp_parse_url($item['_thumbnail_url'], PHP_URL_HOST)) === strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST))) {
+				$item['_thumbnail_url'] = set_url_scheme($item['_thumbnail_url'], 'https');
+			}
 		}
 	} else {
 		$item['post_id'] = 0;
@@ -516,7 +519,7 @@ require __DIR__.'/pz-linkcard-cacheman-infobar.php';
 <div class="wrap pz-card-list">
 	<div id="pz-overlay-proc" style="display: none;" role="status" aria-live="polite">
 		<div class="pz-loader" aria-hidden="true"></div>
-		<span class="screen-reader-text"><?php esc_html_e('Loading…', 'default'); ?></span>
+		<span class="screen-reader-text"><?php esc_html_e('Loading…', 'pz-linkcard'); ?></span>
 	</div>
 	<div class="pz-header">
 		<h1><?php if ($origin_return_url) : ?><a class="pz-header-dashboard-back" href="<?php echo esc_url($origin_return_url); ?>" title="<?php esc_attr_e('Return to Previous Page', 'pz-linkcard'); ?>" aria-label="<?php esc_attr_e('Return to Previous Page', 'pz-linkcard'); ?>"><span class="dashicons dashicons-exit" aria-hidden="true"></span></a><?php endif; ?>

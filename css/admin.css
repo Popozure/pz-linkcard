@@ -587,6 +587,10 @@ body.folded #pz-infobar {
 
 .pz-introduction-card:focus {
 	border-radius: 8px;
+}
+
+.pz-introduction-card:focus:not(:hover) {
+	border-radius: 8px;
 	box-shadow: 16px 16px 16px rgba(0, 0, 0, 0.6);
 	transform: translate(-8px, -8px);
 }
@@ -5867,7 +5871,7 @@ section[aria-labelledby="pz-position-thumbnail-heading"] > .pz-position-fields {
 }
 
 /* Resolve diagram dimensions before the first paint, including hidden tabs. */
-#pz-position { container-type: inline-size; min-width: 380px; }
+#pz-position { container-type: inline-size; }
 #pz-position > .pz-position-sections,
 #pz-position > .pz-position-spacing-sections {
 	--pz-position-section-width: 100cqw;
@@ -5988,6 +5992,12 @@ section[aria-labelledby="pz-position-thumbnail-heading"] > .pz-position-fields {
 #pz-position .pz-position-section {
 	height: 320px;
 	box-sizing: border-box;
+}
+
+/* Let display settings grow with wrapped labels and controls. */
+#pz-position section[aria-labelledby="pz-position-behavior-heading"] {
+	height: auto;
+	min-height: 320px;
 }
 
 /* Fit the margin diagram and all four controls inside the 320px block. */
@@ -6443,3 +6453,6 @@ section[aria-labelledby="pz-position-thumbnail-heading"] > .pz-position-fields {
 		bottom: 12px;
 	}
 }
+
+.pz-font-controls { display: flex; align-items: center; gap: 8px; }
+.pz-font-controls input[type="text"] { width: 240px; min-width: 0; }

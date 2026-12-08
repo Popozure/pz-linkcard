@@ -39,15 +39,19 @@
 	if (!in_array($sort_column, $sort_columns, true)) {
 		$sort_column = 'click_time';
 	}
-	$sort_direction = ($_POST['click-sort-direction'] ?? '') === 'ASC' ? 'ASC' : 'DESC';
+	$sort_direction = (isset($_POST['click-sort-direction']) && is_string($_POST['click-sort-direction']) ? sanitize_key(wp_unslash($_POST['click-sort-direction'])) : '') === 'asc' ? 'ASC' : 'DESC';
 	$sort_selected = isset($_POST['click-sort']) && is_string($_POST['click-sort']) ? sanitize_key(wp_unslash($_POST['click-sort'])) : '';
 	if (in_array($sort_selected, $sort_columns, true)) {
 		$sort_direction = $sort_selected === $sort_column && $sort_direction === 'DESC' ? 'ASC' : 'DESC';
 		$sort_column = $sort_selected;
 		$click_page = 1;
 	}
-	// Both SQL fragments are restricted to the fixed column/direction allowlists above.
-	$click_order_sql = $sort_column.' '.$sort_direction.', click_id DESC';
+	// Column identifiers are quoted separately; direction selects one of two fixed SQL templates.
+	if ($sort_direction === 'ASC') {
+		$click_order_sql = $wpdb->prepare('%i ASC, click_id DESC', $sort_column);
+	} else {
+		$click_order_sql = $wpdb->prepare('%i DESC, click_id DESC', $sort_column);
+	}
 	$page_max	=	1;
 	$count_now	=	0;
 	$click_logs	=	array();
@@ -176,29 +180,24 @@
 			$click_range	= '';
 		}
 		if ($ip_filter_hash !== '') {
-			$filter_sql = 'click_log.ip_hash = %s';
-			$filter_args = array($ip_filter_hash);
+			$filter_sql = $wpdb->prepare('click_log.ip_hash = %s', $ip_filter_hash);
 			if ($card_id) {
-				$filter_sql .= ' AND click_log.url_key = %s';
-				$filter_args[] = $card_url_key;
+				$filter_sql .= $wpdb->prepare(' AND click_log.url_key = %s', $card_url_key);
 			}
 			if ($post_filter_id) {
-				$filter_sql .= ' AND click_log.post_id = %d';
-				$filter_args[] = $post_filter_id;
+				$filter_sql .= $wpdb->prepare(' AND click_log.post_id = %d', $post_filter_id);
 			}
 			if ($selected_range) {
-				$filter_sql .= ' AND click_log.click_time >= %d AND click_log.click_time < %d';
-				$filter_args[] = $selected_range['start'];
-				$filter_args[] = $selected_range['end'];
+				$filter_sql .= $wpdb->prepare(' AND click_log.click_time >= %d AND click_log.click_time < %d', $selected_range['start'], $selected_range['end']);
 			}
-			// Conditions are fixed strings; request values are passed to prepare().
+			// Each optional condition is prepared with its own values before joining the query.
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$count_now = intval($wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i AS click_log WHERE $filter_sql", array_merge(array($this->db_click), $filter_args))));
+			$count_now = intval($wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i AS click_log WHERE $filter_sql", $this->db_click)));
 			$page_max = max(1, intval(ceil($count_now / $page_limit)));
 			$click_page = min($click_page, $page_max);
 			$offset = ($click_page - 1) * $page_limit;
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$click_logs = (array) $wpdb->get_results($wpdb->prepare("SELECT click_log.click_id,click_log.click_time,card.id AS card_id,click_log.post_id,click_log.ip_hash,click_log.user_agent,card.title AS card_title FROM %i AS click_log LEFT JOIN %i AS card ON BINARY card.url_key = BINARY click_log.url_key WHERE $filter_sql ORDER BY $click_order_sql LIMIT %d OFFSET %d", array_merge(array($this->db_click, $this->db_card), $filter_args, array($page_limit, $offset))));
+			$click_logs = (array) $wpdb->get_results($wpdb->prepare("SELECT click_log.click_id,click_log.click_time,card.id AS card_id,click_log.post_id,click_log.ip_hash,click_log.user_agent,card.title AS card_title FROM %i AS click_log LEFT JOIN %i AS card ON BINARY card.url_key = BINARY click_log.url_key WHERE $filter_sql ORDER BY $click_order_sql LIMIT %d OFFSET %d", $this->db_click, $this->db_card, $page_limit, $offset));
 		}
 	} else {
 		$page_max	=	1;
@@ -260,7 +259,7 @@
 	<?php if	(!$click_log_enabled ) : ?>
 		<div class="notice notice-warning inline"><p><?php
 			echo wp_kses(
-				sprintf(__('To collect click logs, enable click count recording <a href="%s">here</a>.', 'pz-linkcard' ), esc_url($click_settings_url ) ),
+				sprintf(/* translators: URL of the relevant settings section. */ __('To collect click logs, enable click count recording <a href="%s">here</a>.', 'pz-linkcard' ), esc_url($click_settings_url ) ),
 				array('a' => array('href' => true ) )
 			);
 		?></p></div>
@@ -287,7 +286,7 @@
 							$chart_height	= max(4, $chart_height );
 						}
 					?>
-					<button type="submit" name="click-range-select" value="<?php echo esc_attr((string) $chart_key ); ?>" class="pz-click-chart-item<?php echo $click_range === (string) $chart_key ? ' is-active' : ''; ?>" title="<?php echo esc_attr(sprintf(__('%s clicks', 'pz-linkcard' ), number_format_i18n($chart_count ) ) ); ?>" aria-pressed="<?php echo $click_range === (string) $chart_key ? 'true' : 'false'; ?>">
+					<button type="submit" name="click-range-select" value="<?php echo esc_attr((string) $chart_key ); ?>" class="pz-click-chart-item<?php echo $click_range === (string) $chart_key ? ' is-active' : ''; ?>" title="<?php echo esc_attr(sprintf(/* translators: Formatted count of the items or units named in this message. */ __('%s clicks', 'pz-linkcard' ), number_format_i18n($chart_count ) ) ); ?>" aria-pressed="<?php echo $click_range === (string) $chart_key ? 'true' : 'false'; ?>">
 						<span class="pz-click-chart-count"><?php echo esc_html(number_format_i18n($chart_count ) ); ?></span>
 						<span class="pz-click-chart-bar-wrap"><span class="pz-click-chart-bar" style="height: <?php echo esc_attr($chart_height ); ?>%;"></span></span>
 						<span class="pz-click-chart-label"><?php echo esc_html($chart_day['label'] ); ?></span>
@@ -300,14 +299,14 @@
 		<?php if	($click_log_retention === 'forever' ) : ?>
 			<?php
 				echo wp_kses(
-					sprintf(__('The click count is cumulative. Detailed logs are retained <a href="%s">permanently</a>.', 'pz-linkcard' ), esc_url($click_retention_settings_url ) ),
+					sprintf(/* translators: URL of the relevant settings section. */ __('The click count is cumulative. Detailed logs are retained <a href="%s">permanently</a>.', 'pz-linkcard' ), esc_url($click_retention_settings_url ) ),
 					array('a' => array('href' => true ) )
 				);
 			?>
 		<?php else : ?>
 			<?php
 				echo wp_kses(
-					sprintf(__('The click count is cumulative. Detailed logs are retained for <a href="%1$s">%2$s</a>.', 'pz-linkcard' ), esc_url($click_retention_settings_url ), esc_html($click_log_retention_label ) ),
+					sprintf(/* translators: 1: retention settings URL, 2: retention period label. */ __('The click count is cumulative. Detailed logs are retained for <a href="%1$s">%2$s</a>.', 'pz-linkcard' ), esc_url($click_retention_settings_url ), esc_html($click_log_retention_label ) ),
 					array('a' => array('href' => true ) )
 				);
 			?>
@@ -320,7 +319,7 @@
 		<?php endif; ?>
 	</p>
 	<div class="pz-click-log-list-navigation">
-		<p class="pz-click-log-item-count"><?php echo esc_html(sprintf(_n('%s item', '%s items', $count_now, 'pz-linkcard' ), number_format_i18n($count_now ) ) ); ?></p>
+		<p class="pz-click-log-item-count"><?php echo esc_html(sprintf(/* translators: Formatted count of the items or units named in this message. */ _n('%s item', '%s items', $count_now, 'pz-linkcard' ), number_format_i18n($count_now ) ) ); ?></p>
 		<nav class="tablenav-pages" aria-label="<?php echo esc_attr__('Click Log', 'pz-linkcard' ); ?>">
 			<button type="submit" name="click-page" value="1" class="button"<?php disabled($click_page <= 1 ); ?>><?php echo wp_kses_post(__('&laquo;', 'pz-linkcard' ) ); ?></button>
 			<button type="submit" name="click-page" value="<?php echo esc_attr((string) max(1, $click_page - 1 )); ?>" class="button"<?php disabled($click_page <= 1 ); ?>><?php echo wp_kses_post(__('&lsaquo;', 'pz-linkcard' ) ); ?></button>

@@ -3150,3 +3150,18 @@ document.addEventListener("DOMContentLoaded", () => {
 		initSiteInfoPositionPreview();
 	}
 })();
+
+// Enable custom fonts for the None / Other option.
+(() => {
+    const initFontField = () => {
+        const select = document.getElementById("pz-letter-font");
+        const input = document.querySelector('input[name="properties[font-family-custom]"]');
+        if (!select || !input) return;
+        const sync = () => { input.disabled = select.value !== ""; };
+        select.addEventListener("change", sync);
+        select.form?.addEventListener("reset", () => window.setTimeout(sync, 0));
+        sync();
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initFontField, { once: true });
+    else initFontField();
+})();

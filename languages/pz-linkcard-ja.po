@@ -3897,8 +3897,8 @@ msgstr "プラグインが更新された可能性があります。"
 #: ../lib/pz-linkcard-settings.php:275
 #, php-format
 msgid ""
-"The settings data is missing \"%s\".<br>This may be a plugin issue. Please "
-"contact the developer. (%s)"
+"The settings data is missing \"%1$s\".<br>This may be a plugin issue. Please "
+"contact the developer. (%2$s)"
 msgstr ""
 "設定データに「%s」がありません。<br>プラグインの不具合の可能性があります。開"
 "発者に連絡してください。（%s）"
@@ -4178,10 +4178,8 @@ msgid "Increase or decrease values, or select the previous or next option"
 msgstr "値の増減、前後を選択"
 
 #: ../lib/pz-linkcard-settings.php:811
-msgid "Cycle preview: window, bottom, right, left, hidden"
-msgstr ""
-"プレビューをウィンドウ・下ドッキング・右ドッキング・左ドッキング・非表示の順"
-"に切り替え"
+msgid "Cycle preview: hidden, window, left, bottom, right"
+msgstr "プレビューを非表示→ウィンドウ→左ドッキング→下ドッキング→右ドッキングの順に切り替え（繰り返し）"
 
 #: ../lib/pz-linkcard-settings.php:817
 msgid "Scroll tabs left"
@@ -4815,3 +4813,114 @@ msgstr "投稿（更新）日："
 #: lib/pz-linkcard-settings-display.php
 msgid "* If the post date and update date are the same, the post date is displayed."
 msgstr "※投稿日と更新日が同じ場合、投稿日を表示します。"
+
+#: pz-linkcard.php
+msgid "Image"
+msgstr "画像"
+
+msgid "Pagination"
+msgstr "ページ送り"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Particles"
+msgstr "パーティクル"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Ripples"
+msgstr "波紋"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Hologram"
+msgstr "ホログラム"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Soap Bubbles"
+msgstr "シャボン玉"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Shooting Stars"
+msgstr "流星"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Fireflies"
+msgstr "蛍"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Neon Circuit"
+msgstr "ネオン回路"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Spotlight"
+msgstr "スポットライト"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Confetti"
+msgstr "紙吹雪"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Rainy Window"
+msgstr "雨の窓"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Light Border"
+msgstr "光の縁取り"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Ink"
+msgstr "インク"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Radar"
+msgstr "レーダー"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Mist"
+msgstr "霧"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Snow Crystals"
+msgstr "雪の結晶"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Comet"
+msgstr "彗星"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Accent 2"
+msgstr "アクセント2"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Sticky Note"
+msgstr "ふせん"
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "Font"
+msgstr "フォント"
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "Other"
+msgstr "その他"
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "Font Name"
+msgstr "フォント名"
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "Font Family"
+msgstr "フォントファミリー"
+
+#: lib/pz-linkcard-settings-letter.php
+msgid "None / Other"
+msgstr "なし / その他"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Rainy Window 2"
+msgstr "雨の窓2"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Triangle Mesh"
+msgstr "トライアングルメッシュ"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Star Road"
+msgstr "星の道"

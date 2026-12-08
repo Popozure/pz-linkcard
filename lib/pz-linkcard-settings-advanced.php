@@ -15,7 +15,7 @@
 				'2'			=>		__('Always remove',					'pz-linkcard' ),
 			);
 			$item_descript		=	__('Trailing Slash',				'pz-linkcard' );
-			echo_list($item_name, $prop[$item_name], $item_list, $item_descript, $item_notice );
+			pz_linkcard_echo_list($item_name, $prop[$item_name], $item_list, $item_descript, $item_notice );
 		?>
 		<tr>
 			<th scope="row"><?php esc_html_e('Remove Site Name from Title', 'pz-linkcard' ); ?></th>
@@ -33,7 +33,7 @@
 				<label>
 					<input type="hidden"   name="properties[flg-public-only]" value="" />
 					<input type="checkbox" name="properties[flg-public-only]" value="1" <?php checked($this->options['flg-public-only'] ?? null ); ?> />
-					<?php echo esc_html__('Do not retrieve non-public or password-protected internal posts, even when the current user can view them.', 'pz-linkcard' ).__('(Recommended)', 'pz-linkcard' ); ?>
+					<?php echo esc_html__('Do not retrieve non-public or password-protected internal posts, even when the current user can view them.', 'pz-linkcard' ).esc_html__('(Recommended)', 'pz-linkcard' ); ?>
 				</label>
 			</td>
 		</tr>
@@ -272,14 +272,14 @@
 			$number = '<a href="'.esc_url($url).'">'.$number.'</a>';
 		}
 		return '<span class="pz-schedule-pending">'.sprintf(
-			esc_html__('Currently, %s items are waiting to be processed.', 'pz-linkcard'),
+			/* translators: Formatted count of the items or units named in this message. */ esc_html__('Currently, %s items are waiting to be processed.', 'pz-linkcard'),
 			$number
 		).'</span>';
 	};
 	$next_run_label = static function($hook) {
 		$timestamp = wp_next_scheduled($hook);
 		$text = $timestamp
-			? sprintf(__('The next run is scheduled for %s.', 'pz-linkcard'), wp_date('Y/m/d H:i:s', $timestamp))
+			? sprintf(/* translators: Scheduled date and time. */ __('The next run is scheduled for %s.', 'pz-linkcard'), wp_date('Y/m/d H:i:s', $timestamp))
 			: __('No run is scheduled.', 'pz-linkcard');
 		return '<span class="pz-schedule-next-run">'.esc_html($text).'</span>';
 	};
@@ -289,36 +289,36 @@
 <table class="form-table pz-schedule-table pz-advanced-table">
 <tr id="pz-sns-recurrence-settings">
 			<th scope="row"><?php esc_html_e('Recurrence', 'pz-linkcard' ); ?></th>
-			<td><?php pz_echo_schedule_select('sns-period', $prop['sns-period'], LIST_PERIOD ); echo $next_run_label(self::CRON_CHECK); ?></td>
+			<td><?php pz_linkcard_echo_schedule_select('sns-period', $prop['sns-period'], LIST_PERIOD ); echo wp_kses_post($next_run_label(self::CRON_CHECK)); ?></td>
 		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e('Items per Run', 'pz-linkcard' ); ?></th>
-			<td><?php pz_echo_schedule_select('sns-period-num', $prop['sns-period-num'], LIST_PERIOD_NUMBER, empty($prop['sns-period']) ); echo $pending_label($pending_counts->sns ?? 0, add_query_arg(array('filter' => 'all', 'keyword' => rawurlencode('sns_nexttime<=now')), $this->cacheman_url)); ?></td>
+			<td><?php pz_linkcard_echo_schedule_select('sns-period-num', $prop['sns-period-num'], LIST_PERIOD_NUMBER, empty($prop['sns-period']) ); echo wp_kses_post($pending_label($pending_counts->sns ?? 0, add_query_arg(array('filter' => 'all', 'keyword' => rawurlencode('sns_nexttime<=now')), $this->cacheman_url))); ?></td>
 		</tr>
 		</table>
 <h4 class="pz-advanced-schedule-heading"><?php esc_html_e('Link Availability Check', 'pz-linkcard' ); ?></h4>
 <table class="form-table pz-schedule-table pz-advanced-table">
 <tr id="pz-alive-recurrence-settings">
 			<th scope="row"><?php esc_html_e('Recurrence', 'pz-linkcard' ); ?></th>
-			<td><?php pz_echo_schedule_select('alive-period', $prop['alive-period'], LIST_PERIOD ); echo $next_run_label(self::CRON_ALIVE); ?></td>
+			<td><?php pz_linkcard_echo_schedule_select('alive-period', $prop['alive-period'], LIST_PERIOD ); echo wp_kses_post($next_run_label(self::CRON_ALIVE)); ?></td>
 		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e('Items per Run', 'pz-linkcard' ); ?></th>
-			<td><?php pz_echo_schedule_select('alive-period-num', $prop['alive-period-num'], LIST_PERIOD_NUMBER, empty($prop['alive-period']) ); echo $pending_label($pending_counts->alive ?? 0, add_query_arg(array('filter' => 'all', 'keyword' => rawurlencode('alive_nexttime<=now')), $this->cacheman_url)); ?></td>
+			<td><?php pz_linkcard_echo_schedule_select('alive-period-num', $prop['alive-period-num'], LIST_PERIOD_NUMBER, empty($prop['alive-period']) ); echo wp_kses_post($pending_label($pending_counts->alive ?? 0, add_query_arg(array('filter' => 'all', 'keyword' => rawurlencode('alive_nexttime<=now')), $this->cacheman_url))); ?></td>
 		</tr>
 		</table>
 <h4 class="pz-advanced-schedule-heading"><?php esc_html_e('Article Content Retrieval', 'pz-linkcard'); ?></h4>
 <table class="form-table pz-schedule-table pz-advanced-table">
 <tr>
 			<th scope="row"><?php esc_html_e('Recurrence', 'pz-linkcard'); ?></th>
-			<td><?php pz_echo_schedule_select('get-timing', $prop['get-timing'], array(
+			<td><?php pz_linkcard_echo_schedule_select('get-timing', $prop['get-timing'], array(
 				'display' => __('On display (not recommended)', 'pz-linkcard'),
 				'background' => __('As needed', 'pz-linkcard'),
 			)); ?></td>
 		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e('Access Interval per Site', 'pz-linkcard'); ?></th>
-			<td><?php pz_echo_schedule_select('cron-site-interval', $prop['cron-site-interval'], array(
+			<td><?php pz_linkcard_echo_schedule_select('cron-site-interval', $prop['cron-site-interval'], array(
 				10 => __('10 seconds', 'pz-linkcard'), 30 => __('30 seconds', 'pz-linkcard'),
 				60 => __('1 minute', 'pz-linkcard'), 180 => __('3 minutes', 'pz-linkcard'),
 				300 => __('5 minutes', 'pz-linkcard'), 600 => __('10 minutes', 'pz-linkcard'),
@@ -328,11 +328,11 @@
 		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e('Items per Run', 'pz-linkcard'); ?></th>
-			<td><?php pz_echo_schedule_select('get-period-num', $prop['get-period-num'], array(
+			<td><?php pz_linkcard_echo_schedule_select('get-period-num', $prop['get-period-num'], array(
 				5 => __('5 cards', 'pz-linkcard'), 10 => __('10 cards', 'pz-linkcard'),
 				20 => __('20 cards', 'pz-linkcard'), 50 => __('50 cards', 'pz-linkcard'),
 				100 => __('100 cards', 'pz-linkcard'), 0 => __('Unlimited', 'pz-linkcard'),
-			), ($prop['get-timing'] ?? 'background') === 'display'); echo $pending_label($pending_counts->unregistered ?? 0, add_query_arg('filter', 'unregistered', $this->cacheman_url)); ?>
+			), ($prop['get-timing'] ?? 'background') === 'display'); echo wp_kses_post($pending_label($pending_counts->unregistered ?? 0, add_query_arg('filter', 'unregistered', $this->cacheman_url))); ?>
 			</td>
 		</tr>
 		<?php $cleanup_disabled = empty($prop['flg-click-count']) || empty($prop['flg-click-log']); ?>
@@ -341,7 +341,7 @@
 <table class="form-table pz-schedule-table pz-advanced-table">
 <tr>
 			<th scope="row"><?php esc_html_e('Log Recording', 'pz-linkcard'); ?></th>
-			<td><span><?php echo sprintf(esc_html__('The %s are on the “Link Check” tab.', 'pz-linkcard'), '<a class="pz-schedule-setting-link" href="#pz-click-log-record-target">'.esc_html__('settings', 'pz-linkcard').'</a>'); ?></span></td>
+			<td><span><?php echo sprintf(/* translators: Link to the related settings. */ esc_html__('The %s are on the “Link Check” tab.', 'pz-linkcard'), '<a class="pz-schedule-setting-link" href="#pz-click-log-record-target">'.esc_html__('settings', 'pz-linkcard').'</a>'); ?></span></td>
 		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e('Recurrence', 'pz-linkcard'); ?></th>
@@ -365,7 +365,7 @@
 						<option value="<?php echo esc_attr($minute); ?>" <?php selected($prop['click-cleanup-minute'], $minute); ?>><?php echo esc_html(sprintf('%02d', $minute)); ?></option>
 					<?php endfor; ?>
 				</select>
-				<?php echo $next_run_label(self::CRON_CLICK_CLEANUP); ?>
+				<?php echo wp_kses_post($next_run_label(self::CRON_CLICK_CLEANUP)); ?>
 				<div class="pz-click-cleanup-weekdays">
 				<?php global $wp_locale; for ($day = 0; $day < 7; $day++) : $day_key = 'click-cleanup-day-'.$day; ?>
 					<input type="hidden" name="properties[<?php echo esc_attr($day_key); ?>]" value="" <?php disabled($cleanup_disabled); ?>>

@@ -8,6 +8,7 @@
         const content = document.getElementById("wpcontent");
         const viewportWidth = document.documentElement.clientWidth;
         const right = window.innerWidth <= 782 ? 10 : 20;
+        const availableRight = viewportWidth - right;
         document.body.style.setProperty("--pz-screen-panels-top", `${top}px`);
         if (bar) document.body.style.setProperty("--pz-infobar-height", `${bar.getBoundingClientRect().height}px`);
         if (document.body.classList.contains("tools_page_pz-linkcard-cacheman") || document.body.classList.contains("settings_page_pz-linkcard-settings")) {
@@ -19,10 +20,10 @@
                 const parentTop = parent.getBoundingClientRect().top + window.scrollY + parent.clientTop;
                 const parentRight = parent.getBoundingClientRect().left + parent.clientLeft + parent.clientWidth;
                 element.style.setProperty("--pz-screen-panel-document-top", `${documentTop + offset - parentTop}px`);
-                element.style.setProperty("--pz-screen-panel-document-right", `${parentRight - (viewportWidth - right)}px`);
+                element.style.setProperty("--pz-screen-panel-document-right", `${parentRight - availableRight}px`);
             }
         }
-        document.body.style.setProperty("--pz-screen-panels-width", `${Math.max(1, viewportWidth - (content?.getBoundingClientRect().left || 0) - right * 2)}px`);
+        document.body.style.setProperty("--pz-screen-panels-width", `${Math.max(1, availableRight - (content?.getBoundingClientRect().left || 0) - right)}px`);
         const optionsButton = document.getElementById("show-settings-link");
         const panel = document.getElementById("screen-meta");
         if (optionsButton && panel) {
@@ -36,6 +37,12 @@
         if (bar && typeof ResizeObserver !== "undefined") new ResizeObserver(alignPanels).observe(bar);
         if (bar && typeof MutationObserver !== "undefined") new MutationObserver(alignPanels).observe(bar, { attributes: true, attributeFilter: ["style"] });
     };
+    const observePreview = () => {
+        const preview = document.querySelector('.pz-settings-preview-window');
+        if (!preview) return;
+        if (typeof ResizeObserver !== "undefined") new ResizeObserver(alignPanels).observe(preview);
+        if (typeof MutationObserver !== "undefined") new MutationObserver(alignPanels).observe(preview, { attributes: true, attributeFilter: ["class", "style"] });
+    };
     const initPanelWindows = () => {
         if (document.body.classList.contains('settings_page_pz-linkcard-settings')) {
             const raiseWindow = event => {
@@ -44,8 +51,9 @@
                 const tabs = document.querySelector('.pz-settings-screen-tabs');
                 if (!preview || !tabs) return;
                 if (event.target.closest('.pz-settings-preview-window')) {
-                    preview.style.zIndex = '10020';
-                    tabs.style.zIndex = '10010';
+                    const docked = preview.classList.contains('pz-settings-preview-docked');
+                    preview.style.zIndex = docked ? '10010' : '10020';
+                    tabs.style.zIndex = docked ? '10020' : '10010';
                 } else if (event.target.closest('.pz-settings-screen-tabs')) {
                     tabs.style.zIndex = '10020';
                     preview.style.zIndex = '10010';
@@ -66,6 +74,17 @@
             if (!panel) return;
             ['left', 'right', 'top'].forEach(property => panel.style.removeProperty(property));
         };
+        window.addEventListener('keydown', event => {
+            if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing) return;
+            if (event.key !== 'F1' && event.key !== 'F2') return;
+            const selector = event.key === 'F1'
+                ? '#contextual-help-link, .pz-settings-screen-tabs .pz-page-help-toggle'
+                : '#show-settings-link, #pz-settings-screen-options-toggle';
+            const toggle = document.querySelector(selector);
+            if (!toggle || toggle.getAttribute('aria-expanded') === 'true') return;
+            resetPosition(panelFor(toggle));
+            alignPanels();
+        }, true);
         window.addEventListener('click', event => {
             const toggle = event.target instanceof Element ? event.target.closest(toggleSelector) : null;
             if (!toggle) return;
@@ -135,14 +154,17 @@
             parserObserver?.disconnect();
             alignPanels();
             observeBar();
+            observePreview();
             initPanelWindows();
         }, { once: true });
         alignPanels();
     } else {
         alignPanels();
         observeBar();
+        observePreview();
         initPanelWindows();
     }
+    window.addEventListener("pz-linkcard-preview-layout", alignPanels);
     window.addEventListener("resize", alignPanels);
     window.addEventListener("scroll", alignPanels, { passive: true });
     window.addEventListener("load", () => requestAnimationFrame(alignPanels), { once: true });

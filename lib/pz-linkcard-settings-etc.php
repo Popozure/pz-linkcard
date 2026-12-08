@@ -66,17 +66,17 @@
 		<tr>
 			<th scope="row"><?php esc_html_e('Image Cache URL', 'pz-linkcard' ); ?></th>
 			<td>
-				<p><input name="" type="url" title="<?php echo	PZLKC_URL_CACHE; ?>" class="pz-click-all-select" value="<?php echo PZLKC_URL_CACHE; ?>" size="120" readonly="readonly" /></p>
+				<p><input name="" type="url" title="<?php echo esc_attr(PZLKC_URL_CACHE); ?>" class="pz-click-all-select" value="<?php echo esc_attr(PZLKC_URL_CACHE); ?>" size="120" readonly="readonly" /></p>
 				<p><?php esc_html_e('Schemes (http and https) are omitted.', 'pz-linkcard' ); ?></p>
-				<p><?php $image_cache_stats = pz_GetDirStats(PZLKC_DIR_CACHE ); echo esc_html(sprintf(__('File Count: %s', 'pz-linkcard' ), number_format_i18n($image_cache_stats['count'] ) ) ); ?></p>
-				<p><?php $size = $image_cache_stats['size']; echo esc_html(sprintf(__('Used: %1$s (%2$s bytes)', 'pz-linkcard' ), pz_GetSizeStringSi($size ), number_format_i18n($size ) ) ); ?></p>
+				<p><?php $image_cache_stats = pz_linkcard_GetDirStats(PZLKC_DIR_CACHE ); echo esc_html(sprintf(/* translators: Formatted count of the items or units named in this message. */ __('File Count: %s', 'pz-linkcard' ), number_format_i18n($image_cache_stats['count'] ) ) ); ?></p>
+				<p><?php $size = $image_cache_stats['size']; echo esc_html(sprintf(/* translators: Formatted count of the items or units named in this message. */ __('Used: %1$s (%2$s bytes)', 'pz-linkcard' ), pz_linkcard_GetSizeStringSi($size ), number_format_i18n($size ) ) ); ?></p>
 				<p class="pz-image-cache-delete"><button type="submit" name="action" value="delete-all-image-cache" class="pz-button-sure pz-db-clear" disabled="disabled" onclick="return confirm('<?php echo esc_js(__('Delete all image cache files? This action cannot be undone.', 'pz-linkcard' ) ); ?>');"><?php esc_html_e('Delete All', 'pz-linkcard' ); ?></button><label><input id="pz-confirm-delete-image-cache" class="pz-db-clear-enabled" type="checkbox" name="confirm-delete-image-cache" value="1"> <?php esc_html_e('I understand that this data cannot be restored and authorize its deletion.', 'pz-linkcard' ); ?></label></p>
 			</td>
 		</tr>
 		<tr class="pz-debug-only">
 			<th scope="row"><?php esc_html_e('Image Cache Directory', 'pz-linkcard' ); ?></th>
 			<td>
-				<p><input name="" type="text" title="<?php echo PZLKC_DIR_CACHE; ?>" class="pz-click-all-select" value="<?php echo PZLKC_DIR_CACHE; ?>" size="120" readonly="readonly" /></p>
+				<p><input name="" type="text" title="<?php echo esc_attr(PZLKC_DIR_CACHE); ?>" class="pz-click-all-select" value="<?php echo esc_attr(PZLKC_DIR_CACHE); ?>" size="120" readonly="readonly" /></p>
 			</td>
 		</tr>
 	</table>
@@ -106,8 +106,8 @@
 			<th scope="row"><?php esc_html_e('LinkCard Data', 'pz-linkcard' ); ?></th>
 			<td>
 				<p><input type="text" class="pz-click-all-select" value="<?php echo esc_attr($this->db_card ); ?>" size="48" readonly="readonly"></p>
-				<p><?php echo esc_html(sprintf(__('Records: %s', 'pz-linkcard' ), number_format_i18n($card_table_size['count'] ) ) ); ?></p>
-				<p><?php echo esc_html(sprintf(__('Total Size: %1$s (%2$s bytes), Index: %3$s (%4$s bytes), Data: %5$s (%6$s bytes)', 'pz-linkcard' ), size_format($card_table_size['total'], 2 ), number_format_i18n($card_table_size['total'] ), size_format($card_table_size['index'], 2 ), number_format_i18n($card_table_size['index'] ), size_format($card_table_size['data'], 2 ), number_format_i18n($card_table_size['data'] ) ) ); ?></p>
+				<p><?php echo esc_html(sprintf(/* translators: Formatted count of the items or units named in this message. */ __('Records: %s', 'pz-linkcard' ), number_format_i18n($card_table_size['count'] ) ) ); ?></p>
+				<p><?php echo esc_html(sprintf(/* translators: Formatted count of the items or units named in this message. */ __('Total Size: %1$s (%2$s bytes), Index: %3$s (%4$s bytes), Data: %5$s (%6$s bytes)', 'pz-linkcard' ), size_format($card_table_size['total'], 2 ), number_format_i18n($card_table_size['total'] ), size_format($card_table_size['index'], 2 ), number_format_i18n($card_table_size['index'] ), size_format($card_table_size['data'], 2 ), number_format_i18n($card_table_size['data'] ) ) ); ?></p>
 				<p class="pz-destructive-action"><button type="submit" name="action" value="delete-all-card-table-rows" class="pz-button-sure pz-db-clear" disabled="disabled" onclick="return confirm('<?php echo esc_js(__('Delete all LinkCard data? This action cannot be undone.', 'pz-linkcard' ) ); ?>');"><?php esc_html_e('Delete All', 'pz-linkcard' ); ?></button><label><input id="pz-confirm-delete-card-table" class="pz-db-clear-enabled" type="checkbox" name="confirm-delete-card-table" value="1"> <?php esc_html_e('I understand that this data cannot be restored and authorize its deletion.', 'pz-linkcard' ); ?></label></p>
 			</td>
 		</tr>
@@ -115,8 +115,8 @@
 			<th scope="row"><?php esc_html_e('Click Data', 'pz-linkcard' ); ?></th>
 			<td>
 				<p><input type="text" class="pz-click-all-select" value="<?php echo esc_attr($this->db_click ); ?>" size="48" readonly="readonly"></p>
-				<p><?php echo esc_html(sprintf(__('Records: %s', 'pz-linkcard' ), number_format_i18n($click_table_size['count'] ) ) ); ?></p>
-				<p><?php echo esc_html(sprintf(__('Total Size: %1$s (%2$s bytes), Index: %3$s (%4$s bytes), Data: %5$s (%6$s bytes)', 'pz-linkcard' ), size_format($click_table_size['total'], 2 ), number_format_i18n($click_table_size['total'] ), size_format($click_table_size['index'], 2 ), number_format_i18n($click_table_size['index'] ), size_format($click_table_size['data'], 2 ), number_format_i18n($click_table_size['data'] ) ) ); ?></p>
+				<p><?php echo esc_html(sprintf(/* translators: Formatted count of the items or units named in this message. */ __('Records: %s', 'pz-linkcard' ), number_format_i18n($click_table_size['count'] ) ) ); ?></p>
+				<p><?php echo esc_html(sprintf(/* translators: Formatted count of the items or units named in this message. */ __('Total Size: %1$s (%2$s bytes), Index: %3$s (%4$s bytes), Data: %5$s (%6$s bytes)', 'pz-linkcard' ), size_format($click_table_size['total'], 2 ), number_format_i18n($click_table_size['total'] ), size_format($click_table_size['index'], 2 ), number_format_i18n($click_table_size['index'] ), size_format($click_table_size['data'], 2 ), number_format_i18n($click_table_size['data'] ) ) ); ?></p>
 				<div class="pz-click-data-actions">
 					<p class="pz-destructive-action"><button type="submit" name="action" value="delete-all-click-table-rows" class="pz-button-sure pz-db-clear" disabled="disabled" onclick="return confirm('<?php echo esc_js(__('Delete all click data? This action cannot be undone.', 'pz-linkcard' ) ); ?>');"><?php esc_html_e('Delete All', 'pz-linkcard' ); ?></button><label><input id="pz-confirm-delete-click-table" class="pz-db-clear-enabled" type="checkbox" name="confirm-delete-click-table" value="1"> <?php esc_html_e('I understand that this data cannot be restored and authorize its deletion.', 'pz-linkcard' ); ?></label></p>
 					<button type="submit" name="action" value="delete-invalid-click-records" class="button" onclick="return confirm('<?php echo esc_js(__('Delete invalid click records? This action cannot be undone.', 'pz-linkcard' ) ); ?>');"><?php esc_html_e('Delete Invalid Records', 'pz-linkcard' ); ?></button>

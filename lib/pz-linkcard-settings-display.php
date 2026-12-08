@@ -9,13 +9,13 @@
 		<tr>
 			<th scope="row"><?php esc_html_e('Reset Image', 'pz-linkcard' ); ?></th>
 			<td>
-				<?php pz_Checkbox($prop, 'flg-style-reset', __('Resetting image styles may help if an unwanted border appears around an image.', 'pz-linkcard' ).__('(Recommended)', 'pz-linkcard' ) ); ?>
+				<?php pz_linkcard_Checkbox($prop, 'flg-style-reset', __('Resetting image styles may help if an unwanted border appears around an image.', 'pz-linkcard' ).__('(Recommended)', 'pz-linkcard' ) ); ?>
 			</td>
 		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e('Important Style', 'pz-linkcard' ); ?></th>
 			<td>
-				<?php pz_Checkbox($prop, 'flg-style-important', __('If the style is not applied due to the theme or plugin, you can apply it forcibly.', 'pz-linkcard' ).__('(Recommended)', 'pz-linkcard' ) ); ?>
+				<?php pz_linkcard_Checkbox($prop, 'flg-style-important', __('If the style is not applied due to the theme or plugin, you can apply it forcibly.', 'pz-linkcard' ).__('(Recommended)', 'pz-linkcard' ) ); ?>
 			</td>
 		</tr>
 		</table>
@@ -26,7 +26,7 @@
 		<tr>
 			<th scope="row"><?php esc_html_e('Publication and Update Dates', 'pz-linkcard' ); ?></th>
 			<td>
-				<?php pz_Option($prop, 'date-pattern', '', array(
+				<?php pz_linkcard_Option($prop, 'date-pattern', '', array(
 								''		=>		__('None', 'pz-linkcard' ),
 								'p'		=>		__('Post Date', 'pz-linkcard' ),
 								'u'		=>		__('Update Date', 'pz-linkcard' ),
@@ -75,13 +75,13 @@
 		<tr>
 			<th scope="row"><?php esc_html_e('Separator Line', 'pz-linkcard'); ?></th>
 			<td>
-				<?php pz_Checkbox($prop, 'separator', __('Display a separator line between site information and article content', 'pz-linkcard' ) ); ?>
+				<?php pz_linkcard_Checkbox($prop, 'separator', __('Display a separator line between site information and article content', 'pz-linkcard' ) ); ?>
 			</td>
 		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e('Hide Cut-off Lines', 'pz-linkcard'); ?></th>
 			<td>
-				<?php pz_Checkbox($prop, 'flg-hide-partial-lines', __('Hide text lines that are cut off at the bottom of the LinkCard.', 'pz-linkcard'). __('(Recommended)', 'pz-linkcard')); ?>
+				<?php pz_linkcard_Checkbox($prop, 'flg-hide-partial-lines', __('Hide text lines that are cut off at the bottom of the LinkCard.', 'pz-linkcard'). __('(Recommended)', 'pz-linkcard')); ?>
 			</td>
 		</tr>
 		<tr>
@@ -142,7 +142,7 @@
 			<th scope="row"><?php esc_html_e('Recurrence', 'pz-linkcard' ); ?></th>
 			<td>
 				<?php
-					echo sprintf(esc_html__('The %s are on the “Advanced” tab.', 'pz-linkcard'), '<a class="pz-schedule-setting-link" href="#pz-sns-recurrence-settings">'.esc_html__('settings', 'pz-linkcard').'</a>');
+					echo sprintf(/* translators: Link to the related settings. */ esc_html__('The %s are on the “Advanced” tab.', 'pz-linkcard'), '<a class="pz-schedule-setting-link" href="#pz-sns-recurrence-settings">'.esc_html__('settings', 'pz-linkcard').'</a>');
 				?>
 			</td>
 		</tr>
