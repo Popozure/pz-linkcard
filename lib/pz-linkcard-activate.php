@@ -5,6 +5,7 @@
 	}
 	$this->activate_now			=	true;
 
+
 	// WP-CRONの割り込みを停止
 	if	(wp_next_scheduled(self::CRON_CHECK ) ) {
 		wp_clear_scheduled_hook(self::CRON_CHECK );
@@ -16,6 +17,9 @@
 	// オプション取得
 	$stored_options	=	get_option(self::OPTION_NAME );
 	$result			=	$this->pz_LoadOptions();
+	if (!empty($this->options['flg-compress-js'])) {
+		$this->pz_SetJavaScript();
+	}
 	$stored_version	=	isset($this->options['plugin-version'] ) ? $this->options['plugin-version'] : null;
 	if	(is_array($stored_options ) && isset($stored_options['plugin-version'] ) ) {
 		$stored_version	=	$stored_options['plugin-version'];

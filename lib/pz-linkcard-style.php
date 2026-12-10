@@ -99,16 +99,18 @@
 				$file_text = str_replace('/*OPTION*/', $css, $file_text );
 				break;
 			case 'bubbles':
+			case 'bubbles2':
 			case 'shooting-stars':
 				$css = '.lkc-external-wrap, .lkc-internal-wrap { position: relative; isolation: isolate; }';
 				$css .= '.lkc-external-wrap::before, .lkc-internal-wrap::before, .lkc-external-wrap::after, .lkc-internal-wrap::after { content: ""; display: block; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }';
 				$css .= '.lkc-external-wrap .lkc-card, .lkc-internal-wrap .lkc-card { position: relative; z-index: 1; } .lkc-external-wrap .lkc-heading, .lkc-internal-wrap .lkc-heading { z-index: 2; }';
-				if ($prop['special-format'] === 'bubbles' || $prop['special-format'] === 'shooting-stars') {
-					$effect = $prop['special-format'] === 'bubbles' ? 'bubbles' : 'meteors';
+				if (in_array($prop['special-format'], array('bubbles', 'bubbles2'), true) || $prop['special-format'] === 'shooting-stars') {
+					$effect = $prop['special-format'] === 'shooting-stars' ? 'meteors' : $prop['special-format'];
 					$css .= '.lkc-external-wrap, .lkc-internal-wrap { --pz-lkc-card-effect: '.$effect.'; }';
 					$css .= '.lkc-external-wrap::before, .lkc-internal-wrap::before, .lkc-external-wrap::after, .lkc-internal-wrap::after { display: none; }';
 					$css .= '.pz-lkc-card-effect-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }';
 					$css .= '.pz-lkc-bubble { position: absolute; display: block; box-sizing: border-box; width: var(--pz-lkc-effect-size); height: var(--pz-lkc-effect-size); border-radius: 50%; border: 1px solid rgba(165, 225, 250, .8); background: radial-gradient(ellipse at 28% 23%, rgba(255,255,255,.9), transparent 16%), radial-gradient(circle at 35% 30%, rgba(210,250,255,.18), transparent 65%, rgba(235,185,245,.23) 86%, rgba(145,225,245,.35)); box-shadow: inset 1px 1px 3px rgba(255,255,255,.65), inset -1px -1px 3px rgba(225,170,240,.4); animation: pz-lkc-bubble-float var(--pz-lkc-effect-duration) linear var(--pz-lkc-effect-delay) infinite, pz-lkc-bubble-sway var(--pz-lkc-bubble-sway-duration) ease-in-out var(--pz-lkc-bubble-sway-delay) infinite alternate; }';
+					$css .= '.pz-lkc-card-effect-layer.pz-lkc-bubble-front-layer{z-index:3;pointer-events:none}.pz-lkc-bubble-lens{overflow:hidden;isolation:isolate;pointer-events:none}.pz-lkc-bubble-lens-scene{position:absolute;display:block;top:-1px;left:-1px;transform-origin:0 0;pointer-events:none;z-index:-1}.pz-lkc-bubble-lens::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit;pointer-events:none}';
 					$css .= '@keyframes pz-lkc-bubble-sway { from { translate: calc(var(--pz-lkc-bubble-sway) * -1) 0; } to { translate: var(--pz-lkc-bubble-sway) 0; } }';
 					$css .= '@keyframes pz-lkc-bubble-float { 0% { transform: translate(0,0); opacity: 0; } 12% { opacity: .9; } 85% { opacity: .7; } 100% { transform: translate(var(--pz-lkc-effect-dx), var(--pz-lkc-effect-dy)); opacity: 0; } }';
 					$css .= '.pz-lkc-sky-star { position: absolute; width: var(--pz-lkc-star-size); height: var(--pz-lkc-star-size); border-radius: 50%; background: #f3f8ff; box-shadow: 0 0 4px rgba(195,225,255,.8); animation: pz-lkc-sky-twinkle var(--pz-lkc-star-duration) ease-in-out var(--pz-lkc-star-delay) infinite alternate; pointer-events: none; } @keyframes pz-lkc-sky-twinkle { from { opacity: .2; transform: scale(.7); } to { opacity: .95; transform: scale(1.15); } }';
@@ -122,10 +124,12 @@
 				break;
 			case 'border-light':
 			case 'ink':
+			case 'ink2':
+			case 'cat':
 			case 'radar':
 			case 'mist':
 			case 'snow-crystals':
-			case 'comet':
+			case 'trail':
 			case 'fireflies':
 			case 'neon-circuit':
 			case 'spotlight':
@@ -147,11 +151,15 @@
 				$css .= '.pz-lkc-effect-rainy-window, .pz-lkc-effect-rainy-window2 { background: linear-gradient(135deg,rgba(180,220,240,.08),rgba(235,250,255,.05)); } .pz-lkc-rain-canvas { display: block; width: 100%; height: 100%; }';
 				$css .= '.pz-lkc-effect-border-light { box-sizing: border-box; padding: 2px; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite: exclude; } .pz-lkc-border-glow { position: absolute; inset: -100%; display: block; background: conic-gradient(from 0deg, transparent 0deg 220deg, rgba(115,220,255,.25) 250deg, #b2f3ff 280deg, white 290deg, #dcb8ff 300deg, transparent 330deg); animation: pz-lkc-border-orbit 8s linear infinite; } .lkc-external-wrap:hover .pz-lkc-border-glow, .lkc-internal-wrap:hover .pz-lkc-border-glow { filter: brightness(1.3); } @keyframes pz-lkc-border-orbit { to { transform: rotate(360deg); } }';
 				$css .= '.pz-lkc-snow-crystal { position: absolute; display: block; width: var(--pz-lkc-size); height: var(--pz-lkc-size); background-repeat: no-repeat; background-size: contain; animation: pz-lkc-soft-fall var(--pz-lkc-duration) linear var(--pz-lkc-delay) infinite, pz-lkc-soft-sway var(--pz-lkc-sway-duration) ease-in-out var(--pz-lkc-delay) infinite alternate; } .pz-lkc-snow-crystal { filter: drop-shadow(0 0 2px rgba(160,225,255,.55)); } @keyframes pz-lkc-soft-fall { 0% { transform: translate(0,0) rotate(0deg); opacity: 0; } 12% { opacity: .85; } 85% { opacity: .75; } 100% { transform: translate(var(--pz-lkc-end-x),var(--pz-lkc-end-y)) rotate(var(--pz-lkc-rotation)); opacity: 0; } } @keyframes pz-lkc-soft-sway { from { translate: calc(var(--pz-lkc-sway) * -1) 0; } to { translate: var(--pz-lkc-sway) 0; } }';
+				if ($prop['special-format'] === 'cat') {
+					$css .= '.pz-lkc-effect-cat{z-index:3}.pz-lkc-cat-walker{position:absolute;bottom:0;left:4px;display:block;width:96px;height:76.3636px;animation:pz-lkc-cat-walk var(--pz-lkc-cat-duration) linear var(--pz-lkc-cat-delay) infinite}.pz-lkc-cat-facing{display:block;width:100%;height:100%;animation:pz-lkc-cat-turn var(--pz-lkc-cat-duration) steps(1,end) var(--pz-lkc-cat-delay) infinite}.pz-lkc-cat-sprite{display:block;width:100%;height:100%;background-image:url("'.esc_url(add_query_arg('ver', filemtime($this->plugin_dir_path.'img/cat-walk.png'), $this->plugin_dir_url.'img/cat-walk.png')).'");background-size:768px 100%;background-repeat:repeat-x;animation:pz-lkc-cat-frames 1.1s steps(8,end) infinite}@keyframes pz-lkc-cat-frames{to{background-position:-768px 0}}@keyframes pz-lkc-cat-walk{0%,100%{transform:translateX(0)}50%{transform:translateX(var(--pz-lkc-cat-distance))}}@keyframes pz-lkc-cat-turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}@media(prefers-reduced-motion:reduce){.pz-lkc-effect-cat *{animation:none}}';
+				}
+				$css .= '.pz-lkc-ink-splat{position:absolute;display:block;width:var(--pz-lkc-size);height:var(--pz-lkc-size);background-size:contain;background-repeat:no-repeat;animation:pz-lkc-ink-splash var(--pz-lkc-duration) linear var(--pz-lkc-delay) infinite}@keyframes pz-lkc-ink-splash{0%,3%{opacity:0;transform:translate(-50%,-50%) rotate(var(--pz-lkc-rotation)) scale(.08)}7%{opacity:1;transform:translate(-50%,-50%) rotate(var(--pz-lkc-rotation)) scale(1.16,.88)}11%,70%{opacity:.95;transform:translate(-50%,-50%) rotate(var(--pz-lkc-rotation)) scale(1)}92%,100%{opacity:0;transform:translate(-50%,-45%) rotate(var(--pz-lkc-rotation)) scale(1.04)}}@media(prefers-reduced-motion:reduce){.pz-lkc-ink-splat{animation:none;opacity:.65;transform:translate(-50%,-50%) rotate(var(--pz-lkc-rotation))}}';
 				$css .= '.pz-lkc-ink-cloud { position: absolute; display: block; width: var(--pz-lkc-size); height: var(--pz-lkc-size); border-radius: 48% 52% 60% 40%; background: radial-gradient(ellipse at 40% 40%, var(--pz-lkc-color), transparent 68%); animation: pz-lkc-ink-bloom var(--pz-lkc-duration) ease-in-out var(--pz-lkc-delay) infinite; } @keyframes pz-lkc-ink-bloom { 0% { transform: translate(-50%,-50%) scale(.15) rotate(0deg); opacity: 0; } 35% { opacity: .48; } 70% { opacity: .28; } 100% { transform: translate(calc(-50% + var(--pz-lkc-end-x)),calc(-50% + var(--pz-lkc-end-y))) scale(1.4) rotate(60deg); opacity: 0; } }';
 				$css .= '.pz-lkc-effect-radar { background: repeating-radial-gradient(circle at center, transparent 0 29px, rgba(105,195,160,.16) 30px 31px, transparent 32px 60px); } .pz-lkc-radar-sweep { position: absolute; display: block; left: 50%; top: 50%; width: var(--pz-lkc-size); height: var(--pz-lkc-size); border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg 300deg, rgba(90,235,180,.02) 310deg, rgba(90,235,180,.32) 358deg, transparent 360deg); animation: pz-lkc-radar-turn 8s linear infinite; } .pz-lkc-radar-dot { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #a8f5cb; box-shadow: 0 0 5px #78dfac; animation: pz-lkc-radar-blip 8s linear var(--pz-lkc-delay) infinite; } @keyframes pz-lkc-radar-turn { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } } @keyframes pz-lkc-radar-blip { 0% { opacity: 1; } 10% { opacity: .6; } 50%,100% { opacity: .08; } }';
 				$css .= '.pz-lkc-mist-bank { position: absolute; display: block; inset: -25% -35%; background: radial-gradient(ellipse at 30% 60%,rgba(230,242,250,.7),transparent 48%),radial-gradient(ellipse at 70% 30%,rgba(170,195,215,.18),transparent 40%),radial-gradient(ellipse at 80% 80%,rgba(255,255,255,.7),transparent 45%); animation: pz-lkc-mist-drift var(--pz-lkc-duration) ease-in-out var(--pz-lkc-delay) infinite alternate; } .pz-lkc-mist-bank:nth-child(2) { animation-direction: alternate-reverse; } @keyframes pz-lkc-mist-drift { from { transform: translate(-12%,2%) scale(1); opacity: .2; } to { transform: translate(14%,-3%) scale(1.08); opacity: .65; } }';
-				$css .= '.pz-lkc-comet-segment { position: absolute; display: block; height: 2px; border-radius: 2px; transform-origin: left center; background: linear-gradient(90deg,rgba(145,205,255,.05),rgba(170,225,255,.6),white); box-shadow: 0 0 6px rgba(150,220,255,.7); animation: pz-lkc-comet-fade .65s ease-out both; } .pz-lkc-comet-segment::after { content: ""; position: absolute; right: -1px; top: -1px; width: 4px; height: 4px; border-radius: 50%; background: white; box-shadow: 0 0 8px #a4e7ff; } @keyframes pz-lkc-comet-fade { from { opacity: .95; } to { opacity: 0; } }';
-				$css .= '@media (prefers-reduced-motion: reduce) { .pz-lkc-decorative-layer * { animation: none; transition: none; } .pz-lkc-firefly { opacity: .55; } .pz-lkc-circuit-pulse { stroke-dasharray: none; opacity: .35; } .pz-lkc-confetti-piece, .pz-lkc-comet-segment { display: none; } .pz-lkc-ink-cloud { opacity: .2; transform: translate(-50%,-50%); } .pz-lkc-radar-sweep { transform: translate(-50%,-50%); } .pz-lkc-radar-dot { opacity: .4; } .pz-lkc-mist-bank { opacity: .35; } }';
+				$css .= '.pz-lkc-trail-segment { position: absolute; display: block; height: 2px; border-radius: 2px; transform-origin: left center; background: linear-gradient(90deg,rgba(145,205,255,.05),rgba(170,225,255,.6),white); box-shadow: 0 0 6px rgba(150,220,255,.7); animation: pz-lkc-trail-fade .65s ease-out both; } .pz-lkc-trail-segment::after { content: ""; position: absolute; right: -1px; top: -1px; width: 4px; height: 4px; border-radius: 50%; background: white; box-shadow: 0 0 8px #a4e7ff; } @keyframes pz-lkc-trail-fade { from { opacity: .95; } to { opacity: 0; } }';
+				$css .= '@media (prefers-reduced-motion: reduce) { .pz-lkc-decorative-layer * { animation: none; transition: none; } .pz-lkc-firefly { opacity: .55; } .pz-lkc-circuit-pulse { stroke-dasharray: none; opacity: .35; } .pz-lkc-confetti-piece, .pz-lkc-trail-segment { display: none; } .pz-lkc-ink-cloud { opacity: .2; transform: translate(-50%,-50%); } .pz-lkc-radar-sweep { transform: translate(-50%,-50%); } .pz-lkc-radar-dot { opacity: .4; } .pz-lkc-mist-bank { opacity: .35; } }';
 				$file_text = str_replace('/*OPTION*/', $css, $file_text );
 				break;
 			case 'hologram':
@@ -181,12 +189,16 @@
 				$file_text = str_replace('/*OPTION*/', $css, $file_text );
 				break;
 			case 'falling-sakura':
+			case 'sakura-blizzard':
 				$css = '.lkc-external-wrap, .lkc-internal-wrap { position: relative; isolation: isolate; --pz-lkc-sakura-enabled: 1; }';
-				$css .= '.pz-lkc-sakura-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }';
+				$css .= '.lkc-external-wrap, .lkc-internal-wrap { --pz-lkc-sakura-blizzard: '.($prop['special-format'] === 'sakura-blizzard' ? '1' : '0').'; }';
+				$css .= '.pz-lkc-sakura-layer, .pz-lkc-sakura-front-layer { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }';
+				$css .= '.pz-lkc-sakura-front-layer { z-index: 3; }';
 				$css .= '.pz-lkc-sakura-petal { position: absolute; display: block; width: var(--pz-lkc-sakura-size); height: var(--pz-lkc-sakura-height); animation: pz-lkc-sakura-drift var(--pz-lkc-sakura-duration) linear var(--pz-lkc-sakura-delay) infinite; }';
 				$css .= '.pz-lkc-sakura-petal svg { display: block; width: 100%; height: 100%; overflow: visible; color: var(--pz-lkc-sakura-color); animation: pz-lkc-sakura-flutter var(--pz-lkc-sakura-flutter-duration) ease-in-out var(--pz-lkc-sakura-flutter-delay) infinite alternate; transform-origin: center; }';
 				$css .= '.lkc-external-wrap .lkc-card, .lkc-internal-wrap .lkc-card { position: relative; z-index: 1; } .lkc-external-wrap .lkc-heading, .lkc-internal-wrap .lkc-heading { z-index: 2; }';
 				$css .= '@keyframes pz-lkc-sakura-drift { 0% { transform: translate(0, 0); } 25% { transform: translate(var(--pz-lkc-sakura-sway-1), var(--pz-lkc-sakura-y-1)); } 50% { transform: translate(var(--pz-lkc-sakura-sway-2), var(--pz-lkc-sakura-y-2)); } 75% { transform: translate(var(--pz-lkc-sakura-sway-3), var(--pz-lkc-sakura-y-3)); } 100% { transform: translate(var(--pz-lkc-sakura-drift-x), var(--pz-lkc-sakura-fall-y)); } }';
+				$css .= '@keyframes pz-lkc-sakura-nearest-drift { 0%,89% { transform: translate(0, 0); } 91.75% { transform: translate(var(--pz-lkc-sakura-sway-1), var(--pz-lkc-sakura-y-1)); } 94.5% { transform: translate(var(--pz-lkc-sakura-sway-2), var(--pz-lkc-sakura-y-2)); } 97.25% { transform: translate(var(--pz-lkc-sakura-sway-3), var(--pz-lkc-sakura-y-3)); } 100% { transform: translate(var(--pz-lkc-sakura-drift-x), var(--pz-lkc-sakura-fall-y)); } }';
 				$css .= '@keyframes pz-lkc-sakura-flutter { 0% { transform: rotate(var(--pz-lkc-sakura-rotation-start)) scaleX(.72); } 100% { transform: rotate(var(--pz-lkc-sakura-rotation-end)) scaleX(1.08); } }';
 				$css .= '@media (prefers-reduced-motion: reduce) { .pz-lkc-sakura-petal, .pz-lkc-sakura-petal svg { animation: none; } }';
 				$file_text = str_replace('/*OPTION*/', $css, $file_text );
@@ -1277,6 +1289,7 @@
 			// CSSファイルを書き出す
 			$result			=	file_put_contents(PZLKC_DIR_STYLE.$filename.'.css',		$css_text );
 			$result_comp	=	file_put_contents(PZLKC_DIR_STYLE.$filename.'.min.css',	$css_text_comp );
+			if ($result_comp === strlen($css_text_comp) && !empty($prop['flg-compress'])) $compressed_count++;
 
 			if ($result || $result_comp ) {
 				$result		=	1;

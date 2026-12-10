@@ -397,7 +397,7 @@
 												onMouseDown: (event) => event.preventDefault(),
 												onMouseEnter: (event) => event.currentTarget.focus(),
 												onMouseMove: (event) => {
-													if (document.activeElement !== event.currentTarget) event.currentTarget.focus();
+													if (event.currentTarget.ownerDocument.activeElement !== event.currentTarget) event.currentTarget.focus();
 												},
 												onFocus: () => setSelectedResultIndex(index),
 												onBlur: (event) => {
@@ -594,6 +594,7 @@
 	);
 
 	registerBlockType(blockName, {
+		apiVersion: 3,
 		title: blockTitle,
 		icon,
 		category: "widgets",

@@ -57,7 +57,8 @@
 
 	function openUrlDialog(editor, value) {
 		const insertButton = document.getElementById("pz-insert");
-		if (insertButton && tinymce.translate) insertButton.value = tinymce.translate("Insert Linkcard");
+		const insertLabel = document.getElementById("pz-code")?.dataset.insertLinkcardLabel;
+		if (insertButton && insertLabel) insertButton.value = insertLabel;
 		document.getElementById("pz-overlay").style.display = "block";
 		document.getElementById("pz-modal").style.display = "block";
 		const input = document.getElementById("pz-url");
@@ -313,9 +314,9 @@
 				});
 			});
 			ed.addButton(id, {
-				title: "Insert Linkcard",
+				title: document.getElementById("pz-code")?.dataset.insertLinkcardLabel || "Insert Linkcard",
 				cmd: id,
-				image: url + "/mce-button.png"
+				image: document.getElementById("pz-code")?.dataset.buttonIconUrl || url + "/mce-button.png"
 			});
 			ed.addCommand(id, function() {
 				activeVisualCard = null;
@@ -328,7 +329,7 @@
 		},
 	} );
 	tinymce.PluginManager.add("pz_linkcard_tinymce", tinymce.plugins.pz_linkcard_tinymce);
-	tinymce.PluginManager.requireLangPack("pz_linkcard_tinymce");
+	// Labels are supplied by WordPress; do not request a language file relative to this script.
 
 	// [ESC]キーが押されたらCLOSEをクリック
 	document.addEventListener("keydown", function(e) {

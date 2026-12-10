@@ -1,0 +1,57 @@
+/* Block Editor - Pz-LinkCard shortcode */
+.pz-linkcard-block-inserter-preview {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 0;
+}
+
+.editor-styles-wrapper .pz-linkcard-block-editor,
+.block-editor-block-list__block .pz-linkcard-block-editor {
+	box-sizing: border-box;
+	margin-top: 20px;
+	margin-bottom: 16px;
+	padding: 20px 24px;
+	border: 1px solid #1e1e1e;
+	background-color: #f8fcff;
+}
+
+.editor-styles-wrapper .wp-block[data-type="core/shortcode"] .pz-linkcard-block-editor,
+.block-editor-block-list__block[data-type="core/shortcode"] .pz-linkcard-block-editor {
+	margin-top: 12px;
+	margin-bottom: 12px;
+}
+
+.editor-styles-wrapper .pz-linkcard-block-editor.is-selected,
+.editor-styles-wrapper .pz-linkcard-block-editor.has-child-selected,
+.editor-styles-wrapper .wp-block.is-selected .pz-linkcard-block-editor,
+.editor-styles-wrapper .wp-block.has-child-selected .pz-linkcard-block-editor,
+.block-editor-block-list__block .pz-linkcard-block-editor.is-selected,
+.block-editor-block-list__block .pz-linkcard-block-editor.has-child-selected,
+.block-editor-block-list__block.is-selected .pz-linkcard-block-editor,
+.block-editor-block-list__block.has-child-selected .pz-linkcard-block-editor {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #3858e9);
+}
+
+.editor-styles-wrapper .pz-linkcard-block-editor code,
+.block-editor-block-list__block .pz-linkcard-block-editor code {
+	display: block;
+	overflow-wrap: anywhere;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.editor-styles-wrapper .pz-linkcard-block-editor__body,
+.block-editor-block-list__block .pz-linkcard-block-editor__body {
+	display: grid;
+	gap: 10px;
+}
+
+.editor-styles-wrapper .pz-linkcard-block-editor__title,
+.block-editor-block-list__block .pz-linkcard-block-editor__title {
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+

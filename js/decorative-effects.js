@@ -1,7 +1,7 @@
 (function () {
 	"use strict";
 	const selector = ".lkc-external-wrap, .lkc-internal-wrap";
-	const kinds = ["border-light", "ink", "radar", "mist", "snow-crystals", "comet", "fireflies", "neon-circuit", "spotlight", "confetti", "rainy-window", "rainy-window2", "trianglify", "star-road"];
+	const kinds = ["border-light", "ink", "ink2", "cat", "radar", "mist", "snow-crystals", "trail", "fireflies", "neon-circuit", "spotlight", "confetti", "rainy-window", "rainy-window2", "trianglify", "star-road"];
 	const palette = ["#67dce6", "#e7a0ef", "#ffd578", "#91e0ae", "#ff9fa8"];
 	const states = new Map();
 	const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -31,11 +31,16 @@
 	const makeState = (card, kind, width, height) => {
 		const layer = span(`pz-lkc-decorative-layer pz-lkc-effect-${kind}`);
 		layer.setAttribute("aria-hidden", "true");
-		const state = { card, kind, width, height, layer, timers: new Set(), pieces: new Map(), lastConfetti: -Infinity, lastComet: -Infinity, point: null };
-		if (kind === "star-road") {
+		const state = { card, kind, width, height, layer, timers: new Set(), pieces: new Map(), lastConfetti: -Infinity, lastTrail: -Infinity, point: null };
+		if (kind === "cat") {
+			const walker=span("pz-lkc-cat-walker"),facing=span("pz-lkc-cat-facing"),sprite=span("pz-lkc-cat-sprite");
+			facing.appendChild(sprite);walker.appendChild(facing);layer.appendChild(walker);
+			const distance=Math.max(0,width-104),duration=Math.max(8,distance/24*2);
+			props(walker,{"cat-distance":distance+"px","cat-duration":duration+"s","cat-delay":-random(0,duration)+"s"});
+		} else if (kind === "star-road") {
 			state.canvas=document.createElement("canvas");state.context=state.canvas.getContext("2d");layer.appendChild(state.canvas);
-			const warpColors=["240,248,255","135,210,255","210,165,255","255,215,135"];
-			state.stars=Array.from({length:88},()=>({angle:random(0,Math.PI*2),phase:Math.random(),duration:random(1.3,4.5),size:random(.5,1.3),acceleration:random(2.8,3.4),color:Math.random()<.05?warpColors[1+Math.floor(Math.random()*(warpColors.length-1))]:warpColors[0]}));
+			const warpColors=["240,248,255","135,210,255","210,165,255","255,215,135","145,235,180"];
+			state.stars=Array.from({length:88},()=>({angle:random(0,Math.PI*2),phase:Math.random(),duration:random(1.3,4.5),size:random(.5,1.3),acceleration:random(2.8,3.4),color:Math.random()<.2?warpColors[1+Math.floor(Math.random()*(warpColors.length-1))]:warpColors[0]}));
 		} else if (kind === "trianglify") {
 			// Original jittered triangular mesh; no external library or animation.
 			const cell=48,columns=Math.max(2,Math.ceil(width/cell)),rows=Math.max(2,Math.ceil(height/cell));
@@ -81,6 +86,35 @@
 				node.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 				node.style.left=`${random(-size/2,width-size/2)}px`;node.style.top=`${-size*2}px`;
 				props(node,{size:`${size}px`,duration:`${duration}s`,delay:`${-random(0,duration)}s`,"end-x":`${random(-width*.15,width*.15)}px`,"end-y":`${height+size*4}px`,rotation:`${random(180,540)}deg`,sway:`${random(8,28)}px`,"sway-duration":`${random(2,5)}s`});
+				layer.appendChild(node);
+			}
+		} else if (kind === "ink2") {
+			const colorPairs=[["#3539c6","#ed681d"],["#1716bd","#e89a17"],["#3b0bc7","#d1cb08"],["#6226d5","#ccdf38"],["#7504c0","#e65c08"],["#941bc2","#cebb1a"],["#b62baf","#99c832"],["#ce277c","#2dbb1b"],["#c83b70","#20b9ad"],["#df4b2d","#20b9ad"]];
+			const colors=colorPairs[Math.floor(random(0,colorPairs.length))];
+			const count=Math.max(6,Math.min(14,Math.round(width*height*.0001)));
+			for(let i=0;i<count;i++){
+				const node=span("pz-lkc-ink-splat"),color=colors[i%2];
+				const point=(angle,radius)=>({x:50+Math.cos(angle)*radius,y:50+Math.sin(angle)*radius});
+				const xy=p=>p.x.toFixed(2)+","+p.y.toFixed(2);
+				let splashes="";
+				const arms=Math.floor(random(17,23));
+				for(let j=0;j<arms;j++){
+					const angle=(j+random(-.18,.18))/arms*Math.PI*2,length=random(33,43),halfWidth=random(1.5,2.8);
+					const tip=point(angle,length),tx=-Math.sin(angle)*halfWidth,ty=Math.cos(angle)*halfWidth;
+					const left={x:tip.x+tx,y:tip.y+ty},right={x:tip.x-tx,y:tip.y-ty};
+					const outline="M"+xy(point(angle+.19,25))+" Q"+xy(point(angle+.07,28))+" "+xy(left)+" Q"+xy(point(angle,length+halfWidth*2))+" "+xy(right)+" Q"+xy(point(angle-.07,28))+" "+xy(point(angle-.19,25))+"Z";
+					splashes+='<path d="'+outline+'"/>';
+				}
+				let drops="";
+				for(let j=0;j<18;j++){
+					const angle=random(0,Math.PI*2),r=random(38,48),radius=random(.6,1.9);
+					drops+='<circle cx="'+(50+Math.cos(angle)*r).toFixed(2)+'" cy="'+(50+Math.sin(angle)*r).toFixed(2)+'" r="'+radius.toFixed(2)+'"/>';
+				}
+				const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g fill="'+color+'"><ellipse cx="50" cy="50" rx="28" ry="27"/>'+splashes+drops+'</g></svg>';
+				node.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+				node.style.left=random(0,100)+"%";node.style.top=random(0,100)+"%";
+				const duration=random(5,11);
+				props(node,{size:random(105,215)+"px",duration:duration+"s",delay:-random(0,duration)+"s",rotation:random(-180,180)+"deg"});
 				layer.appendChild(node);
 			}
 		} else if (kind === "ink") {
@@ -301,14 +335,16 @@
 			const travel=t/star.duration+star.phase,phase=travel%1;
 			const angle=star.angle+Math.floor(travel)*2.399963+rotation,dx=Math.cos(angle),dy=Math.sin(angle);
 			const distance=reach*Math.pow(phase,star.acceleration||3);
-			const brightness=Math.pow(phase,1.5);
-			const opacity=.035+brightness*.965,color=star.color||"240,248,255";
+			const brightness=1;
+			const color=star.color||"240,248,255";
 			const x=cx+(dx+steerX*.65)*distance,y=cy+(dy+steerY*.65)*distance;
-			const radius=star.size*(.5+phase);
+			const centerDistance=Math.hypot(x-cx,y-cy);
+			const opacity=Math.min(1,Math.max(0,centerDistance/32));
+			const radius=star.size*(.12+phase*1.38);
 			const halo=2+brightness*2.5;
 			ctx.fillStyle="rgba("+color+","+opacity*(.04+brightness*.17)+")";ctx.beginPath();ctx.arc(x,y,radius*halo,0,Math.PI*2);ctx.fill();
 			ctx.fillStyle="rgba("+color+","+opacity*(.12+brightness*.38)+")";ctx.beginPath();ctx.arc(x,y,radius*1.7,0,Math.PI*2);ctx.fill();
-			ctx.fillStyle="rgba("+color+","+opacity+")";ctx.beginPath();ctx.arc(x,y,star.size*(.5+phase),0,Math.PI*2);ctx.fill();
+			ctx.fillStyle="rgba("+color+","+opacity+")";ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
 		});
 	};
 	const requestRain = () => { if (!rainFrame && !document.hidden) rainFrame=window.requestAnimationFrame(renderRain); };
@@ -427,29 +463,29 @@
 			state.pieces.set(node,expiry);
 		}
 	};
-	const comet=(state,event)=>{
+	const trail=(state,event)=>{
 		if(reducedMotion.matches)return;
-		const now=performance.now();if(now-state.lastComet<16)return;
+		const now=performance.now();if(now-state.lastTrail<16)return;
 		const point=localPoint(state,event);if(!point)return;
 		const previous=state.point||point,dx=point.x-previous.x,dy=point.y-previous.y;
 		if(state.point&&Math.hypot(dx,dy)<1)return;
-		state.point=point;state.lastComet=now;
+		state.point=point;state.lastTrail=now;
 		while(state.layer.children.length>=60){const node=state.layer.firstElementChild,id=state.pieces.get(node);window.clearTimeout(id);state.timers.delete(id);state.pieces.delete(node);node.remove();}
-		const node=span("pz-lkc-comet-segment");node.style.left=`${previous.x}px`;node.style.top=`${previous.y}px`;node.style.width=`${Math.max(2,Math.hypot(dx,dy))}px`;node.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
+		const node=span("pz-lkc-trail-segment");node.style.left=`${previous.x}px`;node.style.top=`${previous.y}px`;node.style.width=`${Math.max(2,Math.hypot(dx,dy))}px`;node.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;
 		state.layer.appendChild(node);const expiry=after(state,()=>{node.remove();state.pieces.delete(node);},700);state.pieces.set(node,expiry);
 	};
-	const clearLights=()=>states.forEach(state=>{state.layer.classList.remove("pz-lkc-light-active");if(state.kind==="comet")state.point=null;if(state.kind==="star-road"){state.warpPointer=null;state.warpLastTime=null;}if(["rainy-window", "rainy-window2"].includes(state.kind)){releaseRain(state);}});
+	const clearLights=()=>states.forEach(state=>{state.layer.classList.remove("pz-lkc-light-active");if(state.kind==="trail")state.point=null;if(state.kind==="star-road"){state.warpPointer=null;state.warpLastTime=null;}if(["rainy-window", "rainy-window2"].includes(state.kind)){releaseRain(state);}});
 	const init=()=>{
 		new MutationObserver(observe).observe(document.documentElement,{childList:true,subtree:true});
-		document.addEventListener("pointerover",event=>{if(event.pointerType==="touch")return;const state=stateAt(event);if(!state)return;if(state.kind==="spotlight")spotlight(state,event);if(state.kind==="comet")comet(state,event);if(state.kind==="confetti"&&!state.card.contains(event.relatedTarget))confetti(state,event);},{passive:true});
-		document.addEventListener("pointermove",event=>{if(event.pointerType==="touch")return;const state=stateAt(event);if(["rainy-window", "rainy-window2"].includes(state?.kind))touchRain(state,event);if(state?.kind==="star-road")steerStarRoad(state,event);if(state?.kind==="spotlight")spotlight(state,event);if(state?.kind==="comet")comet(state,event);if(state?.kind==="confetti"&&performance.now()-state.lastConfetti>=60)confetti(state,event,4);},{passive:true});
-		document.addEventListener("pointerout",event=>{const state=stateAt(event);if(state&&!state.card.contains(event.relatedTarget)){state.layer.classList.remove("pz-lkc-light-active");if(state.kind==="comet")state.point=null;if(state.kind==="star-road"){state.warpPointer=null;state.warpLastTime=null;}if(["rainy-window", "rainy-window2"].includes(state.kind))releaseRain(state);}});
-		document.addEventListener("pointerdown",event=>{const state=stateAt(event);if(!state)return;if(state.kind==="comet")comet(state,event);if(state.kind==="confetti")confetti(state,event);if(state.kind==="spotlight"){spotlight(state,event);if(event.pointerType==="touch")after(state,()=>state.layer.classList.remove("pz-lkc-light-active"),1500);}},{passive:true});
+		document.addEventListener("pointerover",event=>{if(event.pointerType==="touch")return;const state=stateAt(event);if(!state)return;if(state.kind==="spotlight")spotlight(state,event);if(state.kind==="trail")trail(state,event);if(state.kind==="confetti"&&!state.card.contains(event.relatedTarget))confetti(state,event);},{passive:true});
+		document.addEventListener("pointermove",event=>{if(event.pointerType==="touch")return;const state=stateAt(event);if(["rainy-window", "rainy-window2"].includes(state?.kind))touchRain(state,event);if(state?.kind==="star-road")steerStarRoad(state,event);if(state?.kind==="spotlight")spotlight(state,event);if(state?.kind==="trail")trail(state,event);if(state?.kind==="confetti"&&performance.now()-state.lastConfetti>=60)confetti(state,event,4);},{passive:true});
+		document.addEventListener("pointerout",event=>{const state=stateAt(event);if(state&&!state.card.contains(event.relatedTarget)){state.layer.classList.remove("pz-lkc-light-active");if(state.kind==="trail")state.point=null;if(state.kind==="star-road"){state.warpPointer=null;state.warpLastTime=null;}if(["rainy-window", "rainy-window2"].includes(state.kind))releaseRain(state);}});
+		document.addEventListener("pointerdown",event=>{const state=stateAt(event);if(!state)return;if(state.kind==="trail")trail(state,event);if(state.kind==="confetti")confetti(state,event);if(state.kind==="spotlight"){spotlight(state,event);if(event.pointerType==="touch")after(state,()=>state.layer.classList.remove("pz-lkc-light-active"),1500);}},{passive:true});
 		const refreshLenses=()=>{states.forEach(state=>{state.lenses?.forEach(lens=>lens.remove());state.lenses?.clear();});scheduleScan();requestRain();};
 		document.addEventListener("input",refreshLenses,true);document.addEventListener("change",refreshLenses,true);
 		document.addEventListener("scroll",()=>{clearLights();requestRain();},true);
 		window.addEventListener("resize",scheduleScan);window.addEventListener("load",observe);window.addEventListener("blur",clearLights);
-		reducedMotion.addEventListener("change",()=>{clearLights();states.forEach(state=>{if(state.kind==="confetti"||state.kind==="comet"){state.timers.forEach(id=>window.clearTimeout(id));state.timers.clear();state.pieces.clear();while(state.layer.firstElementChild)state.layer.firstElementChild.remove();}});lastRain=0;requestRain();});
+		reducedMotion.addEventListener("change",()=>{clearLights();states.forEach(state=>{if(state.kind==="confetti"||state.kind==="trail"){state.timers.forEach(id=>window.clearTimeout(id));state.timers.clear();state.pieces.clear();while(state.layer.firstElementChild)state.layer.firstElementChild.remove();}});lastRain=0;requestRain();});
 		document.addEventListener("visibilitychange",()=>{if(document.hidden){clearLights();window.cancelAnimationFrame(rainFrame);rainFrame=0;lastRain=0;}else requestRain();});
 		observe();
 	};

@@ -11,28 +11,47 @@
 
     const randomBetween = (min, max) => min + Math.random() * (max - min);
 
-    const createLayer = (width, height) => {
+    const createLayer = (width, height, blizzard) => {
         const layer = document.createElement("span");
         layer.className = "pz-lkc-sakura-layer";
         layer.setAttribute("aria-hidden", "true");
         layer.dataset.width = String(width);
         layer.dataset.height = String(height);
+        layer.dataset.blizzard = String(blizzard);
+        const front = document.createElement("span");
+        front.className = "pz-lkc-sakura-front-layer";
+        front.setAttribute("aria-hidden", "true");
+        layer.frontLayer = front;
 
-        const count = Math.max(7, Math.min(28, Math.round(width * height * 0.00016)));
-        for (let index = 0; index < count; index++) {
-            const size = randomBetween(8, 17);
+        const count = blizzard ? Math.max(24, Math.min(80, Math.round(width * height * 0.0005))) : Math.max(7, Math.min(28, Math.round(width * height * 0.00016)));
+        for (let index = 0; index < count + (blizzard ? 1 : 0); index++) {
+            const nearest = blizzard && index === count;
+            const depth = nearest ? 8 : (blizzard ? index % 8 : 0);
+            const foreground = depth >= 4;
+            const blurred = depth >= 6;
+            const proximity = nearest ? 1.8 : blurred ? (depth === 7 ? randomBetween(.65, 1) : randomBetween(.2, .55)) : 0;
+            const size = nearest ? randomBetween(85, 115) : blurred ? 22 + proximity * 30 : (foreground ? randomBetween(16, 24) : randomBetween(8, 17));
             const petalHeight = size * 4 / 3;
-            const duration = randomBetween(8, 16);
+
             // Keep the entire rotating petal outside the card at both loop boundaries.
-            const clearance = Math.hypot(size, petalHeight) + 2;
-            const startY = -clearance;
-            const travelY = height + clearance - startY;
-            const driftX = randomBetween(-width * 0.22, width * 0.22);
-            const sway = randomBetween(8, Math.max(14, Math.min(44, width * 0.1)));
+            const clearance = Math.hypot(size, petalHeight) + 2 + proximity * 10;
+            const startY = nearest ? randomBetween(-height * .15, height * .35) : blizzard ? randomBetween(-height * .6, height) : -clearance;
+            const travelY = blizzard ? randomBetween(height * .35, height * .6) : height + clearance - startY;
+            const driftX = blizzard ? width + clearance * 2 : randomBetween(-width * 0.22, width * 0.22);
+            const speed = nearest ? 520 : blurred ? 170 + proximity * 150 : foreground ? randomBetween(110, 140) : randomBetween(60, 85);
+            const duration = blizzard ? driftX / speed / (nearest ? .11 : 1) : randomBetween(8, 16);
+            const sway = blizzard ? randomBetween(4, Math.min(18, width * .04)) : randomBetween(8, Math.max(14, Math.min(44, width * 0.1)));
             const direction = Math.random() < 0.5 ? -1 : 1;
             const petal = document.createElement("span");
             petal.className = "pz-lkc-sakura-petal";
-            petal.style.left = `${randomBetween(0, Math.max(0, width - size)).toFixed(2)}px`;
+            if (nearest) petal.style.animationName = "pz-lkc-sakura-nearest-drift";
+            if (blizzard && !foreground) {
+                petal.style.filter = "brightness(.7)";
+            }
+            if (blurred) {
+                petal.style.filter = "blur(" + (.4 + proximity * 3).toFixed(2) + "px)";
+            }
+            petal.style.left = `${(blizzard ? -clearance : randomBetween(0, Math.max(0, width - size))).toFixed(2)}px`;
             petal.style.top = `${startY.toFixed(2)}px`;
             petal.style.setProperty("--pz-lkc-sakura-size", `${size.toFixed(2)}px`);
             petal.style.setProperty("--pz-lkc-sakura-height", `${petalHeight.toFixed(2)}px`);
@@ -40,14 +59,14 @@
             petal.style.setProperty("--pz-lkc-sakura-delay", `${(-Math.random() * duration).toFixed(2)}s`);
             petal.style.setProperty("--pz-lkc-sakura-fall-y", `${travelY.toFixed(2)}px`);
             petal.style.setProperty("--pz-lkc-sakura-drift-x", `${driftX.toFixed(2)}px`);
-            petal.style.setProperty("--pz-lkc-sakura-sway-1", `${(direction * sway).toFixed(2)}px`);
-            petal.style.setProperty("--pz-lkc-sakura-sway-2", `${(-direction * sway * 0.65).toFixed(2)}px`);
-            petal.style.setProperty("--pz-lkc-sakura-sway-3", `${(direction * sway * 0.35).toFixed(2)}px`);
+            petal.style.setProperty("--pz-lkc-sakura-sway-1", `${(direction * sway + (blizzard ? driftX * .25 : 0)).toFixed(2)}px`);
+            petal.style.setProperty("--pz-lkc-sakura-sway-2", `${(-direction * sway * 0.65 + (blizzard ? driftX * .5 : 0)).toFixed(2)}px`);
+            petal.style.setProperty("--pz-lkc-sakura-sway-3", `${(direction * sway * 0.35 + (blizzard ? driftX * .75 : 0)).toFixed(2)}px`);
             petal.style.setProperty("--pz-lkc-sakura-y-1", `${(travelY * 0.25).toFixed(2)}px`);
             petal.style.setProperty("--pz-lkc-sakura-y-2", `${(travelY * 0.5).toFixed(2)}px`);
             petal.style.setProperty("--pz-lkc-sakura-y-3", `${(travelY * 0.75).toFixed(2)}px`);
             petal.style.setProperty("--pz-lkc-sakura-color", colors[Math.floor(Math.random() * colors.length)]);
-            petal.style.setProperty("--pz-lkc-sakura-flutter-duration", `${randomBetween(1.2, 3.8).toFixed(2)}s`);
+            petal.style.setProperty("--pz-lkc-sakura-flutter-duration", `${(blizzard ? randomBetween(.45, 1.2) : randomBetween(1.2, 3.8)).toFixed(2)}s`);
             petal.style.setProperty("--pz-lkc-sakura-flutter-delay", `${(-Math.random() * 4).toFixed(2)}s`);
             const rotation = randomBetween(-150, 150);
             petal.style.setProperty("--pz-lkc-sakura-rotation-start", `${rotation.toFixed(2)}deg`);
@@ -64,7 +83,7 @@
             shape.setAttribute("stroke-linejoin", "round");
             svg.appendChild(shape);
             petal.appendChild(svg);
-            layer.appendChild(petal);
+            (foreground ? front : layer).appendChild(petal);
         }
         return layer;
     };
@@ -80,8 +99,10 @@
         });
         cards.forEach(card => {
             const enabled = window.getComputedStyle(card).getPropertyValue("--pz-lkc-sakura-enabled").trim() === "1";
+            const blizzard = window.getComputedStyle(card).getPropertyValue("--pz-lkc-sakura-blizzard").trim() === "1";
             const existing = card.querySelector(layerSelector);
             if (!enabled) {
+                existing?.frontLayer?.remove();
                 existing?.remove();
                 resizeObserver?.unobserve(card);
                 observedCards.delete(card);
@@ -93,9 +114,12 @@
             }
             const width = Math.max(1, card.clientWidth);
             const height = Math.max(1, card.clientHeight);
-            if (existing && Number(existing.dataset.width) === width && Number(existing.dataset.height) === height) return;
-            existing?.remove();
-            card.appendChild(createLayer(width, height));
+            if (existing && Number(existing.dataset.width) === width && Number(existing.dataset.height) === height && existing.dataset.blizzard === String(blizzard)) return;
+            existing?.frontLayer?.remove();
+                existing?.remove();
+            const layer = createLayer(width, height, blizzard);
+            card.appendChild(layer);
+            if (layer.frontLayer.childElementCount) card.appendChild(layer.frontLayer);
         });
     };
 

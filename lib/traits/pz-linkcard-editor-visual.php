@@ -40,15 +40,22 @@ trait Pz_LinkCard_Editor_Visual {
 		return	post_type_supports($post_type, 'editor' );
 	}
 
+	// Quicktags 本体の実行後にボタンを登録する。
+	private function enqueue_quicktags_button($hook) {
+		if (empty($this->options['flg-edit-qtag']) || !in_array($hook, array('post.php', 'post-new.php'), true)) {
+			return;
+		}
+		$screen = get_current_screen();
+		if (!$screen || $screen->base !== 'post' || !post_type_supports($screen->post_type ?: 'post', 'editor')) {
+			return;
+		}
+		wp_enqueue_script('quicktags');
+		wp_add_inline_script('quicktags', 'QTags.addButton(' . implode(',', array_map('wp_json_encode', array('pz-lkc', __('Linkcard', 'pz-linkcard'), '['.$this->options['code1'].' url="', '"]', '', __('Make Linkcard', 'pz-linkcard')))) . ');', 'after');
+	}
+
 	// 管理画面時の設定（フッター）
 	public	function	action_admin_print_footer_scripts() {
 
-		// テキスト エディタ用のクイックタグ
-		if	($this->options['flg-edit-qtag'] ) {
-			if	(wp_script_is('quicktags' ) ) {
-				echo '<script>QTags.addButton(\'pz-lkc\',\''.esc_js(__('Linkcard', 'pz-linkcard' ) ).'\',\'['.esc_js($this->options['code1'] ).' url="\',\'"]\',\'\',\''.esc_js(__('Make Linkcard', 'pz-linkcard' ) ).'\' );</script>';
-			}
-		}
 		// ビジュアル エディタ用の挿入ダイアログ
 		if	(!$this->is_editor_modal_screen() ) {
 			return;
@@ -72,12 +79,19 @@ trait Pz_LinkCard_Editor_Visual {
 
 		if	($this->options['flg-edit-insert'] || $this->options['flg-edit-preview'] ) {
 			$mce_script	=	$this->plugin_dir_path.'js/mce-button.js';
-			$plugins[ "pz_linkcard_tinymce" ]	=	add_query_arg('ver', file_exists($mce_script ) ? filemtime($mce_script ) : PZLKC_PLUGIN_VERSION, $this->plugin_dir_url.'js/mce-button.js' );
+			$plugins[ "pz_linkcard_tinymce" ]	=	$this->filter_javascript_src(add_query_arg('ver', file_exists($mce_script ) ? filemtime($mce_script ) : PZLKC_PLUGIN_VERSION, $this->plugin_dir_url.'js/mce-button.js'), 'pz-linkcard-tinymce');
 		}
 		return	$plugins;
 	}
 
 	// 管理画面時のスタイルシート、スクリプト設定
+	public function filter_mce_external_languages($languages) {
+		if (!empty($this->options['flg-edit-insert']) || !empty($this->options['flg-edit-preview'])) {
+			$languages['pz_linkcard_tinymce'] = dirname(__DIR__).'/pz-linkcard-editor-languages.php';
+		}
+		return $languages;
+	}
+
 	public	function	filter_mce_buttons($buttons ) {
 
 		if	($this->options['flg-edit-insert'] ) {
@@ -101,7 +115,7 @@ trait Pz_LinkCard_Editor_Visual {
 				) ) ) ) );
 				$pz_mce_style_url = PZLKC_URL_STYLE.(!empty($this->options['flg-compress'] ) ? 'style.min.css' : 'style.css' );
 			?>
-			<input id="pz-code" type="hidden" value="<?php echo esc_attr($this->options['code1'] ); ?>" data-shortcodes="<?php echo esc_attr(wp_json_encode($pz_mce_shortcodes ) ); ?>" data-preview-enabled="<?php echo !empty($this->options['flg-edit-preview'] ) ? '1' : '0'; ?>" data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php' ) ); ?>" data-render-nonce="<?php echo esc_attr(wp_create_nonce('pz_lkc_mce_render_card' ) ); ?>" data-style-url="<?php echo esc_url($pz_mce_style_url ); ?>" data-additional-style-url="<?php echo esc_url($this->options['css-add-url'] ?? '' ); ?>" data-post-date-label="<?php echo esc_attr__('Post Date', 'pz-linkcard' ); ?>" data-modified-date-label="<?php echo esc_attr__('Modified Date', 'pz-linkcard' ); ?>">
+			<input id="pz-code" type="hidden" value="<?php echo esc_attr($this->options['code1'] ); ?>" data-insert-linkcard-label="<?php echo esc_attr__('Insert Linkcard', 'pz-linkcard'); ?>" data-button-icon-url="<?php echo esc_url($this->plugin_dir_url.'js/mce-button.png'); ?>" data-shortcodes="<?php echo esc_attr(wp_json_encode($pz_mce_shortcodes ) ); ?>" data-preview-enabled="<?php echo !empty($this->options['flg-edit-preview'] ) ? '1' : '0'; ?>" data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php' ) ); ?>" data-render-nonce="<?php echo esc_attr(wp_create_nonce('pz_lkc_mce_render_card' ) ); ?>" data-style-url="<?php echo esc_url($pz_mce_style_url ); ?>" data-additional-style-url="<?php echo esc_url($this->options['css-add-url'] ?? '' ); ?>" data-post-date-label="<?php echo esc_attr__('Post Date', 'pz-linkcard' ); ?>" data-modified-date-label="<?php echo esc_attr__('Modified Date', 'pz-linkcard' ); ?>">
 			<span class="pz-post-search-combobox">
 				<input id="pz-url" type="text" inputmode="url" size="60" autocomplete="off" placeholder="<?php esc_attr_e('Enter a URL or search keyword', 'pz-linkcard' ); ?>" aria-autocomplete="list" aria-controls="pz-post-search-results">
 				<div id="pz-post-search-results" role="listbox" aria-label="<?php esc_attr_e('Search results', 'pz-linkcard' ); ?>" data-ajax-url="<?php echo esc_url(admin_url('admin-ajax.php' ) ); ?>" data-nonce="<?php echo esc_attr(wp_create_nonce('pz_lkc_mce_post_search' ) ); ?>"></div>

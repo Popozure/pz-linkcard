@@ -344,6 +344,9 @@
 			} elseif (null !== $submitted_properties ) {
 				$html_notice	.=	'<div class="notice notice-info is-dismissible"><p><strong>'.__('The settings have not changed.', 'pz-linkcard' ).'</strong></p></div>';
 			}
+			if (is_array($submitted_properties) && empty($flg_error) && !empty($this->options['flg-compress-js'])) {
+				$this->pz_SetJavaScript($js_compressed_count);
+			}
 			$flg_style			=	true;				// スタイルシートの再生成
 			break;
 
@@ -517,7 +520,7 @@
 
 	// スタイルシート生成
 	if	($flg_style ) {
-		$result		=	$this->pz_SetStyle();
+		$result		=	$this->pz_SetStyle('style', $css_compressed_count);
 		switch		($result ) {
 		case	1:
 			$style_file		=	PZLKC_DIR_STYLE.'style.css';
@@ -531,6 +534,18 @@
 		case	9:
 			$html_notice	.=	'<div class="notice notice-error is-dismissible"><p><strong>'.__('Failed to load the CSS template.', 'pz-linkcard').'</strong></p></div>';
 		default:
+		}
+	}
+	if ($action === 'save-changed') {
+		if (!empty($css_compressed_count)) {
+			/* translators: %s: Number of CSS files compressed. */
+			$message = sprintf(__('Compressed %s CSS files.', 'pz-linkcard'), number_format_i18n($css_compressed_count));
+			$html_notice .= '<div class="notice notice-success is-dismissible"><p><strong>'.esc_html($message).'</strong></p></div>';
+		}
+		if (!empty($js_compressed_count)) {
+			/* translators: %s: Number of JavaScript files compressed. */
+			$message = sprintf(__('Compressed %s JS files.', 'pz-linkcard'), number_format_i18n($js_compressed_count));
+			$html_notice .= '<div class="notice notice-success is-dismissible"><p><strong>'.esc_html($message).'</strong></p></div>';
 		}
 	}
 	if	($reset_client_storage ) {
@@ -791,7 +806,7 @@
 						<span class="pz-screen-option-name"><?php esc_html_e('Administrator Mode', 'pz-linkcard' ); ?></span>
 						<span class="pz-screen-option-description"><?php echo esc_html(__('Unlock special settings.', 'pz-linkcard' ).wp_strip_all_tags(__('(Deprecated)', 'pz-linkcard' ) ) ); ?></span>
 					</label>
-					<label title="<?php echo esc_attr__('Display the Multisite tab on the settings screen.', 'pz-linkcard' ); ?>">
+					<label class="pz-settings-admin-dependent"<?php echo $admin_mode ? '' : ' style="display: none;"'; ?> title="<?php echo esc_attr__('Display the Multisite tab on the settings screen.', 'pz-linkcard' ); ?>">
 						<input type="hidden" name="properties[multi-mode]" value="" form="pz-settings-form" />
 						<input type="checkbox" name="properties[multi-mode]" value="1" class="pz-tab-show" form="pz-settings-form" <?php checked($menu_multi || $is_multisite ); echo ($is_multisite ? ' readonly="readonly"' : '' ); ?> />
 						<span class="pz-screen-option-name"><?php esc_html_e('MultiSite Mode', 'pz-linkcard' ); ?></span>
@@ -830,20 +845,20 @@
 		<div id="pz-tabbar-wrapper" class="pz-tabbar-wrapper">
 			<button type="button" class="pz-tab-scroll pz-tab-left" aria-label="<?php esc_attr_e('Scroll tabs left', 'pz-linkcard' ); ?>"><span class="dashicons dashicons-arrow-left-alt2"></span></button>
 			<div id="pz-tabbar" class="pz-tabs">
-			<a class="pz-tab pz-red<?php echo esc_attr($pz_tab_active('pz-error' )); ?>"			name="pz-error"			href="#pz-error"		<?php echo esc_attr($show_error);			?>><?php esc_html_e('Error', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab pz-hide<?php echo esc_attr($pz_tab_active('pz-basic' )); ?>"			name="pz-basic"			href="#pz-basic"		<?php echo esc_attr($show_basic);			?>><?php esc_html_e('Basic', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-position' )); ?>"				name="pz-position"		href="#pz-position"		<?php echo esc_attr($show_position);		?>><?php esc_html_e('Position', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-display' )); ?>"				name="pz-display"		href="#pz-display"		<?php echo esc_attr($show_display);		?>><?php esc_html_e('Display', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-letter' )); ?>"				name="pz-letter"		href="#pz-letter"		<?php echo esc_attr($show_letter);		?>><?php esc_html_e('Letter', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-external' )); ?>"				name="pz-external"		href="#pz-external"		<?php echo esc_attr($show_external);		?>><?php esc_html_e('External Link', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-internal' )); ?>"				name="pz-internal"		href="#pz-internal"		<?php echo esc_attr($show_internal);		?>><?php esc_html_e('Internal Link', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-check' )); ?>"					name="pz-check"			href="#pz-check"		<?php echo esc_attr($show_check);			?>><?php esc_html_e('Link Check', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-editor' )); ?>"				name="pz-editor"		href="#pz-editor"		<?php echo esc_attr($show_editor);		?>><?php esc_html_e('Editor', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab pz-orange<?php echo esc_attr($pz_tab_active('pz-multisite' )); ?>"	name="pz-multisite"		href="#pz-multisite"	<?php echo esc_attr($show_multisite);		?>><?php esc_html_e('Multisite', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-advanced' )); ?>"				name="pz-advanced"		href="#pz-advanced"		<?php echo esc_attr($show_advanced);		?>><?php esc_html_e('Advanced', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-etc' )); ?>"					name="pz-etc"			href="#pz-etc"			<?php echo esc_attr($show_etc);			?>><?php esc_html_e('etc.', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-initialize' )); ?>"			name="pz-initialize"	href="#pz-initialize"	<?php echo esc_attr($show_initialize);	?>><?php esc_html_e('Initialize', 'pz-linkcard' ); ?></a>
-			<a class="pz-tab pz-purple<?php echo esc_attr($pz_tab_active('pz-admin' )); ?>"		name="pz-admin"			href="#pz-admin"		<?php echo esc_attr($show_admin);			?>><?php esc_html_e('Admin', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab pz-red<?php echo esc_attr($pz_tab_active('pz-error' )); ?>"			name="pz-error"			href="#pz-error"		<?php echo $show_error ? 'style="'.esc_attr('display: none;').'"' : '';			?>><?php esc_html_e('Error', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab pz-hide<?php echo esc_attr($pz_tab_active('pz-basic' )); ?>"			name="pz-basic"			href="#pz-basic"		<?php echo $show_basic ? 'style="'.esc_attr('display: none;').'"' : '';			?>><?php esc_html_e('Basic', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-position' )); ?>"				name="pz-position"		href="#pz-position"		<?php echo $show_position ? 'style="'.esc_attr('display: none;').'"' : '';		?>><?php esc_html_e('Position', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-display' )); ?>"				name="pz-display"		href="#pz-display"		<?php echo $show_display ? 'style="'.esc_attr('display: none;').'"' : '';		?>><?php esc_html_e('Display', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-letter' )); ?>"				name="pz-letter"		href="#pz-letter"		<?php echo $show_letter ? 'style="'.esc_attr('display: none;').'"' : '';		?>><?php esc_html_e('Letter', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-external' )); ?>"				name="pz-external"		href="#pz-external"		<?php echo $show_external ? 'style="'.esc_attr('display: none;').'"' : '';		?>><?php esc_html_e('External Link', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-internal' )); ?>"				name="pz-internal"		href="#pz-internal"		<?php echo $show_internal ? 'style="'.esc_attr('display: none;').'"' : '';		?>><?php esc_html_e('Internal Link', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-check' )); ?>"					name="pz-check"			href="#pz-check"		<?php echo $show_check ? 'style="'.esc_attr('display: none;').'"' : '';			?>><?php esc_html_e('Link Check', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-editor' )); ?>"				name="pz-editor"		href="#pz-editor"		<?php echo $show_editor ? 'style="'.esc_attr('display: none;').'"' : '';		?>><?php esc_html_e('Editor', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab pz-orange<?php echo esc_attr($pz_tab_active('pz-multisite' )); ?>"	name="pz-multisite"		href="#pz-multisite"	<?php echo $show_multisite ? 'style="'.esc_attr('display: none;').'"' : '';		?>><?php esc_html_e('Multisite', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-advanced' )); ?>"				name="pz-advanced"		href="#pz-advanced"		<?php echo $show_advanced ? 'style="'.esc_attr('display: none;').'"' : '';		?>><?php esc_html_e('Advanced', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-etc' )); ?>"					name="pz-etc"			href="#pz-etc"			<?php echo $show_etc ? 'style="'.esc_attr('display: none;').'"' : '';			?>><?php esc_html_e('etc.', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab<?php echo esc_attr($pz_tab_active('pz-initialize' )); ?>"			name="pz-initialize"	href="#pz-initialize"	<?php echo $show_initialize ? 'style="'.esc_attr('display: none;').'"' : '';	?>><?php esc_html_e('Initialize', 'pz-linkcard' ); ?></a>
+			<a class="pz-tab pz-purple<?php echo esc_attr($pz_tab_active('pz-admin' )); ?>"		name="pz-admin"			href="#pz-admin"		<?php echo $show_admin ? 'style="'.esc_attr('display: none;').'"' : '';			?>><?php esc_html_e('Admin', 'pz-linkcard' ); ?></a>
 			</div>
 			<button type="button" class="pz-tab-scroll pz-tab-right" aria-label="<?php esc_attr_e('Scroll tabs right', 'pz-linkcard' ); ?>"><span class="dashicons dashicons-arrow-right-alt2"></span></button>
 		</div>

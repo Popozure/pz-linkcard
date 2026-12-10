@@ -48,6 +48,7 @@ trait Pz_LinkCard_Editor_Block {
 		) );
 
 		$block_args	=	array(
+			'api_version'		=>	3,
 			'title'				=>	'Pz-LinkCard',
 			'description'		=>	__('Display the linked page as a LinkCard.', 'pz-linkcard' ),
 			'category'			=>	'widgets',
@@ -106,8 +107,7 @@ trait Pz_LinkCard_Editor_Block {
 	// ブロックエディタ用スクリプト
 	public	function	action_enqueue_block_editor_assets() {
 
-		wp_enqueue_style('pz-linkcard-block-editor', $this->plugin_dir_url.'css/admin.css', array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.'css/admin.css' ) );
-		$this->enqueue_block_card_styles();
+
 		$this->enqueue_ajax_get_script();
 	}
 
@@ -117,6 +117,7 @@ trait Pz_LinkCard_Editor_Block {
 			return;
 		}
 
+		wp_enqueue_style('pz-linkcard-block-editor', $this->plugin_dir_url.'css/block-editor.css', array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.'css/block-editor.css'));
 		$this->enqueue_block_card_styles();
 	}
 

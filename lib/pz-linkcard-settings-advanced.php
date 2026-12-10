@@ -51,6 +51,14 @@
 			<td><input name="properties[class-mobile]"		type="text" size="40" value="<?php echo	(isset($this->options['class-mobile'] ) ? esc_attr($this->options['class-mobile'] ) : '' ); ?>" /></td>
 		</tr>
 		<tr>
+			<th scope="row"><?php esc_html_e('JS Compression', 'pz-linkcard'); ?></th>
+			<td><label>
+				<input type="hidden" name="properties[flg-compress-js]" value="" />
+				<input type="checkbox" name="properties[flg-compress-js]" value="1" <?php checked(!empty($prop['flg-compress-js'])); ?> />
+				<?php esc_html_e('Use compressed JavaScript for LinkCards and the settings screen.', 'pz-linkcard'); ?>
+			</label></td>
+		</tr>
+		<tr>
 			<th scope="row"><?php esc_html_e('CSS Compression', 'pz-linkcard' ); ?></th>
 			<td>
 				<label>

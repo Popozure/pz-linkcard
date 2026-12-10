@@ -2031,8 +2031,8 @@ msgid "Floating border 2"
 msgstr "浮き出し枠2"
 
 #: ../lib/pz-linkcard-old-basic.php:30 ../lib/pz-linkcard-settings-basic.php:31
-msgid "Accent"
-msgstr "アクセント"
+msgid "Accent (Thick)"
+msgstr "アクセント（太）"
 
 #: ../lib/pz-linkcard-old-basic.php:31 ../lib/pz-linkcard-settings-basic.php:32
 msgid "Headline"
@@ -4281,7 +4281,7 @@ msgstr "リンクカード"
 
 #: ../lib/traits/pz-linkcard-editor-visual.php:43
 msgid "Make Linkcard"
-msgstr "リンクカードのショートコードを挿入する"
+msgstr "ショートコードを挿入"
 
 #: ../lib/traits/pz-linkcard-editor-visual.php:87
 msgid "×"
@@ -4293,7 +4293,7 @@ msgstr "リンクカードを作成するURLを入力してください"
 
 #: ../lib/traits/pz-linkcard-editor-visual.php:103
 msgid "Insert Linkcard"
-msgstr "リンクカードのショートコードを挿入する"
+msgstr "ショートコードを挿入"
 
 #: ../lib/traits/pz-linkcard-get-html.php:9
 #: ../lib/traits/pz-linkcard-get-html.php:13
@@ -4882,12 +4882,12 @@ msgid "Snow Crystals"
 msgstr "雪の結晶"
 
 #: lib/pz-linkcard-settings-basic.php
-msgid "Comet"
-msgstr "彗星"
+msgid "Trail"
+msgstr "軌跡"
 
 #: lib/pz-linkcard-settings-basic.php
-msgid "Accent 2"
-msgstr "アクセント2"
+msgid "Accent (Thin)"
+msgstr "アクセント（細）"
 
 #: lib/pz-linkcard-settings-basic.php
 msgid "Sticky Note"
@@ -4914,8 +4914,8 @@ msgid "None / Other"
 msgstr "なし / その他"
 
 #: lib/pz-linkcard-settings-basic.php
-msgid "Rainy Window 2"
-msgstr "雨の窓2"
+msgid "Rainy Window (Foreground)"
+msgstr "雨の窓（手前）"
 
 #: lib/pz-linkcard-settings-basic.php
 msgid "Triangle Mesh"
@@ -4924,3 +4924,40 @@ msgstr "トライアングルメッシュ"
 #: lib/pz-linkcard-settings-basic.php
 msgid "Star Road"
 msgstr "星の道"
+
+#: lib/pz-linkcard-settings-advanced.php
+msgid "JS Compression"
+msgstr "JSの圧縮"
+
+#: lib/pz-linkcard-settings-advanced.php
+msgid "Use compressed JavaScript for LinkCards and the settings screen."
+msgstr "リンクカードと設定画面に使用するJavaScriptを圧縮します。"
+
+#. translators: %s: Number of CSS files compressed.
+#: lib/pz-linkcard-settings.php
+#, php-format
+msgid "Compressed %s CSS files."
+msgstr "CSSファイルを%sファイル圧縮しました。"
+
+#. translators: %s: Number of JavaScript files compressed.
+#: lib/pz-linkcard-settings.php
+#, php-format
+msgid "Compressed %s JS files."
+msgstr "JSファイルを%sファイル圧縮しました。"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Ink (Game Style)"
+msgstr "インク（ゲーム風）"
+
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Cat"
+msgstr "猫"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Popping Soap Bubbles"
+msgstr "割れるシャボン玉"
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Cherry Blossom Blizzard"
+msgstr "桜吹雪"

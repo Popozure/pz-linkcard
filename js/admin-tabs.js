@@ -12,6 +12,7 @@
 			document.querySelector("#pz-overlay-proc").style.display = "none";
 
 			// 最後に開いていたタブを開く
+			tab_enabled();
 			tab_open_last();
 			// カーソルキーでタブを移動
 			window.addEventListener('keydown', tab_move_key);
@@ -126,6 +127,9 @@
 		}
 		const adminCheckbox = document.querySelector('input[type=checkbox][name="properties[admin-mode]"]');
 		if (adminCheckbox) adminCheckbox.readOnly = !adminCheckbox.checked;
+		document.querySelectorAll('.pz-settings-admin-dependent').forEach(element => {
+			element.style.display = adminCheckbox?.checked ? '' : 'none';
+		});
 		const dashboard = document.querySelector('.pz-settings');
 		dashboard?.classList.toggle('pz-debug-mode', !!debugCheckbox?.checked);
 		dashboard?.classList.toggle('pz-admin-mode', !!adminCheckbox?.checked);

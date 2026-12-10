@@ -15,6 +15,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 require_once __DIR__.'/lib/traits/pz-linkcard-widget.php';
 require_once __DIR__.'/lib/traits/pz-linkcard-cache.php';
 require_once __DIR__.'/lib/traits/pz-linkcard-options.php';
+require_once __DIR__.'/lib/traits/pz-linkcard-javascript.php';
 require_once __DIR__.'/lib/traits/pz-linkcard-get-html.php';
 require_once __DIR__.'/lib/traits/pz-linkcard-editor-block.php';
 require_once __DIR__.'/lib/traits/pz-linkcard-editor-visual.php';
@@ -24,6 +25,7 @@ class class_pz_linkcard {
 	use Pz_LinkCard_Widget;
 	use Pz_LinkCard_Cache;
 	use Pz_LinkCard_Options;
+	use Pz_LinkCard_JavaScript;
 	use Pz_LinkCard_Get_HTML;
 	use Pz_LinkCard_Editor_Block;
 	use Pz_LinkCard_Editor_Visual;
@@ -470,6 +472,7 @@ class class_pz_linkcard {
 			'class-pc'							=>	['type'	=>	'string',				'null'	=>	true,	'default'	=>	null,						],
 			'class-mobile'						=>	['type'	=>	'string',				'null'	=>	true,	'default'	=>	null,						],
 			'mce-priority'						=>	['type'	=>	'numeric',				'null'	=>	true,	'default'	=>	null,						],
+			'flg-compress-js' => ['type' => 'flag', 'null' => true, 'default' => null],
 			'flg-compress'						=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	1,							],
 			'date-format-man'					=>	['type'	=>	'string',				'null'	=>	true,	'default'	=>	'Y\<\b\r\>m/d\<\b\r\>H:i',	],
 			'flg-inhibit'						=>	['type'	=>	'flag',					'null'	=>	true,	'default'	=>	1,							],
@@ -655,6 +658,9 @@ class class_pz_linkcard {
 		define('PZLKC_DIR_STYLE',			PZLKC_DIR_UPLOAD.'style/' );					// CSSディレクトリのパス
 		define('PZLKC_URL_STYLE',			PZLKC_URL_UPLOAD.'style/' );					// CSSディレクトリのURL
 
+		define('PZLKC_DIR_JS', PZLKC_DIR_UPLOAD.'js/');
+		define('PZLKC_URL_JS', PZLKC_URL_UPLOAD.'js/');
+
 		define('PZLKC_DIR_CACHE',			PZLKC_DIR_UPLOAD.'cache/' );					// 画像キャッシュのパス
 		define('PZLKC_URL_CACHE',			PZLKC_URL_UPLOAD.'cache/' );					// 画像キャッシュのURL
 
@@ -748,6 +754,7 @@ class class_pz_linkcard {
 
 		// 管理バーは管理画面・サイト表示の両方で登録
 		add_action('wp_before_admin_bar_render', array($this, 'action_wp_before_admin_bar_render' ), 11 );
+		add_filter('script_loader_src', [$this, 'filter_javascript_src'], 10, 2);
 
 		// 管理画面のとき
 		if	(is_admin() ) {
@@ -1068,7 +1075,7 @@ class class_pz_linkcard {
 
 	// キャッシュやリンク先からリンクカードの表示データを作成
 	private function pz_GetLinkCard($atts ) {
-		if (empty($this->options['debug-mode']) || !is_user_logged_in()) {
+		if (empty($this->options['admin-mode']) || !is_user_logged_in()) {
 			return $this->pz_BuildLinkCard($atts);
 		}
 		$started = function_exists('hrtime') ? hrtime(true) / 1000000000 : microtime(true);
@@ -2184,7 +2191,8 @@ $url_info = $this->Pz_GetURLInfo($url );
 	}
 
 	// スタイルシート生成
-	private	function	pz_SetStyle($filename = 'style' ) {
+	private	function	pz_SetStyle($filename = 'style', &$compressed_count = null ) {
+		$compressed_count = 0;
 
 		$result		=	0;
 		require_once('lib/pz-linkcard-style.php' );
@@ -2270,6 +2278,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 		// 管理画面用フィルター
 		add_filter		('plugin_action_links_'.$this->plugin_basename,	array($this, 'filter_plugin_action_links' ),		10, 1 );		// プラグイン画面
 		add_filter		('mce_external_plugins',						array($this, 'filter_mce_external_plugins' ),		$this->options['mce-priority'], 1 );	// ビジュアルエディタ用ボタン
+		add_filter('mce_external_languages', [$this, 'filter_mce_external_languages']);
 		add_filter		('mce_buttons',									array($this, 'filter_mce_buttons' ),				$this->options['mce-priority'], 1 );	// ビジュアルエディタ用ボタン
 
 		// 管理画面用アクション（実行順）
@@ -2413,6 +2422,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 
 	// 管理画面のスタイルシート、スクリプト設定
 	public	function	action_admin_enqueue_scripts($hook ) {
+		$this->enqueue_quicktags_button($hook);
 
 		if	('index.php' === $hook && current_user_can('manage_options' ) ) {
 			$widget_css_version = PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.'css/admin_widget.css' );
@@ -2626,7 +2636,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 	}
 
 	private function enqueue_decorative_effects_script($preview = false ) {
-		if (!$preview && !in_array($this->options['special-format'] ?? '', array('border-light', 'ink', 'radar', 'mist', 'snow-crystals', 'comet', 'fireflies', 'neon-circuit', 'spotlight', 'confetti', 'rainy-window', 'rainy-window2', 'trianglify', 'star-road'), true) ) {
+		if (!$preview && !in_array($this->options['special-format'] ?? '', array('border-light', 'ink', 'ink2', 'cat', 'radar', 'mist', 'snow-crystals', 'trail', 'fireflies', 'neon-circuit', 'spotlight', 'confetti', 'rainy-window', 'rainy-window2', 'trianglify', 'star-road'), true) ) {
 			return;
 		}
 		$script_path = $this->plugin_dir_path.'js/decorative-effects.js';
@@ -2640,7 +2650,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 	}
 
 	private function enqueue_card_effects_script($preview = false ) {
-		if (!$preview && !in_array($this->options['special-format'] ?? '', array('bubbles', 'shooting-stars'), true) ) {
+		if (!$preview && !in_array($this->options['special-format'] ?? '', array('bubbles', 'bubbles2', 'shooting-stars'), true) ) {
 			return;
 		}
 		$script_path = $this->plugin_dir_path.'js/card-effects.js';
@@ -2696,7 +2706,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 	}
 
 	private function enqueue_sakura_petals_script($preview = false ) {
-		if (!$preview && ($this->options['special-format'] ?? '') !== 'falling-sakura' ) {
+		if (!$preview && !in_array($this->options['special-format'] ?? '', array('falling-sakura', 'sakura-blizzard'), true) ) {
 			return;
 		}
 		$script_path = $this->plugin_dir_path.'js/sakura-petals.js';
@@ -2739,7 +2749,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 		if (!empty($this->options['flg-unlink'])) {
 			wp_add_inline_style('pz-linkcard-css', '.linkcard .lkc-http-error,.linkcard .lkc-http-error a.lkc-link{cursor:not-allowed!important}');
 			$error_link_script = 'js/pz-linkcard-error-link.js';
-			wp_enqueue_script('pz-lkc-error-link', $this->plugin_dir_url.$error_link_script, array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.$error_link_script), true);
+			wp_enqueue_script('pz-linkcard-error-link', $this->plugin_dir_url.$error_link_script, array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($this->plugin_dir_path.$error_link_script), true);
 		}
 		$this->enqueue_excerpt_fit_script();
 		wp_add_inline_style('pz-linkcard-css', '.lkc-date.lkc-date-right{box-sizing:border-box;max-width:100%;min-width:0;text-align:right}.lkc-info>.lkc-date-right{flex:0 0 auto;margin-right:0}.lkc-info{flex-wrap:nowrap;min-width:0;overflow:hidden}.lkc-info>.lkc-info-items{display:flex;align-items:center;flex:1 1 auto;min-width:0;margin:0;overflow:hidden;white-space:nowrap}.lkc-info>.lkc-info-items.lkc-info-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;cursor:grab}.lkc-info-items::-webkit-scrollbar{display:none}.lkc-info-items.pz-category-dragging{cursor:grabbing;user-select:none}.lkc-info-items>*{flex:0 0 auto}');
@@ -2751,7 +2761,7 @@ $url_info = $this->Pz_GetURLInfo($url );
 		wp_enqueue_script('pz-linkcard-category-scroll', $this->plugin_dir_url.'js/pz-linkcard-category-scroll.js', array(), PZLKC_PLUGIN_VERSION.'.'.filemtime($category_scroll_path), true);
 		wp_add_inline_style('pz-linkcard-css', '.lkc-cat-list{min-width:0;overflow-x:auto;overflow-y:hidden;box-sizing:border-box;scrollbar-width:none;cursor:grab}.lkc-cat-list::-webkit-scrollbar{display:none}.lkc-cat-list.pz-category-dragging{cursor:grabbing;user-select:none}');
 		wp_add_inline_style('pz-linkcard-css', '.lkc-share>object{display:inline-flex}');
-		if (!empty($this->options['debug-mode']) && is_user_logged_in()) {
+		if (!empty($this->options['admin-mode']) && is_user_logged_in()) {
 			wp_add_inline_style('pz-linkcard-css', ".pz-linkcard-elapsed .pz-monospace{font-family:Consolas,'Yu Gothic','Osaka-Mono','Noto Sans JP',Menlo,'Courier New',monospace}");
 		}
 		$this->enqueue_star_field_script();

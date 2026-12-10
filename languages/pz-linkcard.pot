@@ -1340,7 +1340,7 @@ msgid "Floating border 2"
 msgstr ""
 
 #: ../lib/pz-linkcard-settings-basic.php:28
-msgid "Accent"
+msgid "Accent (Thick)"
 msgstr ""
 
 #: ../lib/pz-linkcard-settings-basic.php:29
@@ -4359,11 +4359,11 @@ msgid "Snow Crystals"
 msgstr ""
 
 #: lib/pz-linkcard-settings-basic.php
-msgid "Comet"
+msgid "Trail"
 msgstr ""
 
 #: lib/pz-linkcard-settings-basic.php
-msgid "Accent 2"
+msgid "Accent (Thin)"
 msgstr ""
 
 #: lib/pz-linkcard-settings-basic.php
@@ -4391,7 +4391,7 @@ msgid "None / Other"
 msgstr ""
 
 #: lib/pz-linkcard-settings-basic.php
-msgid "Rainy Window 2"
+msgid "Rainy Window (Foreground)"
 msgstr ""
 
 #: lib/pz-linkcard-settings-basic.php
@@ -4400,4 +4400,41 @@ msgstr ""
 
 #: lib/pz-linkcard-settings-basic.php
 msgid "Star Road"
+msgstr ""
+
+#: lib/pz-linkcard-settings-advanced.php
+msgid "JS Compression"
+msgstr ""
+
+#: lib/pz-linkcard-settings-advanced.php
+msgid "Use compressed JavaScript for LinkCards and the settings screen."
+msgstr ""
+
+#. translators: %s: Number of CSS files compressed.
+#: lib/pz-linkcard-settings.php
+#, php-format
+msgid "Compressed %s CSS files."
+msgstr ""
+
+#. translators: %s: Number of JavaScript files compressed.
+#: lib/pz-linkcard-settings.php
+#, php-format
+msgid "Compressed %s JS files."
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Ink (Game Style)"
+msgstr ""
+
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Cat"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Popping Soap Bubbles"
+msgstr ""
+
+#: lib/pz-linkcard-settings-basic.php
+msgid "Cherry Blossom Blizzard"
 msgstr ""
